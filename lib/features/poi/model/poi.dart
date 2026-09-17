@@ -1,14 +1,6 @@
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
 
-class POI {
-  final int osmId;
-  final String osmType; // 'node' | 'way' | 'relation'
-  final String name;
-  final POIType type;
-  final double lat;
-  final double lon;
-  final bool? inShade;
-
+abstract class POI {
   const POI({
     required this.osmId,
     required this.osmType,
@@ -19,40 +11,31 @@ class POI {
     required this.inShade,
   });
 
-  String get id => '$osmType/$osmId'; // e.g. "node/123456"
+  final int osmId;
+  final String osmType;
+  final String name;
+  final POIType type;
+  final double lat; // always the point or centroid
+  final double lon;
+  final bool? inShade;
 
-  static POI? fromOverpassElement(Map<String, dynamic> element, {bool? inShade}) {
-    final lat = (element['lat'] ?? element['center']?['lat'])?.toDouble();
-    final lon = (element['lon'] ?? element['center']?['lon'])?.toDouble();
-    if (lat == null || lon == null) return null;
+  String get id => '$osmType/$osmId';
 
+  POI copyWithShade(bool? shade);
+
+  static ({int osmId, String osmType, String name, double lat, double lon, Map<String, dynamic> tags})?
+  baseFromElement(Map<String, dynamic> element) {
     final osmId = element['id'] as int?;
     final osmType = element['type'] as String?;
     if (osmId == null || osmType == null) return null;
 
+    final lat = (element['lat'] ?? element['center']?['lat'])?.toDouble();
+    final lon = (element['lon'] ?? element['center']?['lon'])?.toDouble();
+    if (lat == null || lon == null) return null;
+
     final tags = element['tags'] as Map<String, dynamic>? ?? {};
-    final rawType = (tags['amenity'] ?? tags['leisure'] ?? '') as String;
+    final name = tags['name'] as String? ?? 'Unknown';
 
-    return POI(
-      osmId: osmId,
-      osmType: osmType,
-      name: tags['name'] as String? ?? 'Unknown',
-      type: POIType.fromOsmTag(rawType),
-      lat: lat,
-      lon: lon,
-      inShade: inShade,
-    );
-  }
-
-  POI copyWithShade(bool? shade) {
-    return POI(
-      osmId: osmId,
-      osmType: osmType,
-      name: name,
-      type: type,
-      lat: lat,
-      lon: lon,
-      inShade: shade,
-    );
+    return (osmId: osmId, osmType: osmType, name: name, lat: lat, lon: lon, tags: tags);
   }
 }

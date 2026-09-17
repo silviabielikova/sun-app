@@ -177,6 +177,6 @@ class _SunMapState extends State<SunMap> {
   void _onFeatureTapped(Point<double> point, LatLng coordinates, String id, String layerId, Annotation? annotation) async {
     final provider = context.read<SunMapProvider>();
     final poi = provider.pois.firstWhere((p) => p.id == id);
-    print({poi.id, poi.name});
+    print({poi.id, poi.name, poi.type});
   }
 }

@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../model/poi.dart';
+import '../model/restaurant_poi.dart';
+import '../model/park_poi.dart';
 import 'poi_data_source.dart';
 
 class OverpassPoiDataSource implements PoiDataSource {
@@ -18,13 +20,16 @@ class OverpassPoiDataSource implements PoiDataSource {
   }) async {
     final boundingBox = '$south,$west,$north,$east';
 
+    // nodes: use [out center] — gives lat/lon directly or centroid for ways
+    // ways: use [out geom] — gives polygon coordinates
     final query = '[out:json][timeout:25];'
         '('
-        '  node["amenity"~"restaurant|cafe|bar|fast_food"]($boundingBox);'
+        '  node["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
+        '  way["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
         '  node["leisure"~"park|garden"]($boundingBox);'
         '  way["leisure"~"park|garden"]($boundingBox);'
         ');'
-        'out tags center qt;';
+        'out tags center geom qt;';
 
     final response = await http.post(
       Uri.parse(apiUrl),
@@ -35,8 +40,19 @@ class OverpassPoiDataSource implements PoiDataSource {
     final elements = data['elements'] as List;
 
     return elements
-        .map((e) => POI.fromOverpassElement(e as Map<String, dynamic>))
+        .map((e) => _buildPoi(e as Map<String, dynamic>))
         .whereType<POI>()
         .toList();
+  }
+
+  POI? _buildPoi(Map<String, dynamic> element) {
+    final tags = element['tags'] as Map<String, dynamic>? ?? {};
+    final tag = (tags['amenity'] ?? tags['leisure']) as String?;
+
+    return switch (tag) {
+      'restaurant' => RestaurantPOI.fromOverpassElement(element),
+      'park'       => ParkPOI.fromOverpassElement(element),
+      _            => null,
+    };
   }
 }
