@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:maplibre/maplibre.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
@@ -19,7 +19,7 @@ class SunMap extends StatefulWidget {
 }
 
 class _SunMapState extends State<SunMap> {
-  MapController? _controller;
+  MapLibreMapController? _controller;
   bool _layersReady = false;
   bool _initialLoadDone = false;
   Timer? _debounce;
@@ -27,151 +27,156 @@ class _SunMapState extends State<SunMap> {
   @override
   Widget build(BuildContext context) {
     return MapLibreMap(
-        options: MapOptions(
-            initCenter: Geographic(lon: 16.606, lat: 49.1951),
-            initZoom: 14,
-            initStyle: basemapTilesUrl
+        initialCameraPosition: const CameraPosition(
+          target: LatLng(49.1951, 16.606),
+          zoom: 14,
         ),
-        onMapCreated: (controller) {
-          _controller = controller;
-        },
-        onStyleLoaded: (style) async {
+        styleString: basemapTilesUrl,
+      onMapCreated: (controller) {
+        _controller = controller;
+        _controller!.onFeatureTapped.add(_onFeatureTapped);
+      },
+
+        onStyleLoadedCallback: () async {
+          await _addSources();
           await _registerPoiIcons();
           await _addLayers();
           _layersReady = true;
           await _fetchAndUpdatePOIs();
           _initialLoadDone = true;
         },
-        onEvent: (event) async {
-          if (event case MapEventCameraIdle()) {
-            if (_layersReady && _initialLoadDone) {
-              _debounce?.cancel();
-              _debounce = Timer(const Duration(milliseconds: 500), _fetchAndUpdatePOIs);
-            }
+        onCameraIdle: () {
+          if (_layersReady && _initialLoadDone) {
+            _debounce?.cancel();
+            _debounce = Timer(const Duration(milliseconds: 500), _fetchAndUpdatePOIs);
           }
-        }
+        },
     );
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _controller?.onFeatureTapped.remove(_onFeatureTapped);
     super.dispose();
   }
 
   Future<void> _registerPoiIcons() async {
     for (final visual in poiTypeVisuals.values) {
       final bytes = await rootBundle.load(visual.iconAssetPath);
-      await _controller?.style?.addImage(visual.iconName, bytes.buffer.asUint8List());
+      await _controller?.addImage(visual.iconName, bytes.buffer.asUint8List());
     }
+  }
+
+  Future<void> _addSources() async {
+    await _addPOISource();
   }
 
   Future<void> _addLayers() async {
     await _addShadowLayer();
-    await _addPOILayer();
+    await _addPOILayers();
   }
 
-  Future<void> _addPOILayer() async {
-    await _controller?.style?.addSource(
-      GeoJsonSource(
-        id: 'poi-source',
-        data: '{"type":"FeatureCollection","features":[]}',
-      ),
+  Future<void> _addPOISource() async {
+    await _controller?.addSource(
+        'poi-source',
+        GeojsonSourceProperties(
+          data: <String, dynamic>{
+            'type': 'FeatureCollection',
+            'features': <dynamic>[],
+          },
+        )
+    );
+  }
+
+  Future<void> _addPOILayers() async {
+    // background circle
+    await _controller?.addLayer(
+        'poi-source',
+        'poi-circle-layer',
+        CircleLayerProperties(
+          circleRadius: 14,
+          circleColor: ['get', 'color'],
+          circleStrokeColor: '#ffffff',
+          circleStrokeWidth: 2
+        ),
+        minzoom: 17
     );
 
-    // 1. background circle
-    await _controller?.style?.addLayer(
-      CircleStyleLayer(
-        id: 'poi-circle-layer',
-        sourceId: 'poi-source',
-        minZoom: 17,
-        paint: {
-          'circle-radius': 14,
-          'circle-color': ['get', 'color'],
-          'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': 2,
-        },
+    // category icon on top of the circle
+    await _controller?.addLayer(
+      'poi-source',
+      'poi-icon-layer',
+      SymbolLayerProperties(
+        iconImage: ['get', 'icon'],
+        iconSize: 1,
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
       ),
+      minzoom: 17
     );
 
-    // 2. category icon on top of the circle
-    await _controller?.style?.addLayer(
-      SymbolStyleLayer(
-        id: 'poi-icon-layer',
-        sourceId: 'poi-source',
-        minZoom: 17,
-        layout: {
-          'icon-image': ['get', 'icon'],
-          'icon-size': 0.5,
-          'icon-allow-overlap': true,
-          'icon-ignore-placement': true,
-        },
+    // label below marker
+    await _controller?.addLayer(
+      'poi-source',
+      'poi-label-layer',
+      SymbolLayerProperties(
+        textField: ['get', 'name'],
+        textSize: 12,
+        textOffset: [0, 1.6],
+        textAnchor: 'top',
+        textOptional: true,
+        textFont: ['Noto Sans Regular'],
+        textColor: '#333333',
+        textHaloColor: '#ffffff',
+        textHaloWidth: 1.5,
       ),
-    );
-
-    // 3. label below marker
-    await _controller?.style?.addLayer(
-      SymbolStyleLayer(
-        id: 'poi-label-layer',
-        sourceId: 'poi-source',
-        minZoom: 17,
-        layout: {
-          'text-field': ['get', 'name'],
-          'text-size': 12,
-          'text-offset': [0, 1.6],
-          'text-anchor': 'top',
-          'text-optional': true,
-          'text-font': ['Noto Sans Regular'],
-        },
-        paint: {
-          'text-color': '#333333',
-          'text-halo-color': '#ffffff',
-          'text-halo-width': 1.5,
-        },
-      ),
+      minzoom: 17
     );
   }
 
   Future<void> _addShadowLayer() async {
     final provider = context.read<SunMapProvider>();
-
-    await _controller?.style?.addSource(
-      RasterSource(
-          id: 'shadow-source',
-          tiles: [provider.shadowTileUrlTemplate()],
-          tileSize: shadowTileSize,
-          minZoom: 12
+    await _controller!.addSource(
+      'shadow-source',
+      RasterSourceProperties(
+        tiles: [provider.shadowTileUrlTemplate()],
+        tileSize: shadowTileSize.toDouble(),
       ),
     );
-
-    await _controller?.style?.addLayer(
-      RasterStyleLayer(
-        id: 'shadow-layer',
-        sourceId: 'shadow-source',
-      ),
+    await _controller!.addRasterLayer(
+      'shadow-source',
+      'shadow-layer',
+      const RasterLayerProperties(),
     );
   }
 
   Future<void> _fetchAndUpdatePOIs() async {
     if (_controller == null) return;
 
-    final region = _controller!.getVisibleRegion();
+    final bounds = await _controller!.getVisibleRegion();
     final provider = context.read<SunMapProvider>();
 
     await provider.fetchAndUpdatePOIs(
-      south: region.latitudeSouth,
-      west: region.longitudeWest,
-      north: region.latitudeNorth,
-      east: region.longitudeEast,
+      south: bounds.southwest.latitude,
+      west: bounds.southwest.longitude,
+      north: bounds.northeast.latitude,
+      east: bounds.northeast.longitude,
     );
 
     final features = provider.pois
         .map((poi) => poiToGeoJsonFeature(poi))
         .toList();
 
-    await _controller?.style?.updateGeoJsonSource(
-      id: 'poi-source',
-      data: jsonEncode({'type': 'FeatureCollection', 'features': features}),
+    await _controller?.setGeoJsonSource(
+      'poi-source',
+      {'type': 'FeatureCollection', 'features': features},
     );
+  }
+
+  void _onFeatureTapped(Point<double> point, LatLng coordinates, String id, String layerId, Annotation? annotation) async {
+    final provider = context.read<SunMapProvider>();
+    final poi = provider.pois.firstWhere((p) => p.id == id);
+    print({poi.id, poi.name});
   }
 }

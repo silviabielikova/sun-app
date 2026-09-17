@@ -11,6 +11,7 @@ Map<String, dynamic> poiToGeoJsonFeature(POI poi) {
       'icon': visual.iconName,
       'color': _shadeColor(poi.inShade),
     },
+    'id': poi.id
   };
 }
 
