@@ -31,7 +31,7 @@ class _SunMapState extends State<SunMap> {
     return MapLibreMap(
         initialCameraPosition: const CameraPosition(
           target: LatLng(49.1951, 16.606),
-          zoom: 14,
+          zoom: 15,
         ),
         styleString: basemapTilesUrl,
       onMapCreated: (controller) {
@@ -114,7 +114,7 @@ class _SunMapState extends State<SunMap> {
         fillOpacity: 0.2,
         fillOutlineColor: ['get', 'color'],
       ),
-      minzoom: 15,
+      minzoom: 14,
     );
   }
 
@@ -129,7 +129,7 @@ class _SunMapState extends State<SunMap> {
           circleStrokeColor: '#ffffff',
           circleStrokeWidth: 2
         ),
-        minzoom: 17
+        minzoom: 18
     );
 
     // category icon on top of the circle
@@ -142,7 +142,7 @@ class _SunMapState extends State<SunMap> {
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
-      minzoom: 17
+      minzoom: 18
     );
 
     // label below marker
@@ -160,7 +160,7 @@ class _SunMapState extends State<SunMap> {
         textHaloColor: '#ffffff',
         textHaloWidth: 1.5,
       ),
-      minzoom: 17
+      minzoom: 18
     );
   }
 
@@ -177,6 +177,7 @@ class _SunMapState extends State<SunMap> {
       'shadow-source',
       'shadow-layer',
       const RasterLayerProperties(),
+      minzoom: 17
     );
   }
 
