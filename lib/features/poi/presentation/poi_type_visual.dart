@@ -7,7 +7,7 @@ class PoiTypeVisual {
   final String iconName;
 }
 
-const Map<POIType, PoiTypeVisual> poiTypeVisuals = {
+const Map<POIType, PoiTypeVisual> POITypeIcons = {
   POIType.cafe: PoiTypeVisual(
     iconAssetPath: 'assets/icons/cafe.png',
     iconName: 'poi-cafe'

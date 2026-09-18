@@ -1,5 +1,5 @@
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
-import 'package:flutter_test_project/features/poi/model/point_poi.dart';
+import 'package:flutter_test_project/features/poi/model/point/point_poi.dart';
 
 class RestaurantPOI extends PointPOI {
   const RestaurantPOI({

@@ -7,11 +7,14 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
-import '../../poi/model/area_poi.dart';
-import '../../poi/model/point_poi.dart';
+import '../../poi/model/area/area_poi.dart';
+import '../../poi/model/point/point_poi.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
+
+const pointPOISourceId = 'poi-source';
+const areaPOISourceId = 'poi-polygon-source';
 
 class SunMap extends StatefulWidget {
   const SunMap({super.key});
@@ -64,20 +67,20 @@ class _SunMapState extends State<SunMap> {
   }
 
   Future<void> _registerPoiIcons() async {
-    for (final visual in poiTypeVisuals.values) {
+    for (final visual in POITypeIcons.values) {
       final bytes = await rootBundle.load(visual.iconAssetPath);
       await _controller?.addImage(visual.iconName, bytes.buffer.asUint8List());
     }
   }
 
   Future<void> _addSources() async {
-    await _addPOISource();
-    await _addPolygonSource();
+    await _addPointPOISource();
+    await _addAreaPOISource();
   }
 
-  Future<void> _addPolygonSource() async {
+  Future<void> _addAreaPOISource() async {
     await _controller?.addSource(
-      'poi-polygon-source',
+      areaPOISourceId,
       GeojsonSourceProperties(
         data: <String, dynamic>{
           'type': 'FeatureCollection',
@@ -87,9 +90,9 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
-  Future<void> _addPOISource() async {
+  Future<void> _addPointPOISource() async {
     await _controller?.addSource(
-        'poi-source',
+        pointPOISourceId,
         GeojsonSourceProperties(
           data: <String, dynamic>{
             'type': 'FeatureCollection',
@@ -102,12 +105,12 @@ class _SunMapState extends State<SunMap> {
   Future<void> _addLayers() async {
     await _addShadowLayer();
     await _addPolygonLayer();
-    await _addPOILayers();
+    await _addMarkerLayers();
   }
 
   Future<void> _addPolygonLayer() async {
     await _controller?.addFillLayer(
-      'poi-polygon-source',
+      areaPOISourceId,
       'poi-polygon-layer',
       FillLayerProperties(
         fillColor: ['get', 'color'],
@@ -118,10 +121,10 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
-  Future<void> _addPOILayers() async {
+  Future<void> _addMarkerLayers() async {
     // background circle
     await _controller?.addLayer(
-        'poi-source',
+        pointPOISourceId,
         'poi-circle-layer',
         CircleLayerProperties(
           circleRadius: 14,
@@ -134,7 +137,7 @@ class _SunMapState extends State<SunMap> {
 
     // category icon on top of the circle
     await _controller?.addLayer(
-      'poi-source',
+      pointPOISourceId,
       'poi-icon-layer',
       SymbolLayerProperties(
         iconImage: ['get', 'icon'],
@@ -147,7 +150,7 @@ class _SunMapState extends State<SunMap> {
 
     // label below marker
     await _controller?.addLayer(
-      'poi-source',
+      pointPOISourceId,
       'poi-label-layer',
       SymbolLayerProperties(
         textField: ['get', 'name'],
@@ -206,7 +209,7 @@ class _SunMapState extends State<SunMap> {
         .toList();
 
     await _controller?.setGeoJsonSource(
-      'poi-source',
+      pointPOISourceId,
       {'type': 'FeatureCollection', 'features': pointFeatures},
     );
 

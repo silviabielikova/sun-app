@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/model/poi.dart';
 
-import '../../../types/lat_lon.dart';
+import '../../../../types/lat_lon.dart';
 
 abstract class PointPOI extends POI {
   const PointPOI({

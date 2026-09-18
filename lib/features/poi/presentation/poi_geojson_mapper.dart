@@ -1,9 +1,9 @@
-import '../model/area_poi.dart';
-import '../model/point_poi.dart';
+import '../model/area/area_poi.dart';
+import '../model/point/point_poi.dart';
 import 'poi_type_visual.dart';
 
 Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
-  final visual = poiTypeVisuals[poi.type]!;
+  final visual = POITypeIcons[poi.type]!;
   return {
     'type': 'Feature',
     'id': poi.id,
