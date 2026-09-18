@@ -7,6 +7,8 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
+import '../../poi/model/area_poi.dart';
+import '../../poi/model/point_poi.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
@@ -70,11 +72,19 @@ class _SunMapState extends State<SunMap> {
 
   Future<void> _addSources() async {
     await _addPOISource();
+    await _addPolygonSource();
   }
 
-  Future<void> _addLayers() async {
-    await _addShadowLayer();
-    await _addPOILayers();
+  Future<void> _addPolygonSource() async {
+    await _controller?.addSource(
+      'poi-polygon-source',
+      GeojsonSourceProperties(
+        data: <String, dynamic>{
+          'type': 'FeatureCollection',
+          'features': <dynamic>[],
+        },
+      ),
+    );
   }
 
   Future<void> _addPOISource() async {
@@ -86,6 +96,25 @@ class _SunMapState extends State<SunMap> {
             'features': <dynamic>[],
           },
         )
+    );
+  }
+
+  Future<void> _addLayers() async {
+    await _addShadowLayer();
+    await _addPolygonLayer();
+    await _addPOILayers();
+  }
+
+  Future<void> _addPolygonLayer() async {
+    await _controller?.addFillLayer(
+      'poi-polygon-source',
+      'poi-polygon-layer',
+      FillLayerProperties(
+        fillColor: ['get', 'color'],
+        fillOpacity: 0.2,
+        fillOutlineColor: ['get', 'color'],
+      ),
+      minzoom: 15,
     );
   }
 
@@ -164,13 +193,25 @@ class _SunMapState extends State<SunMap> {
       east: bounds.northeast.longitude,
     );
 
-    final features = provider.pois
-        .map((poi) => poiToGeoJsonFeature(poi))
+    final pointFeatures = provider.pois
+        .whereType<PointPOI>()
+        .map((poi) => poiToPointGeoJsonFeature(poi))
+        .toList();
+
+    final polygonFeatures = provider.pois
+        .whereType<AreaPOI>()
+        .map((poi) => poiToPolygonGeoJsonFeature(poi))
+        .whereType<Map<String, dynamic>>()
         .toList();
 
     await _controller?.setGeoJsonSource(
       'poi-source',
-      {'type': 'FeatureCollection', 'features': features},
+      {'type': 'FeatureCollection', 'features': pointFeatures},
+    );
+
+    await _controller?.setGeoJsonSource(
+      'poi-polygon-source',
+      {'type': 'FeatureCollection', 'features': polygonFeatures},
     );
   }
 

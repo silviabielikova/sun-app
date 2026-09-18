@@ -43,8 +43,8 @@ class SunMapProvider extends ChangeNotifier {
     final withShade = <POI>[];
     for (final poi in rawPois) {
       final shade = await _shadowDataSource.isInShade(
-        lat: poi.lat,
-        lon: poi.lon,
+        lat: poi.position.latitude,
+        lon: poi.position.longitude,
         dateTime: selectedTime,
       );
       withShade.add(poi.copyWithShade(shade));

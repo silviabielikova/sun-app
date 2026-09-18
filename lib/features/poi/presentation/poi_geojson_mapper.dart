@@ -1,17 +1,37 @@
-import '../model/poi.dart';
+import '../model/area_poi.dart';
+import '../model/point_poi.dart';
 import 'poi_type_visual.dart';
 
-Map<String, dynamic> poiToGeoJsonFeature(POI poi) {
+Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
   final visual = poiTypeVisuals[poi.type]!;
   return {
     'type': 'Feature',
+    'id': poi.id,
     'geometry': {'type': 'Point', 'coordinates': [poi.lon, poi.lat]},
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,
       'color': _shadeColor(poi.inShade),
     },
-    'id': poi.id
+  };
+}
+
+Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi) {
+  final polygon = poi.polygon;
+  if (polygon == null || polygon.isEmpty) return null;
+
+  return {
+    'type': 'Feature',
+    'id': poi.id,
+    'geometry': {
+      'type': 'Polygon',
+      'coordinates': [
+        polygon.map((ll) => [ll.longitude, ll.latitude]).toList(),
+      ],
+    },
+    'properties': {
+      'color': _shadeColor(poi.inShade),
+    },
   };
 }
 

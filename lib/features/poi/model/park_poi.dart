@@ -7,8 +7,7 @@ class ParkPOI extends AreaPOI {
     required super.osmId,
     required super.osmType,
     required super.name,
-    required super.lat,
-    required super.lon,
+    required super.center,
     required super.inShade,
     super.polygon,
     this.access,
@@ -23,7 +22,7 @@ class ParkPOI extends AreaPOI {
     if (base == null) return null;
     return ParkPOI(
       osmId: base.osmId, osmType: base.osmType, name: base.name,
-      lat: base.lat, lon: base.lon, inShade: inShade,
+      center: base.center, inShade: inShade,
       polygon: base.polygon,
       access: base.tags['access'] as String?,
       surface: base.tags['surface'] as String?,
@@ -33,7 +32,7 @@ class ParkPOI extends AreaPOI {
   @override
   ParkPOI copyWithShade(bool? shade) => ParkPOI(
     osmId: osmId, osmType: osmType, name: name,
-    lat: lat, lon: lon, inShade: shade,
+    center: center, inShade: shade,
     polygon: polygon, access: access, surface: surface,
   );
 }
