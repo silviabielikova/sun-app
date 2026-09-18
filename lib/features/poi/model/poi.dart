@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../../types/lat_lon.dart';
 
 abstract class POI {
   const POI({
@@ -18,8 +19,7 @@ abstract class POI {
   final POIType type;
   final bool? inShade;
 
-  //TODO: remove maplibre dependency
-  LatLng get position;
+  LatLon get position;
 
   String get id => '$osmType/$osmId';
 

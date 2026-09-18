@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/model/poi.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../../types/lat_lon.dart';
 
 abstract class AreaPOI extends POI {
   const AreaPOI({
@@ -13,13 +14,13 @@ abstract class AreaPOI extends POI {
     this.polygon,
   });
 
-  final LatLng center;
-  final List<LatLng>? polygon;
+  final LatLon center;
+  final List<LatLon>? polygon;
 
   @override
-  LatLng get position => center;
+  LatLon get position => center;
 
-  static ({int osmId, String osmType, String name, LatLng center, List<LatLng>? polygon, Map<String, dynamic> tags})?
+  static ({int osmId, String osmType, String name, LatLon center, List<LatLon>? polygon, Map<String, dynamic> tags})?
   baseFromElement(Map<String, dynamic> element) {
     final base = POI.baseFromElement(element);
     if (base == null) return null;
@@ -35,16 +36,16 @@ abstract class AreaPOI extends POI {
     );
   }
 
-  static LatLng? _center(Map<String, dynamic> e) {
+  static LatLon? _center(Map<String, dynamic> e) {
     final center = e['center'];
     if (center is Map && center['lat'] is num && center['lon'] is num) {
-      return LatLng((center['lat'] as num).toDouble(), (center['lon'] as num).toDouble());
+      return LatLon((center['lat'] as num).toDouble(), (center['lon'] as num).toDouble());
     }
     final bounds = e['bounds'];
     if (bounds is Map &&
         bounds['minlat'] is num && bounds['maxlat'] is num &&
         bounds['minlon'] is num && bounds['maxlon'] is num) {
-      return LatLng(
+      return LatLon(
         ((bounds['minlat'] as num) + (bounds['maxlat'] as num)) / 2,
         ((bounds['minlon'] as num) + (bounds['maxlon'] as num)) / 2,
       );
@@ -52,10 +53,10 @@ abstract class AreaPOI extends POI {
     return null;
   }
 
-  static List<LatLng>? _closedRing(dynamic geom) {
+  static List<LatLon>? _closedRing(dynamic geom) {
     if (geom is! List || geom.length < 4) return null;
     final pts = geom
-        .map((n) => LatLng((n['lat'] as num).toDouble(), (n['lon'] as num).toDouble()))
+        .map((n) => LatLon((n['lat'] as num).toDouble(), (n['lon'] as num).toDouble()))
         .toList();
     final closed = pts.first.latitude == pts.last.latitude &&
         pts.first.longitude == pts.last.longitude;

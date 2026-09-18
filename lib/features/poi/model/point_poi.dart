@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/model/poi.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../../../types/lat_lon.dart';
 
 abstract class PointPOI extends POI {
   const PointPOI({
@@ -17,7 +18,7 @@ abstract class PointPOI extends POI {
   final double lon;
 
   @override
-  LatLng get position => LatLng(lat, lon);
+  LatLon get position => LatLon(lat, lon);
 
   static ({int osmId, String osmType, String name, double lat, double lon, Map<String, dynamic> tags})?
   baseFromElement(Map<String, dynamic> element) {
