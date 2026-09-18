@@ -4,8 +4,7 @@ import 'area_poi.dart';
 
 class ParkPOI extends AreaPOI {
   const ParkPOI({
-    required super.osmId,
-    required super.osmType,
+    required super.id,
     required super.name,
     required super.center,
     required super.inShade,
@@ -17,21 +16,9 @@ class ParkPOI extends AreaPOI {
   final String? access;
   final String? surface;
 
-  static ParkPOI? fromOverpassElement(Map<String, dynamic> element, {bool? inShade}) {
-    final base = AreaPOI.baseFromElement(element);
-    if (base == null) return null;
-    return ParkPOI(
-      osmId: base.osmId, osmType: base.osmType, name: base.name,
-      center: base.center, inShade: inShade,
-      polygon: base.polygon,
-      access: base.tags['access'] as String?,
-      surface: base.tags['surface'] as String?,
-    );
-  }
-
   @override
   ParkPOI copyWithShade(bool? shade) => ParkPOI(
-    osmId: osmId, osmType: osmType, name: name,
+    id: id, name: name,
     center: center, inShade: shade,
     polygon: polygon, access: access, surface: surface,
   );

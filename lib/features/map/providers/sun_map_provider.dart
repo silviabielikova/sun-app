@@ -1,17 +1,17 @@
 import 'package:flutter/foundation.dart';
 
-import '../../poi/data/poi_data_source.dart';
+import '../../poi/data/poi_repository.dart';
 import '../../poi/model/poi.dart';
 import '../../shadow/data/shadow_data_source.dart';
 
 class SunMapProvider extends ChangeNotifier {
   SunMapProvider({
-    required PoiDataSource poiDataSource,
+    required PoiRepository poiDataSource,
     required ShadowDataSource shadowDataSource,
   })  : _poiDataSource = poiDataSource,
         _shadowDataSource = shadowDataSource;
 
-  final PoiDataSource _poiDataSource;
+  final PoiRepository _poiDataSource;
   final ShadowDataSource _shadowDataSource;
 
   final DateTime selectedTime = DateTime(2026, 8, 8, 14);
@@ -29,7 +29,7 @@ class SunMapProvider extends ChangeNotifier {
   }) async {
     List<POI> rawPois;
     try {
-      rawPois = await _poiDataSource.fetchPois(
+      rawPois = await _poiDataSource.getPoisInBounds(
         south: south,
         west: west,
         north: north,

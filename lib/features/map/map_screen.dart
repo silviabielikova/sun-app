@@ -3,7 +3,8 @@ import 'package:flutter_test_project/features/map/providers/sun_map_provider.dar
 import 'package:provider/provider.dart';
 
 import '../../core/config/constants.dart';
-import '../poi/data/overpass_poi_data_source.dart';
+import '../poi/data/osm/osm_poi_repository.dart';
+import '../poi/data/osm/overpass_service.dart';
 import '../shadow/data/shade_server_shadow_data_source.dart';
 import 'widgets/sun_map.dart';
 
@@ -14,7 +15,7 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => SunMapProvider(
-        poiDataSource: OverpassPoiDataSource(apiUrl: overpassApiUrl),
+        poiDataSource: OverpassPoiRepository(service: OverpassService(apiUrl: overpassApiUrl)),
         shadowDataSource: HttpShadowDataSource(baseUrl: shadowServerBaseUrl),
       ),
       child: Scaffold(

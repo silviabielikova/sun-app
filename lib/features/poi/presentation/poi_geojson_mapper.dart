@@ -7,7 +7,7 @@ Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
   return {
     'type': 'Feature',
     'id': poi.id,
-    'geometry': {'type': 'Point', 'coordinates': [poi.lon, poi.lat]},
+    'geometry': {'type': 'Point', 'coordinates': [poi.coords.longitude, poi.coords.latitude]},
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,

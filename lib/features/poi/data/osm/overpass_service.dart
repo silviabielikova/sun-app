@@ -1,0 +1,34 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class OverpassService {
+  OverpassService({required this.apiUrl});
+
+  final String apiUrl;
+
+  Future<List<Map<String, dynamic>>> fetchElements({
+    required double south,
+    required double west,
+    required double north,
+    required double east,
+  }) async {
+    final boundingBox = '$south,$west,$north,$east';
+
+    final query = '[out:json][timeout:25];'
+        '('
+        '  node["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
+        '  way["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
+        '  node["leisure"~"park|garden"]($boundingBox);'
+        '  way["leisure"~"park|garden"]($boundingBox);'
+        ');'
+        'out tags center geom qt;';
+
+    final response = await http.post(
+      Uri.parse(apiUrl),
+      body: {'data': query},
+    ).timeout(const Duration(seconds: 15));
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return (data['elements'] as List).cast<Map<String, dynamic>>();
+  }
+}
