@@ -1,18 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../types/result.dart';
 import '../../poi/data/poi_repository.dart';
 import '../../poi/model/poi.dart';
-import '../../shadow/data/shadow_data_source.dart';
+import '../../shadow/data/shade_service.dart';
 
 class SunMapProvider extends ChangeNotifier {
   SunMapProvider({
-    required PoiRepository poiDataSource,
-    required ShadowDataSource shadowDataSource,
-  })  : _poiDataSource = poiDataSource,
+    required PoiRepository poiRepository,
+    required ShadeService shadowDataSource,
+  })  : _poiRepository = poiRepository,
         _shadowDataSource = shadowDataSource;
 
-  final PoiRepository _poiDataSource;
-  final ShadowDataSource _shadowDataSource;
+  final PoiRepository _poiRepository;
+  final ShadeService _shadowDataSource;
 
   final DateTime selectedTime = DateTime(2026, 8, 8, 14);
 
@@ -27,26 +28,37 @@ class SunMapProvider extends ChangeNotifier {
     required double north,
     required double east,
   }) async {
-    List<POI> rawPois;
-    try {
-      rawPois = await _poiDataSource.getPoisInBounds(
-        south: south,
-        west: west,
-        north: north,
-        east: east,
-      );
-    } catch (e) {
-      debugPrint('POI fetch failed: $e');
-      return;
+    final result = await _poiRepository.getPoisInBounds(
+      south: south,
+      west: west,
+      north: north,
+      east: east,
+    );
+
+    final List<POI> rawPois;
+    switch (result) {
+      case Ok<List<POI>>():
+        rawPois = result.value;
+      case Error<List<POI>>():
+        debugPrint('POI fetch failed: ${result.error}');
+        return;
     }
 
     final withShade = <POI>[];
     for (final poi in rawPois) {
-      final shade = await _shadowDataSource.isInShade(
-        lat: poi.position.latitude,
-        lon: poi.position.longitude,
+      final shadeResult = await _shadowDataSource.isInShade(
+        position: poi.position,
         dateTime: selectedTime,
       );
+
+      final bool? shade;
+      switch (shadeResult) {
+        case Ok<bool>():
+          shade = shadeResult.value;
+        case Error<bool>():
+          debugPrint('isInShade failed for ${poi.id}: ${shadeResult.error}');
+          shade = null;
+      }
       withShade.add(poi.copyWithShade(shade));
     }
 

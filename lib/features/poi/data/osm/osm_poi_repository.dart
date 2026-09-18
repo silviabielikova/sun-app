@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
 
 import '../../../../types/lat_lon.dart';
+import '../../../../types/result.dart';
 import '../../model/area/park_poi.dart';
 import '../../model/poi.dart';
 import '../../model/point/restaurant_poi.dart';
@@ -14,20 +15,24 @@ class OverpassPoiRepository implements PoiRepository {
   final OverpassService _service;
 
   @override
-  Future<List<POI>> getPoisInBounds({
+  Future<Result<List<POI>>> getPoisInBounds({
     required double south,
     required double west,
     required double north,
     required double east,
   }) async {
-    final elements = await _service.fetchElements(
+    final result = await _service.fetchElements(
       south: south,
       west: west,
       north: north,
       east: east,
     );
 
-    return elements.map(_buildPoi).whereType<POI>().toList();
+    return switch (result) {
+      Ok(:final value) =>
+      Result<List<POI>>.ok(value.map(_buildPoi).whereType<POI>().toList()),
+      Error(:final error) => Result<List<POI>>.error(error),
+    };
   }
 
 

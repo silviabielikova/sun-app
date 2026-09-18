@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/config/constants.dart';
 import '../poi/data/osm/osm_poi_repository.dart';
 import '../poi/data/osm/overpass_service.dart';
-import '../shadow/data/shade_server_shadow_data_source.dart';
+import '../shadow/data/my_shade_service.dart';
 import 'widgets/sun_map.dart';
 
 class MapScreen extends StatelessWidget {
@@ -15,8 +15,8 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => SunMapProvider(
-        poiDataSource: OverpassPoiRepository(service: OverpassService(apiUrl: overpassApiUrl)),
-        shadowDataSource: HttpShadowDataSource(baseUrl: shadowServerBaseUrl),
+        poiRepository: OverpassPoiRepository(service: OverpassService(apiUrl: overpassApiUrl)),
+        shadowDataSource: MyShadeService(baseUrl: shadowServerBaseUrl),
       ),
       child: Scaffold(
         appBar: AppBar(title: const Text('Sun & Shadow Map')),
