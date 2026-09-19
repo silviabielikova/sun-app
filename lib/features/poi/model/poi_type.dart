@@ -8,7 +8,7 @@ enum POIType {
   garden,
   unknown;
 
-  static POIType fromOsmTag(String tag) {
+  static POIType fromLabel(String tag) {
     switch (tag) {
       case 'cafe':
         return POIType.cafe;
