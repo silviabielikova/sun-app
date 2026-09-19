@@ -22,10 +22,10 @@ class LatLon {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-          other is LatLon &&
-              runtimeType == other.runtimeType &&
-              latitude == other.latitude &&
-              longitude == other.longitude;
+      other is LatLon &&
+          runtimeType == other.runtimeType &&
+          latitude == other.latitude &&
+          longitude == other.longitude;
 
   @override
   int get hashCode => latitude.hashCode ^ longitude.hashCode;

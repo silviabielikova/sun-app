@@ -7,7 +7,10 @@ Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
   return {
     'type': 'Feature',
     'id': poi.id,
-    'geometry': {'type': 'Point', 'coordinates': [poi.coords.longitude, poi.coords.latitude]},
+    'geometry': {
+      'type': 'Point',
+      'coordinates': [poi.coords.longitude, poi.coords.latitude],
+    },
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,
@@ -29,13 +32,12 @@ Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi) {
         polygon.map((ll) => [ll.longitude, ll.latitude]).toList(),
       ],
     },
-    'properties': {
-      'color': _shadeColor(poi.inShade),
-    },
+    'properties': {'color': _shadeColor(poi.inShade)},
   };
 }
 
 String _shadeColor(bool? inShade) {
-  if (inShade == null) return '#888888'; // grey = unknown / outside DSM coverage
+  if (inShade == null)
+    return '#888888'; // grey = unknown / outside DSM coverage
   return inShade ? '#4A90D9' : '#F5A623'; // blue = shade, orange = sun
 }

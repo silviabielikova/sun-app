@@ -16,7 +16,8 @@ class OverpassService {
   }) async {
     final boundingBox = '$south,$west,$north,$east';
 
-    final query = '[out:json][timeout:25];'
+    final query =
+        '[out:json][timeout:25];'
         '('
         '  node["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
         '  way["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
@@ -26,13 +27,14 @@ class OverpassService {
         'out tags center geom qt;';
 
     try {
-      final response = await http.post(
-        Uri.parse(apiUrl),
-        body: {'data': query},
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(Uri.parse(apiUrl), body: {'data': query})
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {
-        return Result.error(Exception('Overpass returned ${response.statusCode}'));
+        return Result.error(
+          Exception('Overpass returned ${response.statusCode}'),
+        );
       }
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;

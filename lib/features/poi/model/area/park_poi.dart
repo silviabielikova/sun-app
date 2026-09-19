@@ -18,8 +18,12 @@ class ParkPOI extends AreaPOI {
 
   @override
   ParkPOI copyWithShade(bool? shade) => ParkPOI(
-    id: id, name: name,
-    center: center, inShade: shade,
-    polygon: polygon, access: access, surface: surface,
+    id: id,
+    name: name,
+    center: center,
+    inShade: shade,
+    polygon: polygon,
+    access: access,
+    surface: surface,
   );
 }

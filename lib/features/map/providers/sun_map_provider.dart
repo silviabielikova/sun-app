@@ -9,8 +9,8 @@ class SunMapProvider extends ChangeNotifier {
   SunMapProvider({
     required PoiRepository poiRepository,
     required ShadeService shadowDataSource,
-  })  : _poiRepository = poiRepository,
-        _shadowDataSource = shadowDataSource;
+  }) : _poiRepository = poiRepository,
+       _shadowDataSource = shadowDataSource;
 
   final PoiRepository _poiRepository;
   final ShadeService _shadowDataSource;
@@ -18,9 +18,11 @@ class SunMapProvider extends ChangeNotifier {
   final DateTime selectedTime = DateTime(2026, 8, 8, 14);
 
   List<POI> _pois = [];
+
   List<POI> get pois => _pois;
 
-  String shadowTileUrlTemplate() => _shadowDataSource.tileUrlTemplate(selectedTime);
+  String shadowTileUrlTemplate() =>
+      _shadowDataSource.tileUrlTemplate(selectedTime);
 
   Future<void> fetchAndUpdatePOIs({
     required double south,

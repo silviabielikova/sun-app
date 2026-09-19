@@ -20,9 +20,13 @@ class RestaurantPOI extends PointPOI {
 
   @override
   RestaurantPOI copyWithShade(bool? shade) => RestaurantPOI(
-    id: id, name: name,
-    coords: coords, inShade: shade,
-    cuisine: cuisine, openingHours: openingHours,
-    hasOutdoorSeating: hasOutdoorSeating, website: website,
+    id: id,
+    name: name,
+    coords: coords,
+    inShade: shade,
+    cuisine: cuisine,
+    openingHours: openingHours,
+    hasOutdoorSeating: hasOutdoorSeating,
+    website: website,
   );
 }

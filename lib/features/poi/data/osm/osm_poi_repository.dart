@@ -10,7 +10,7 @@ import '../poi_repository.dart';
 
 class OverpassPoiRepository implements PoiRepository {
   OverpassPoiRepository({required OverpassService service})
-      : _service = service;
+    : _service = service;
 
   final OverpassService _service;
 
@@ -29,12 +29,12 @@ class OverpassPoiRepository implements PoiRepository {
     );
 
     return switch (result) {
-      Ok(:final value) =>
-      Result<List<POI>>.ok(value.map(_buildPoi).whereType<POI>().toList()),
+      Ok(:final value) => Result<List<POI>>.ok(
+        value.map(_buildPoi).whereType<POI>().toList(),
+      ),
       Error(:final error) => Result<List<POI>>.error(error),
     };
   }
-
 
   POI? _buildPoi(Map<String, dynamic> element) {
     final tags = element['tags'] as Map<String, dynamic>? ?? {};
@@ -42,12 +42,15 @@ class OverpassPoiRepository implements PoiRepository {
 
     return switch (tag) {
       'restaurant' => _buildRestaurant(element, tags),
-      'park'       => _buildPark(element, tags),
-      _            => null,
+      'park' => _buildPark(element, tags),
+      _ => null,
     };
   }
 
-  RestaurantPOI? _buildRestaurant(Map<String, dynamic> element, Map<String, dynamic> tags) {
+  RestaurantPOI? _buildRestaurant(
+    Map<String, dynamic> element,
+    Map<String, dynamic> tags,
+  ) {
     final id = _idOf(element);
     final position = _position(element);
     if (id == null || position == null) return null;
@@ -90,7 +93,8 @@ class OverpassPoiRepository implements PoiRepository {
     return '$osmType/$osmId';
   }
 
-  String _nameOf(Map<String, dynamic> tags) => tags['name'] as String? ?? 'Unknown';
+  String _nameOf(Map<String, dynamic> tags) =>
+      tags['name'] as String? ?? 'Unknown';
 
   /// lat/lon (nodes), else `center`, else the bounds midpoint (ways fetched with `geom`).
   LatLon? _position(Map<String, dynamic> e) {
@@ -101,12 +105,17 @@ class OverpassPoiRepository implements PoiRepository {
     }
     final center = e['center'];
     if (center is Map && center['lat'] is num && center['lon'] is num) {
-      return LatLon((center['lat'] as num).toDouble(), (center['lon'] as num).toDouble());
+      return LatLon(
+        (center['lat'] as num).toDouble(),
+        (center['lon'] as num).toDouble(),
+      );
     }
     final bounds = e['bounds'];
     if (bounds is Map &&
-        bounds['minlat'] is num && bounds['maxlat'] is num &&
-        bounds['minlon'] is num && bounds['maxlon'] is num) {
+        bounds['minlat'] is num &&
+        bounds['maxlat'] is num &&
+        bounds['minlon'] is num &&
+        bounds['maxlon'] is num) {
       return LatLon(
         ((bounds['minlat'] as num) + (bounds['maxlat'] as num)) / 2,
         ((bounds['minlon'] as num) + (bounds['maxlon'] as num)) / 2,
@@ -119,9 +128,15 @@ class OverpassPoiRepository implements PoiRepository {
   List<LatLon>? _closedRing(dynamic geom) {
     if (geom is! List || geom.length < 4) return null;
     final pts = geom
-        .map((n) => LatLon((n['lat'] as num).toDouble(), (n['lon'] as num).toDouble()))
+        .map(
+          (n) => LatLon(
+            (n['lat'] as num).toDouble(),
+            (n['lon'] as num).toDouble(),
+          ),
+        )
         .toList();
-    final closed = pts.first.latitude == pts.last.latitude &&
+    final closed =
+        pts.first.latitude == pts.last.latitude &&
         pts.first.longitude == pts.last.longitude;
     return closed ? pts : null;
   }

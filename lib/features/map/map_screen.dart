@@ -15,7 +15,9 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => SunMapProvider(
-        poiRepository: OverpassPoiRepository(service: OverpassService(apiUrl: overpassApiUrl)),
+        poiRepository: OverpassPoiRepository(
+          service: OverpassService(apiUrl: overpassApiUrl),
+        ),
         shadowDataSource: MyShadeService(baseUrl: shadowServerBaseUrl),
       ),
       child: Scaffold(

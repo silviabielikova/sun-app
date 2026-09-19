@@ -32,30 +32,33 @@ class _SunMapState extends State<SunMap> {
   @override
   Widget build(BuildContext context) {
     return MapLibreMap(
-        initialCameraPosition: const CameraPosition(
-          target: LatLng(49.1951, 16.606),
-          zoom: 15,
-        ),
-        styleString: basemapTilesUrl,
+      initialCameraPosition: const CameraPosition(
+        target: LatLng(49.1951, 16.606),
+        zoom: 15,
+      ),
+      styleString: basemapTilesUrl,
       onMapCreated: (controller) {
         _controller = controller;
         _controller!.onFeatureTapped.add(_onFeatureTapped);
       },
 
-        onStyleLoadedCallback: () async {
-          await _addSources();
-          await _registerPoiIcons();
-          await _addLayers();
-          _layersReady = true;
-          await _fetchAndUpdatePOIs();
-          _initialLoadDone = true;
-        },
-        onCameraIdle: () {
-          if (_layersReady && _initialLoadDone) {
-            _debounce?.cancel();
-            _debounce = Timer(const Duration(milliseconds: 500), _fetchAndUpdatePOIs);
-          }
-        },
+      onStyleLoadedCallback: () async {
+        await _addSources();
+        await _registerPoiIcons();
+        await _addLayers();
+        _layersReady = true;
+        await _fetchAndUpdatePOIs();
+        _initialLoadDone = true;
+      },
+      onCameraIdle: () {
+        if (_layersReady && _initialLoadDone) {
+          _debounce?.cancel();
+          _debounce = Timer(
+            const Duration(milliseconds: 500),
+            _fetchAndUpdatePOIs,
+          );
+        }
+      },
     );
   }
 
@@ -92,13 +95,13 @@ class _SunMapState extends State<SunMap> {
 
   Future<void> _addPointPOISource() async {
     await _controller?.addSource(
-        pointPOISourceId,
-        GeojsonSourceProperties(
-          data: <String, dynamic>{
-            'type': 'FeatureCollection',
-            'features': <dynamic>[],
-          },
-        )
+      pointPOISourceId,
+      GeojsonSourceProperties(
+        data: <String, dynamic>{
+          'type': 'FeatureCollection',
+          'features': <dynamic>[],
+        },
+      ),
     );
   }
 
@@ -124,15 +127,15 @@ class _SunMapState extends State<SunMap> {
   Future<void> _addMarkerLayers() async {
     // background circle
     await _controller?.addLayer(
-        pointPOISourceId,
-        'poi-circle-layer',
-        CircleLayerProperties(
-          circleRadius: 14,
-          circleColor: ['get', 'color'],
-          circleStrokeColor: '#ffffff',
-          circleStrokeWidth: 2
-        ),
-        minzoom: 18
+      pointPOISourceId,
+      'poi-circle-layer',
+      CircleLayerProperties(
+        circleRadius: 14,
+        circleColor: ['get', 'color'],
+        circleStrokeColor: '#ffffff',
+        circleStrokeWidth: 2,
+      ),
+      minzoom: 18,
     );
 
     // category icon on top of the circle
@@ -145,7 +148,7 @@ class _SunMapState extends State<SunMap> {
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
-      minzoom: 18
+      minzoom: 18,
     );
 
     // label below marker
@@ -163,7 +166,7 @@ class _SunMapState extends State<SunMap> {
         textHaloColor: '#ffffff',
         textHaloWidth: 1.5,
       ),
-      minzoom: 18
+      minzoom: 18,
     );
   }
 
@@ -180,7 +183,7 @@ class _SunMapState extends State<SunMap> {
       'shadow-source',
       'shadow-layer',
       const RasterLayerProperties(),
-      minzoom: 17
+      minzoom: 17,
     );
   }
 
@@ -208,18 +211,24 @@ class _SunMapState extends State<SunMap> {
         .whereType<Map<String, dynamic>>()
         .toList();
 
-    await _controller?.setGeoJsonSource(
-      pointPOISourceId,
-      {'type': 'FeatureCollection', 'features': pointFeatures},
-    );
+    await _controller?.setGeoJsonSource(pointPOISourceId, {
+      'type': 'FeatureCollection',
+      'features': pointFeatures,
+    });
 
-    await _controller?.setGeoJsonSource(
-      'poi-polygon-source',
-      {'type': 'FeatureCollection', 'features': polygonFeatures},
-    );
+    await _controller?.setGeoJsonSource('poi-polygon-source', {
+      'type': 'FeatureCollection',
+      'features': polygonFeatures,
+    });
   }
 
-  void _onFeatureTapped(Point<double> point, LatLng coordinates, String id, String layerId, Annotation? annotation) async {
+  void _onFeatureTapped(
+    Point<double> point,
+    LatLng coordinates,
+    String id,
+    String layerId,
+    Annotation? annotation,
+  ) async {
     final provider = context.read<SunMapProvider>();
     final poi = provider.pois.firstWhere((p) => p.id == id);
     print({poi.id, poi.name, poi.type});

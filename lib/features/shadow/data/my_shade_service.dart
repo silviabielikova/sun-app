@@ -25,7 +25,9 @@ class MyShadeService implements ShadeService {
       );
       final response = await http.get(uri).timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
-        return Result.error(Exception('Shade server returned ${response.statusCode}'));
+        return Result.error(
+          Exception('Shade server returned ${response.statusCode}'),
+        );
       }
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final shade = data['shade'] as bool?;
@@ -34,7 +36,6 @@ class MyShadeService implements ShadeService {
       }
       return Result.ok(shade);
     } catch (e) {
-      // Catch-all (as before): also covers cast errors on unexpected JSON.
       return Result.error(e is Exception ? e : Exception('$e'));
     }
   }

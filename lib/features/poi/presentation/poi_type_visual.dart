@@ -10,34 +10,34 @@ class PoiTypeVisual {
 const Map<POIType, PoiTypeVisual> POITypeIcons = {
   POIType.cafe: PoiTypeVisual(
     iconAssetPath: 'assets/icons/cafe.png',
-    iconName: 'poi-cafe'
+    iconName: 'poi-cafe',
   ),
   POIType.restaurant: PoiTypeVisual(
     iconAssetPath: 'assets/icons/restaurant.png',
-    iconName: 'poi-restaurant'
+    iconName: 'poi-restaurant',
   ),
   POIType.bar: PoiTypeVisual(
     iconAssetPath: 'assets/icons/bar.png',
-    iconName: 'poi-bar'
+    iconName: 'poi-bar',
   ),
   POIType.pub: PoiTypeVisual(
     iconAssetPath: 'assets/icons/bar.png',
-    iconName: 'poi-pub'
+    iconName: 'poi-pub',
   ),
   POIType.fastFood: PoiTypeVisual(
     iconAssetPath: 'assets/icons/restaurant.png',
-    iconName: 'poi-fast_food'
+    iconName: 'poi-fast_food',
   ),
   POIType.park: PoiTypeVisual(
     iconAssetPath: 'assets/icons/park.png',
-    iconName: 'poi-park'
+    iconName: 'poi-park',
   ),
   POIType.garden: PoiTypeVisual(
     iconAssetPath: 'assets/icons/park.png',
-    iconName: 'poi-garden'
+    iconName: 'poi-garden',
   ),
   POIType.unknown: PoiTypeVisual(
     iconAssetPath: 'assets/icons/cafe.png',
-    iconName: 'poi-default'
+    iconName: 'poi-default',
   ),
 };
