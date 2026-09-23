@@ -21,7 +21,6 @@ class MapScreen extends StatelessWidget {
         shadowDataSource: MyShadeService(baseUrl: shadowServerBaseUrl),
       ),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Sun & Shadow Map')),
         body: const SunMap(),
       ),
     );

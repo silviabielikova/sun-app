@@ -13,6 +13,8 @@ import '../../poi/presentation/poi_detail_factory.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
+import 'map_filter_controls.dart';
+import 'map_navigation_controls.dart';
 
 const pointPOISourceId = 'poi-source';
 const areaPOISourceId = 'poi-polygon-source';
@@ -32,35 +34,56 @@ class _SunMapState extends State<SunMap> {
 
   @override
   Widget build(BuildContext context) {
-    return MapLibreMap(
-      initialCameraPosition: const CameraPosition(
-        target: LatLng(49.1951, 16.606),
-        zoom: 15,
-      ),
-      minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
-      styleString: basemapTilesUrl,
-      onMapCreated: (controller) {
-        _controller = controller;
-        _controller!.onFeatureTapped.add(_onFeatureTapped);
-      },
+    return Stack(
+      children: [
+        MapLibreMap(
+          initialCameraPosition: const CameraPosition(
+            target: LatLng(49.1951, 16.606),
+            zoom: 15,
+          ),
+          minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
+          styleString: basemapTilesUrl,
+          onMapCreated: (controller) {
+            _controller = controller;
+            _controller!.onFeatureTapped.add(_onFeatureTapped);
+            setState(() {});
+          },
 
-      onStyleLoadedCallback: () async {
-        await _addSources();
-        await _registerPoiIcons();
-        await _addLayers();
-        _layersReady = true;
-        await _fetchAndUpdatePOIs();
-        _initialLoadDone = true;
-      },
-      onCameraIdle: () {
-        if (_layersReady && _initialLoadDone) {
-          _debounce?.cancel();
-          _debounce = Timer(
-            const Duration(milliseconds: 500),
-            _fetchAndUpdatePOIs,
-          );
-        }
-      },
+          onStyleLoadedCallback: () async {
+            await _addSources();
+            await _registerPoiIcons();
+            await _addLayers();
+            _layersReady = true;
+            await _fetchAndUpdatePOIs();
+            _initialLoadDone = true;
+          },
+          onCameraIdle: () {
+            if (_layersReady && _initialLoadDone) {
+              _debounce?.cancel();
+              _debounce = Timer(
+                const Duration(milliseconds: 500),
+                _fetchAndUpdatePOIs,
+              );
+            }
+          },
+        ),
+        if (_controller != null) ...[
+          Positioned(
+            top: 48,
+            right: 16,
+            child: MapNavigationControls(controller: _controller!),
+          ),
+          Positioned(
+            top: 48,
+            left: 16,
+            child: MapFilterControls(
+              onSearchPressed: () {},
+              onFilterPressed: () {},
+              onTimePressed: () {},
+            ),
+          ),
+        ],
+      ],
     );
   }
 
