@@ -3,7 +3,7 @@ import 'package:flutter_test_project/features/map/providers/sun_map_provider.dar
 import 'package:provider/provider.dart';
 
 import '../../core/config/constants.dart';
-import '../poi/data/osm/osm_poi_repository.dart';
+import '../poi/data/osm/overpass_poi_repository.dart';
 import '../poi/data/osm/overpass_service.dart';
 import '../shadow/data/my_shade_service.dart';
 import 'widgets/sun_map.dart';
