@@ -3,12 +3,14 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_test_project/features/poi/presentation/restaurant_poi_detail.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
 import '../../poi/model/area/area_poi.dart';
 import '../../poi/model/point/point_poi.dart';
+import '../../poi/model/point/restaurant_poi.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
@@ -36,6 +38,7 @@ class _SunMapState extends State<SunMap> {
         target: LatLng(49.1951, 16.606),
         zoom: 15,
       ),
+      minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
       styleString: basemapTilesUrl,
       onMapCreated: (controller) {
         _controller = controller;
@@ -106,8 +109,8 @@ class _SunMapState extends State<SunMap> {
   }
 
   Future<void> _addLayers() async {
-    await _addShadowLayer();
     await _addPolygonLayer();
+    await _addShadowLayer();
     await _addMarkerLayers();
   }
 
@@ -116,9 +119,9 @@ class _SunMapState extends State<SunMap> {
       areaPOISourceId,
       'poi-polygon-layer',
       FillLayerProperties(
-        fillColor: ['get', 'color'],
+        fillColor: [Expressions.get, 'color'],
         fillOpacity: 0.2,
-        fillOutlineColor: ['get', 'color'],
+        fillOutlineColor: [Expressions.get, 'color'],
       ),
       minzoom: 14,
     );
@@ -131,7 +134,7 @@ class _SunMapState extends State<SunMap> {
       'poi-circle-layer',
       CircleLayerProperties(
         circleRadius: 14,
-        circleColor: ['get', 'color'],
+        circleColor: [Expressions.get, 'color'],
         circleStrokeColor: '#ffffff',
         circleStrokeWidth: 2,
       ),
@@ -143,7 +146,7 @@ class _SunMapState extends State<SunMap> {
       pointPOISourceId,
       'poi-icon-layer',
       SymbolLayerProperties(
-        iconImage: ['get', 'icon'],
+        iconImage: [Expressions.get, 'icon'],
         iconSize: 1,
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
@@ -156,7 +159,7 @@ class _SunMapState extends State<SunMap> {
       pointPOISourceId,
       'poi-label-layer',
       SymbolLayerProperties(
-        textField: ['get', 'name'],
+        textField: [Expressions.get, 'name'],
         textSize: 12,
         textOffset: [0, 1.6],
         textAnchor: 'top',
@@ -208,7 +211,6 @@ class _SunMapState extends State<SunMap> {
     final polygonFeatures = provider.pois
         .whereType<AreaPOI>()
         .map((poi) => poiToPolygonGeoJsonFeature(poi))
-        .whereType<Map<String, dynamic>>()
         .toList();
 
     await _controller?.setGeoJsonSource(pointPOISourceId, {
@@ -216,7 +218,7 @@ class _SunMapState extends State<SunMap> {
       'features': pointFeatures,
     });
 
-    await _controller?.setGeoJsonSource('poi-polygon-source', {
+    await _controller?.setGeoJsonSource(areaPOISourceId, {
       'type': 'FeatureCollection',
       'features': polygonFeatures,
     });
@@ -232,5 +234,6 @@ class _SunMapState extends State<SunMap> {
     final provider = context.read<SunMapProvider>();
     final poi = provider.pois.firstWhere((p) => p.id == id);
     print({poi.id, poi.name, poi.type});
+    showModalBottomSheet(context: context, builder: (context) => RestaurantPoiDetail(restaurant: poi as RestaurantPOI));
   }
 }
