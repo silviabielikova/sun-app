@@ -3,14 +3,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_test_project/features/poi/presentation/restaurant_poi_detail.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
 import '../../poi/model/area/area_poi.dart';
 import '../../poi/model/point/point_poi.dart';
-import '../../poi/model/point/restaurant_poi.dart';
+import '../../poi/presentation/poi_detail_factory.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
@@ -233,7 +232,9 @@ class _SunMapState extends State<SunMap> {
   ) async {
     final provider = context.read<SunMapProvider>();
     final poi = provider.pois.firstWhere((p) => p.id == id);
-    print({poi.id, poi.name, poi.type});
-    showModalBottomSheet(context: context, builder: (context) => RestaurantPoiDetail(restaurant: poi as RestaurantPOI));
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => buildPoiDetail(poi),
+    );
   }
 }
