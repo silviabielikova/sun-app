@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../../types/result.dart';
 import '../../poi/data/poi_repository.dart';
@@ -15,20 +16,20 @@ class SunMapProvider extends ChangeNotifier {
   final PoiRepository _poiRepository;
   final ShadeService _shadowDataSource;
 
-  final DateTime selectedTime = DateTime(2026, 8, 8, 14);
-
   List<POI> _pois = [];
 
   List<POI> get pois => _pois;
 
-  String shadowTileUrlTemplate() =>
-      _shadowDataSource.tileUrlTemplate(selectedTime);
+  // TODO: make argument TimeOfDay, set date internally
+  String shadowTileUrlTemplate(DateTime datetime) =>
+      _shadowDataSource.tileUrlTemplate(datetime);
 
   Future<void> fetchAndUpdatePOIs({
     required double south,
     required double west,
     required double north,
     required double east,
+    required DateTime datetime
   }) async {
     final result = await _poiRepository.getPoisInBounds(
       south: south,
@@ -50,7 +51,7 @@ class SunMapProvider extends ChangeNotifier {
     for (final poi in rawPois) {
       final shadeResult = await _shadowDataSource.isInShade(
         position: poi.position,
-        dateTime: selectedTime,
+        dateTime: datetime,
       );
 
       final bool? shade;

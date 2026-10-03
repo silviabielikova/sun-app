@@ -13,11 +13,12 @@ import '../../poi/presentation/poi_detail_factory.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
 import '../providers/sun_map_provider.dart';
-import 'map_filter_controls.dart';
-import 'map_navigation_controls.dart';
+import 'map_controls_overlay.dart';
 
 const pointPOISourceId = 'poi-source';
 const areaPOISourceId = 'poi-polygon-source';
+
+enum FilterControlType { search, filter, timePicker }
 
 class SunMap extends StatefulWidget {
   const SunMap({super.key});
@@ -31,6 +32,8 @@ class _SunMapState extends State<SunMap> {
   bool _layersReady = false;
   bool _initialLoadDone = false;
   Timer? _debounce;
+  FilterControlType? chosenFilterControl;
+  TimeOfDay selectedTime = TimeOfDay(hour: 11, minute: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +51,6 @@ class _SunMapState extends State<SunMap> {
             _controller!.onFeatureTapped.add(_onFeatureTapped);
             setState(() {});
           },
-
           onStyleLoadedCallback: () async {
             await _addSources();
             await _registerPoiIcons();
@@ -67,22 +69,30 @@ class _SunMapState extends State<SunMap> {
             }
           },
         ),
-        if (_controller != null) ...[
-          Positioned(
-            top: 48,
-            right: 16,
-            child: MapNavigationControls(controller: _controller!),
+        if (_controller != null)
+          MapControlsOverlay(
+            controller: _controller!,
+            chosenFilterControl: chosenFilterControl,
+            onSearchPressed: () => setState(() {
+              chosenFilterControl = FilterControlType.search;
+            }),
+            onFilterPressed: () => setState(() {
+              chosenFilterControl = FilterControlType.filter;
+            }),
+            onTimePressed: () => setState(() {
+              chosenFilterControl = FilterControlType.timePicker;
+            }),
+            selectedTime: selectedTime,
+            onTimeChanged: (newTime) async {
+              setState(() {
+                chosenFilterControl = FilterControlType.timePicker;
+                selectedTime = newTime;
+              });
+              print(selectedTime.toString());
+              await _updateShadowSource();
+              await _fetchAndUpdatePOIs();
+            },
           ),
-          Positioned(
-            top: 48,
-            left: 16,
-            child: MapFilterControls(
-              onSearchPressed: () {},
-              onFilterPressed: () {},
-              onTimePressed: () {},
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -200,7 +210,7 @@ class _SunMapState extends State<SunMap> {
     await _controller!.addSource(
       'shadow-source',
       RasterSourceProperties(
-        tiles: [provider.shadowTileUrlTemplate()],
+        tiles: [provider.shadowTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
         tileSize: shadowTileSize.toDouble(),
       ),
     );
@@ -223,6 +233,7 @@ class _SunMapState extends State<SunMap> {
       west: bounds.southwest.longitude,
       north: bounds.northeast.latitude,
       east: bounds.northeast.longitude,
+      datetime: DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute),
     );
 
     final pointFeatures = provider.pois
@@ -244,6 +255,29 @@ class _SunMapState extends State<SunMap> {
       'type': 'FeatureCollection',
       'features': polygonFeatures,
     });
+  }
+
+  Future<void> _updateShadowSource() async {
+    if (_controller == null) return;
+
+    await _controller!.removeLayer('shadow-layer');
+    await _controller!.removeSource('shadow-source');
+
+    final provider = context.read<SunMapProvider>();
+    await _controller!.addSource(
+      'shadow-source',
+      RasterSourceProperties(
+        tiles: [provider.shadowTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
+        tileSize: shadowTileSize.toDouble(),
+      ),
+    );
+    await _controller!.addRasterLayer(
+      'shadow-source',
+      'shadow-layer',
+      const RasterLayerProperties(),
+      minzoom: 17,
+      belowLayerId: 'poi-circle-layer',
+    );
   }
 
   void _onFeatureTapped(
