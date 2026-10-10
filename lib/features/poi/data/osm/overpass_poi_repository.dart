@@ -5,6 +5,9 @@ import '../../../../types/lat_lon.dart';
 import '../../../../types/result.dart';
 import '../../model/area/park_poi.dart';
 import '../../model/poi.dart';
+import '../../model/poi_type.dart';
+import '../../model/point/bar_poi.dart';
+import '../../model/point/cafe_poi.dart';
 import '../../model/point/restaurant_poi.dart';
 import '../poi_repository.dart';
 
@@ -14,19 +17,37 @@ class OverpassPoiRepository implements PoiRepository {
 
   final OverpassService _service;
 
+  static const _osmFilters = {
+    POIType.restaurant: ('amenity', 'restaurant'),
+    POIType.cafe: ('amenity', 'cafe'),
+    POIType.park: ('leisure', 'park'),
+    POIType.bar: ('amenity', 'bar'),
+  };
+
   @override
   Future<Result<List<POI>>> getPoisInBounds({
     required double south,
     required double west,
     required double north,
     required double east,
+    Set<POIType> types = const {
+      POIType.restaurant,
+      POIType.cafe,
+      POIType.park,
+    },
   }) async {
-    final result = await _service.fetchElements(
-      south: south,
-      west: west,
-      north: north,
-      east: east,
-    );
+    final boundingBox = '$south,$west,$north,$east';
+    final filters = [for (final t in types) _osmFilters[t]!];
+
+    final statements = [
+      for (final (key, value) in filters) ...[
+        'node["$key"="$value"]($boundingBox);',
+        'way["$key"="$value"]($boundingBox);',
+      ],
+    ].join();
+    final query = '[out:json][timeout:25];($statements);out tags center geom qt;';
+
+    final result = await _service.execute(query);
 
     return switch (result) {
       Ok(:final value) => Result<List<POI>>.ok(
@@ -43,6 +64,8 @@ class OverpassPoiRepository implements PoiRepository {
     return switch (tag) {
       'restaurant' => _buildRestaurant(element, tags),
       'park' => _buildPark(element, tags),
+      'cafe' => _buildCafe(element, tags),
+      'bar' => _buildBar(element, tags),
       _ => null,
     };
   }
@@ -61,6 +84,38 @@ class OverpassPoiRepository implements PoiRepository {
       coords: position,
       inShade: null,
       cuisine: tags['cuisine'] as String?,
+      openingHours: tags['opening_hours'] as String?,
+      hasOutdoorSeating: tags['outdoor_seating'] == 'yes',
+      website: tags['website'] as String?,
+    );
+  }
+
+  CafePOI? _buildCafe(Map<String, dynamic> element, Map<String, dynamic> tags) {
+    final id = _idOf(element);
+    final position = _position(element);
+    if (id == null || position == null) return null;
+
+    return CafePOI(
+      id: id,
+      name: _nameOf(tags),
+      coords: position,
+      inShade: null,
+      openingHours: tags['opening_hours'] as String?,
+      hasOutdoorSeating: tags['outdoor_seating'] == 'yes',
+      website: tags['website'] as String?,
+    );
+  }
+
+  BarPOI? _buildBar(Map<String, dynamic> element, Map<String, dynamic> tags) {
+    final id = _idOf(element);
+    final position = _position(element);
+    if (id == null || position == null) return null;
+
+    return BarPOI(
+      id: id,
+      name: _nameOf(tags),
+      coords: position,
+      inShade: null,
       openingHours: tags['opening_hours'] as String?,
       hasOutdoorSeating: tags['outdoor_seating'] == 'yes',
       website: tags['website'] as String?,

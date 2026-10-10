@@ -8,24 +8,7 @@ class OverpassService {
 
   final String apiUrl;
 
-  Future<Result<List<Map<String, dynamic>>>> fetchElements({
-    required double south,
-    required double west,
-    required double north,
-    required double east,
-  }) async {
-    final boundingBox = '$south,$west,$north,$east';
-
-    final query =
-        '[out:json][timeout:25];'
-        '('
-        '  node["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
-        '  way["amenity"~"restaurant|cafe|bar|pub|fast_food"]($boundingBox);'
-        '  node["leisure"~"park|garden"]($boundingBox);'
-        '  way["leisure"~"park|garden"]($boundingBox);'
-        ');'
-        'out tags center geom qt;';
-
+  Future<Result<List<Map<String, dynamic>>>> execute(String query) async {
     try {
       final response = await http
           .post(Uri.parse(apiUrl), body: {'data': query})
@@ -40,6 +23,7 @@ class OverpassService {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final elements = (data['elements'] as List).cast<Map<String, dynamic>>();
       return Result.ok(elements);
+
     } on Exception catch (e) {
       return Result.error(e);
     }
