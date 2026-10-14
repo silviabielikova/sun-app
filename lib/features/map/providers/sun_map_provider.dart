@@ -9,27 +9,30 @@ import '../../shadow/data/shade_service.dart';
 class SunMapProvider extends ChangeNotifier {
   SunMapProvider({
     required PoiRepository poiRepository,
-    required ShadeService shadowDataSource,
+    required ShadeService shadeService,
   }) : _poiRepository = poiRepository,
-       _shadowDataSource = shadowDataSource;
+       _shadeService = shadeService;
 
   final PoiRepository _poiRepository;
-  final ShadeService _shadowDataSource;
+  final ShadeService _shadeService;
 
-  List<POI> _pois = [];
+  List<POI> _pois = const [];
+  Map<String, bool?> _shades = const {};
 
   List<POI> get pois => _pois;
 
+  Map<String, bool?> get shades => _shades;
+
   // TODO: make argument TimeOfDay, set date internally
-  String shadowTileUrlTemplate(DateTime datetime) =>
-      _shadowDataSource.tileUrlTemplate(datetime);
+  String shadeTileUrlTemplate(DateTime datetime) =>
+      _shadeService.tileUrlTemplate(datetime);
 
   Future<void> fetchAndUpdatePOIs({
     required double south,
     required double west,
     required double north,
     required double east,
-    required DateTime datetime
+    required DateTime datetime,
   }) async {
     final result = await _poiRepository.getPoisInBounds(
       south: south,
@@ -38,18 +41,18 @@ class SunMapProvider extends ChangeNotifier {
       east: east,
     );
 
-    final List<POI> rawPois;
+    final List<POI> pois;
     switch (result) {
       case Ok<List<POI>>():
-        rawPois = result.value;
+        pois = result.value;
       case Error<List<POI>>():
         debugPrint('POI fetch failed: ${result.error}');
         return;
     }
 
-    final withShade = <POI>[];
-    for (final poi in rawPois) {
-      final shadeResult = await _shadowDataSource.isInShade(
+    final shades = <String, bool?>{};
+    for (final poi in pois) {
+      final shadeResult = await _shadeService.isInShade(
         position: poi.position,
         dateTime: datetime,
       );
@@ -62,10 +65,11 @@ class SunMapProvider extends ChangeNotifier {
           debugPrint('isInShade failed for ${poi.id}: ${shadeResult.error}');
           shade = null;
       }
-      withShade.add(poi.copyWithShade(shade));
+      shades[poi.id] = shade;
     }
 
-    _pois = withShade;
+    _pois = List.unmodifiable(pois);
+    _shades = Map.unmodifiable(shades);
     notifyListeners();
   }
 }

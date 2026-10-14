@@ -2,7 +2,7 @@ import '../model/area/area_poi.dart';
 import '../model/point/point_poi.dart';
 import 'poi_type_visual.dart';
 
-Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
+Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi, bool? shade) {
   final visual = POITypeIcons[poi.type]!;
   return {
     'type': 'Feature',
@@ -14,12 +14,12 @@ Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi) {
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,
-      'color': _shadeColor(poi.inShade),
+      'color': _shadeColor(shade),
     },
   };
 }
 
-Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi) {
+Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi, bool? shade) {
   final polygon = poi.polygon;
   if (polygon == null || polygon.isEmpty) return null;
 
@@ -32,7 +32,7 @@ Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi) {
         polygon.map((ll) => [ll.longitude, ll.latitude]).toList(),
       ],
     },
-    'properties': {'color': _shadeColor(poi.inShade)},
+    'properties': {'color': _shadeColor(shade)},
   };
 }
 

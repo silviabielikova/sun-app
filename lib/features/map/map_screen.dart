@@ -18,7 +18,7 @@ class MapScreen extends StatelessWidget {
         poiRepository: OverpassPoiRepository(
           service: OverpassService(apiUrl: overpassApiUrl),
         ),
-        shadowDataSource: MyShadeService(baseUrl: shadowServerBaseUrl),
+        shadeService: MyShadeService(baseUrl: shadowServerBaseUrl),
       ),
       child: Scaffold(
         body: const SunMap(),

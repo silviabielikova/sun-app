@@ -7,7 +7,6 @@ abstract class PointPOI extends POI {
     required super.id,
     required super.name,
     required super.type,
-    required super.inShade,
     required this.coords,
   });
 

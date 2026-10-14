@@ -7,7 +7,6 @@ abstract class AreaPOI extends POI {
     required super.id,
     required super.name,
     required super.type,
-    required super.inShade,
     required this.center,
     this.polygon,
   });

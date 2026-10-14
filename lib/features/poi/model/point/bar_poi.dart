@@ -6,7 +6,6 @@ class BarPOI extends PointPOI {
     required super.id,
     required super.name,
     required super.coords,
-    required super.inShade,
     this.openingHours,
     this.hasOutdoorSeating,
     this.website,
@@ -15,15 +14,4 @@ class BarPOI extends PointPOI {
   final String? openingHours;
   final bool? hasOutdoorSeating;
   final String? website;
-
-  @override
-  BarPOI copyWithShade(bool? shade) => BarPOI(
-    id: id,
-    name: name,
-    coords: coords,
-    inShade: shade,
-    openingHours: openingHours,
-    hasOutdoorSeating: hasOutdoorSeating,
-    website: website,
-  );
 }

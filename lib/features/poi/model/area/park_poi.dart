@@ -7,7 +7,6 @@ class ParkPOI extends AreaPOI {
     required super.id,
     required super.name,
     required super.center,
-    required super.inShade,
     super.polygon,
     this.access,
     this.surface,
@@ -15,15 +14,4 @@ class ParkPOI extends AreaPOI {
 
   final String? access;
   final String? surface;
-
-  @override
-  ParkPOI copyWithShade(bool? shade) => ParkPOI(
-    id: id,
-    name: name,
-    center: center,
-    inShade: shade,
-    polygon: polygon,
-    access: access,
-    surface: surface,
-  );
 }

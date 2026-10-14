@@ -210,7 +210,7 @@ class _SunMapState extends State<SunMap> {
     await _controller!.addSource(
       'shadow-source',
       RasterSourceProperties(
-        tiles: [provider.shadowTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
+        tiles: [provider.shadeTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
         tileSize: shadowTileSize.toDouble(),
       ),
     );
@@ -238,12 +238,12 @@ class _SunMapState extends State<SunMap> {
 
     final pointFeatures = provider.pois
         .whereType<PointPOI>()
-        .map((poi) => poiToPointGeoJsonFeature(poi))
+        .map((poi) => poiToPointGeoJsonFeature(poi, provider.shades[poi.id]))
         .toList();
 
     final polygonFeatures = provider.pois
         .whereType<AreaPOI>()
-        .map((poi) => poiToPolygonGeoJsonFeature(poi))
+        .map((poi) => poiToPolygonGeoJsonFeature(poi, provider.shades[poi.id]))
         .toList();
 
     await _controller?.setGeoJsonSource(pointPOISourceId, {
@@ -267,7 +267,7 @@ class _SunMapState extends State<SunMap> {
     await _controller!.addSource(
       'shadow-source',
       RasterSourceProperties(
-        tiles: [provider.shadowTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
+        tiles: [provider.shadeTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
         tileSize: shadowTileSize.toDouble(),
       ),
     );
