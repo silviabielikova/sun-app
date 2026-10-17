@@ -1,0 +1,1 @@
+enum FilterControlType { search, filter, timePicker }

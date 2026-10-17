@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/map/providers/sun_map_provider.dart';
+import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config/constants.dart';
-import '../poi/data/osm/overpass_poi_repository.dart';
-import '../poi/data/osm/overpass_service.dart';
-import '../shadow/data/my_shade_service.dart';
+import '../poi/data/poi_repository.dart';
+import '../shadow/data/shade_service.dart';
+import 'view_models/home_view_model.dart';
 import 'widgets/sun_map.dart';
 
 class MapScreen extends StatelessWidget {
@@ -14,15 +13,12 @@ class MapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => SunMapProvider(
-        poiRepository: OverpassPoiRepository(
-          service: OverpassService(apiUrl: overpassApiUrl),
-        ),
-        shadeService: MyShadeService(baseUrl: shadowServerBaseUrl),
+      create: (context) => HomeViewModel(
+        poiRepository: context.read<PoiRepository>(),
+        shadeService: context.read<ShadeService>(),
+        weatherRepository: context.read<WeatherRepository>()
       ),
-      child: Scaffold(
-        body: const SunMap(),
-      ),
+      child: const Scaffold(body: SunMap()),
     );
   }
 }

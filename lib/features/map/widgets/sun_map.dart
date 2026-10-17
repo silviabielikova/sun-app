@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_test_project/features/map/view_models/home_view_model.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
@@ -12,13 +13,12 @@ import '../../poi/model/point/point_poi.dart';
 import '../../poi/presentation/poi_detail_factory.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
-import '../providers/sun_map_provider.dart';
-import 'map_controls_overlay.dart';
+import '../../weather/model/weather_forecast.dart';
+import '../types/filter_control_types.dart';
+import 'map_overlay.dart';
 
 const pointPOISourceId = 'poi-source';
 const areaPOISourceId = 'poi-polygon-source';
-
-enum FilterControlType { search, filter, timePicker }
 
 class SunMap extends StatefulWidget {
   const SunMap({super.key});
@@ -32,16 +32,23 @@ class _SunMapState extends State<SunMap> {
   bool _layersReady = false;
   bool _initialLoadDone = false;
   Timer? _debounce;
-  FilterControlType? chosenFilterControl;
-  TimeOfDay selectedTime = TimeOfDay(hour: 11, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    final viewModel = context.read<HomeViewModel>();
+    viewModel.getTodayForecast();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.read<HomeViewModel>();
+
     return Stack(
       children: [
         MapLibreMap(
           initialCameraPosition: const CameraPosition(
-            target: LatLng(49.1951, 16.606),
+            target: LatLng(targetLat, targetLon),
             zoom: 15,
           ),
           minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
@@ -70,28 +77,20 @@ class _SunMapState extends State<SunMap> {
           },
         ),
         if (_controller != null)
-          MapControlsOverlay(
-            controller: _controller!,
-            chosenFilterControl: chosenFilterControl,
-            onSearchPressed: () => setState(() {
-              chosenFilterControl = FilterControlType.search;
-            }),
-            onFilterPressed: () => setState(() {
-              chosenFilterControl = FilterControlType.filter;
-            }),
-            onTimePressed: () => setState(() {
-              chosenFilterControl = FilterControlType.timePicker;
-            }),
-            selectedTime: selectedTime,
-            onTimeChanged: (newTime) async {
-              setState(() {
-                chosenFilterControl = FilterControlType.timePicker;
-                selectedTime = newTime;
-              });
-              print(selectedTime.toString());
-              await _updateShadowSource();
-              await _fetchAndUpdatePOIs();
-            },
+          Selector<HomeViewModel, (FilterControlType?, TimeOfDay, WeatherForecast?)>(
+            selector: (_, vm) => (vm.activeControl, vm.selectedTime, vm.weather),
+            builder: (context, state, _) => MapOverlay(
+              controller: _controller!,
+              chosenFilterControl: state.$1,
+              selectedTime: state.$2,
+              weatherForecast: state.$3,
+              onFilterControlPressed: viewModel.selectControl,
+              onTimeChanged: (time) async {
+                viewModel.setTime(time);
+                await _updateShadowSource();
+                await _fetchAndUpdatePOIs();
+              },
+            ),
           ),
       ],
     );
@@ -205,15 +204,19 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
-  Future<void> _addShadowLayer() async {
-    final provider = context.read<SunMapProvider>();
+  Future<void> _addShadowSource() async {
+    final vm = context.read<HomeViewModel>();
     await _controller!.addSource(
       'shadow-source',
       RasterSourceProperties(
-        tiles: [provider.shadeTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
+        tiles: [vm.shadeTileUrl],
         tileSize: shadowTileSize.toDouble(),
       ),
     );
+  }
+
+  Future<void> _addShadowLayer() async {
+    await _addShadowSource();
     await _controller!.addRasterLayer(
       'shadow-source',
       'shadow-layer',
@@ -222,28 +225,44 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
+  Future<void> _updateShadowSource() async {
+    if (_controller == null) return;
+
+    await _controller!.removeLayer('shadow-layer');
+    await _controller!.removeSource('shadow-source');
+
+    await _addShadowSource();
+    await _controller!.addRasterLayer(
+      'shadow-source',
+      'shadow-layer',
+      const RasterLayerProperties(),
+      minzoom: 17,
+      belowLayerId: 'poi-circle-layer',
+    );
+  }
+
   Future<void> _fetchAndUpdatePOIs() async {
     if (_controller == null) return;
 
     final bounds = await _controller!.getVisibleRegion();
-    final provider = context.read<SunMapProvider>();
+    final viewModel = context.read<HomeViewModel>();
 
-    await provider.fetchAndUpdatePOIs(
+    await viewModel.fetchAndUpdatePOIs(
       south: bounds.southwest.latitude,
       west: bounds.southwest.longitude,
       north: bounds.northeast.latitude,
       east: bounds.northeast.longitude,
-      datetime: DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute),
     );
+    if (!mounted) return;
 
-    final pointFeatures = provider.pois
+    final pointFeatures = viewModel.pois
         .whereType<PointPOI>()
-        .map((poi) => poiToPointGeoJsonFeature(poi, provider.shades[poi.id]))
+        .map((poi) => poiToPointGeoJsonFeature(poi, viewModel.shades[poi.id]))
         .toList();
 
-    final polygonFeatures = provider.pois
+    final polygonFeatures = viewModel.pois
         .whereType<AreaPOI>()
-        .map((poi) => poiToPolygonGeoJsonFeature(poi, provider.shades[poi.id]))
+        .map((poi) => poiToPolygonGeoJsonFeature(poi, viewModel.shades[poi.id]))
         .toList();
 
     await _controller?.setGeoJsonSource(pointPOISourceId, {
@@ -257,41 +276,21 @@ class _SunMapState extends State<SunMap> {
     });
   }
 
-  Future<void> _updateShadowSource() async {
-    if (_controller == null) return;
-
-    await _controller!.removeLayer('shadow-layer');
-    await _controller!.removeSource('shadow-source');
-
-    final provider = context.read<SunMapProvider>();
-    await _controller!.addSource(
-      'shadow-source',
-      RasterSourceProperties(
-        tiles: [provider.shadeTileUrlTemplate(DateTime(2026, 9, 30, selectedTime.hour, selectedTime.minute))],
-        tileSize: shadowTileSize.toDouble(),
-      ),
-    );
-    await _controller!.addRasterLayer(
-      'shadow-source',
-      'shadow-layer',
-      const RasterLayerProperties(),
-      minzoom: 17,
-      belowLayerId: 'poi-circle-layer',
-    );
-  }
-
   void _onFeatureTapped(
     Point<double> point,
     LatLng coordinates,
     String id,
     String layerId,
     Annotation? annotation,
-  ) async {
-    final provider = context.read<SunMapProvider>();
-    final poi = provider.pois.firstWhere((p) => p.id == id);
+  ) {
+    final viewModel = context.read<HomeViewModel>();
+    viewModel.selectPoi(id);
+    final poi = viewModel.selectedPoi;
+    if (poi == null) return;
+
     showModalBottomSheet(
       context: context,
-      builder: (context) => buildPoiDetail(poi),
-    );
+      builder: (_) => buildPoiDetail(poi),
+    ).whenComplete(viewModel.clearSelection);
   }
 }

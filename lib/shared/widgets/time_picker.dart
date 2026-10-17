@@ -30,6 +30,7 @@ class TimePicker extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
+          mainAxisSize: MainAxisSize.max,
           children: [
             Expanded(
               child: Slider(

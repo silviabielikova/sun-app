@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/map/map_screen.dart';
+import 'package:flutter_test_project/routing/router.dart';
+import 'package:provider/provider.dart';
+
+import 'core/config/dependencies.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(MultiProvider(providers: providers, child: const MainApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Map Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-      ),
-      home: MapScreen(),
-    );
+    return MaterialApp.router(routerConfig: router());
   }
 }
