@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class CustomIconButton extends StatelessWidget {
-  const CustomIconButton({required this.icon, required this.onPressed});
+  const CustomIconButton({super.key, required this.icon, required this.onPressed});
 
   final IconData icon;
   final VoidCallback onPressed;

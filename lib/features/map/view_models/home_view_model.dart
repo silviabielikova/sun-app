@@ -42,10 +42,9 @@ class HomeViewModel extends ChangeNotifier {
   DateTime get selectedDateTime =>
       DateTime(2026, 10, 17, _selectedTime.hour, _selectedTime.minute);
 
-  String? _selectedPoiId;
+  POI? _selectedPoi;
 
-  POI? get selectedPoi =>
-      _pois.where((p) => p.id == _selectedPoiId).firstOrNull;
+  POI? get selectedPoi => _selectedPoi;
 
   WeatherForecast? _weather;
 
@@ -65,12 +64,12 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   void selectPoi(String id) {
-    _selectedPoiId = id;
+    _selectedPoi = _pois.where((p) => p.id == id).firstOrNull;
     notifyListeners();
   }
 
   void clearSelection() {
-    _selectedPoiId = null;
+    _selectedPoi = null;
     notifyListeners();
   }
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/custom_bottom_sheet.dart';
 import '../../../../shared/widgets/favourite_button.dart';
 
 class PoiDetail extends StatelessWidget {
@@ -19,43 +18,42 @@ class PoiDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return CustomBottomSheet(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildTitleWithFavourite(theme),
-
-          const SizedBox(height: 12),
-
-          ...attributes,
-
-          if (website != null) ...[
-            const SizedBox(height: 16),
-            InkWell(
-              onTap: () {
-                debugPrint("website clicked");
-              },
-              child: Row(
-                children: [
-                  Icon(Icons.language, size: 18, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      website!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        decoration: TextDecoration.underline,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildTitleWithFavourite(theme),
+        const SizedBox(height: 12),
+        ...attributes,
+        if (website != null) ...[
+          const SizedBox(height: 16),
+          InkWell(
+            onTap: () {
+              debugPrint("website clicked");
+            },
+            child: Row(
+              children: [
+                Icon(
+                  Icons.language,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    website!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      decoration: TextDecoration.underline,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 

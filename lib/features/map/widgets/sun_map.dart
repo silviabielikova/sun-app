@@ -9,10 +9,11 @@ import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
 import '../../poi/model/area/area_poi.dart';
+import '../../poi/model/poi.dart';
 import '../../poi/model/point/point_poi.dart';
-import '../../poi/presentation/poi_detail_factory.dart';
 import '../../poi/presentation/poi_geojson_mapper.dart';
 import '../../poi/presentation/poi_type_visual.dart';
+import '../../poi/presentation/widgets/poi_detail_panel.dart';
 import '../../weather/model/weather_forecast.dart';
 import '../types/filter_control_types.dart';
 import 'map_overlay.dart';
@@ -77,8 +78,12 @@ class _SunMapState extends State<SunMap> {
           },
         ),
         if (_controller != null)
-          Selector<HomeViewModel, (FilterControlType?, TimeOfDay, WeatherForecast?)>(
-            selector: (_, vm) => (vm.activeControl, vm.selectedTime, vm.weather),
+          Selector<
+            HomeViewModel,
+            (FilterControlType?, TimeOfDay, WeatherForecast?)
+          >(
+            selector: (_, vm) =>
+                (vm.activeControl, vm.selectedTime, vm.weather),
             builder: (context, state, _) => MapOverlay(
               controller: _controller!,
               chosenFilterControl: state.$1,
@@ -92,6 +97,11 @@ class _SunMapState extends State<SunMap> {
               },
             ),
           ),
+        Selector<HomeViewModel, POI?>(
+          selector: (_, vm) => vm.selectedPoi,
+          builder: (_, poi, __) =>
+              PoiDetailPanel(poi: poi, onClose: viewModel.clearSelection),
+        ),
       ],
     );
   }
@@ -283,14 +293,6 @@ class _SunMapState extends State<SunMap> {
     String layerId,
     Annotation? annotation,
   ) {
-    final viewModel = context.read<HomeViewModel>();
-    viewModel.selectPoi(id);
-    final poi = viewModel.selectedPoi;
-    if (poi == null) return;
-
-    showModalBottomSheet(
-      context: context,
-      builder: (_) => buildPoiDetail(poi),
-    ).whenComplete(viewModel.clearSelection);
+    context.read<HomeViewModel>().selectPoi(id);
   }
 }
