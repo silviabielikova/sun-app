@@ -3,26 +3,25 @@ import 'package:flutter_test_project/features/poi/presentation/widgets/park_poi_
 import 'package:flutter_test_project/features/poi/presentation/widgets/restaurant_poi_detail.dart';
 
 import '../model/area/park_poi.dart';
-import '../model/poi.dart';
+import '../model/poi_with_status.dart';
 import '../model/point/restaurant_poi.dart';
 
 Widget buildPoiDetail(
-  POI poi, {
-  required bool isFavourite,
+  PoiWithStatus item, {
   required VoidCallback onFavouritePressed,
 }) {
-  return switch (poi) {
-    RestaurantPOI() => RestaurantPoiDetail(
+  return switch (item.poi) {
+    RestaurantPOI poi => RestaurantPoiDetail(
       restaurant: poi,
-      isFavourite: isFavourite,
+      isFavourite: item.isFavourite,
       onFavouritePressed: onFavouritePressed,
     ),
-    ParkPOI() => ParkPoiDetail(
+    ParkPOI poi => ParkPoiDetail(
       park: poi,
-      isFavourite: isFavourite,
+      isFavourite: item.isFavourite,
       onFavouritePressed: onFavouritePressed,
     ),
-    // TODO: Handle this case.
-    POI() => throw UnimplementedError(),
+    // TODO: other types
+    _ => throw UnimplementedError(),
   };
 }

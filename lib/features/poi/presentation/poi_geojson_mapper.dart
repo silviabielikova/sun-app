@@ -1,8 +1,27 @@
 import '../model/area/area_poi.dart';
 import '../model/point/point_poi.dart';
+import '../model/poi_with_status.dart';
 import 'poi_type_visual.dart';
 
-Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi, bool? shade) {
+({List<Map<String, dynamic>> points, List<Map<String, dynamic>> polygons})
+poisToGeoJsonFeatures(List<PoiWithStatus> items) {
+  final points = <Map<String, dynamic>>[];
+  final polygons = <Map<String, dynamic>>[];
+
+  for (final item in items) {
+    final poi = item.poi;
+    if (poi is PointPOI) {
+      points.add(_pointFeature(poi, item));
+    } else if (poi is AreaPOI) {
+      final feature = _polygonFeature(poi, item);
+      if (feature != null) polygons.add(feature);
+    }
+  }
+
+  return (points: points, polygons: polygons);
+}
+
+Map<String, dynamic> _pointFeature(PointPOI poi, PoiWithStatus item) {
   final visual = POITypeIcons[poi.type]!;
   return {
     'type': 'Feature',
@@ -14,12 +33,13 @@ Map<String, dynamic> poiToPointGeoJsonFeature(PointPOI poi, bool? shade) {
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,
-      'color': _shadeColor(shade),
+      'color': _shadeColor(item.isInShade),
+      'favourite': item.isFavourite,
     },
   };
 }
 
-Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi, bool? shade) {
+Map<String, dynamic>? _polygonFeature(AreaPOI poi, PoiWithStatus item) {
   final polygon = poi.polygon;
   if (polygon == null || polygon.isEmpty) return null;
 
@@ -32,7 +52,10 @@ Map<String, dynamic>? poiToPolygonGeoJsonFeature(AreaPOI poi, bool? shade) {
         polygon.map((ll) => [ll.longitude, ll.latitude]).toList(),
       ],
     },
-    'properties': {'color': _shadeColor(shade)},
+    'properties': {
+      'color': _shadeColor(item.isInShade),
+      'favourite': item.isFavourite,
+    },
   };
 }
 

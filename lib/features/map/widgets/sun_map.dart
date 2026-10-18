@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/map/view_models/home_view_model.dart';
+import 'package:flutter_test_project/features/poi/model/poi_with_status.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/config/constants.dart';
-import '../../poi/model/poi.dart';
 import '../../poi/presentation/widgets/poi_detail_panel.dart';
 import '../../weather/model/weather_forecast.dart';
 import '../sun_map_layers.dart';
@@ -68,11 +68,8 @@ class _SunMapState extends State<SunMap> {
                 (vm.activeControl, vm.selectedTime, vm.weather),
             builder: _buildOverlay,
           ),
-        Selector<HomeViewModel, (POI?, bool)>(
-          selector: (_, vm) {
-            final poi = vm.selectedPoi;
-            return (poi, poi != null && vm.isFavourite(poi.id));
-          },
+        Selector<HomeViewModel, PoiWithStatus?>(
+          selector: (_, vm) => vm.selectedPoi,
           builder: _buildPoiPanel,
         ),
       ],
@@ -94,11 +91,9 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
-  Widget _buildPoiPanel(BuildContext context, (POI?, bool) state, Widget? _) {
-    final (poi, isFavourite) = state;
+  Widget _buildPoiPanel(BuildContext context, PoiWithStatus? poiWithStatus, Widget? _) {
     return PoiDetailPanel(
-      poi: poi,
-      isFavourite: isFavourite,
+      poiWithStatus: poiWithStatus,
       onFavouritePressed: _onFavouritePressed,
       onClose: _viewModel.clearSelection,
     );
@@ -173,6 +168,6 @@ class _SunMapState extends State<SunMap> {
     );
     if (!mounted) return;
 
-    await _layers?.setPois(_viewModel.pois, _viewModel.shades);
+    await _layers?.setPois(_viewModel.pois);
   }
 }

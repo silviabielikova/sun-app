@@ -1,10 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_test_project/features/poi/model/poi_with_status.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../core/config/constants.dart';
-import '../poi/model/area/area_poi.dart';
-import '../poi/model/poi.dart';
-import '../poi/model/point/point_poi.dart';
 import '../poi/presentation/poi_geojson_mapper.dart';
 import '../poi/presentation/poi_type_visual.dart';
 
@@ -44,25 +42,17 @@ class SunMapLayers {
     );
   }
 
-  Future<void> setPois(List<POI> pois, Map<String, bool?> shades) async {
-    final pointFeatures = pois
-        .whereType<PointPOI>()
-        .map((poi) => poiToPointGeoJsonFeature(poi, shades[poi.id]))
-        .toList();
-
-    final polygonFeatures = pois
-        .whereType<AreaPOI>()
-        .map((poi) => poiToPolygonGeoJsonFeature(poi, shades[poi.id]))
-        .toList();
+  Future<void> setPois(List<PoiWithStatus> pois) async {
+    final features = poisToGeoJsonFeatures(pois);
 
     await _controller.setGeoJsonSource(_pointPOISourceId, {
       'type': 'FeatureCollection',
-      'features': pointFeatures,
+      'features': features.points,
     });
 
     await _controller.setGeoJsonSource(_areaPOISourceId, {
       'type': 'FeatureCollection',
-      'features': polygonFeatures,
+      'features': features.polygons,
     });
   }
 

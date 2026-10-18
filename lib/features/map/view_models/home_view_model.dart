@@ -12,6 +12,7 @@ import '../../../types/result.dart';
 import '../../auth/model/app_user.dart';
 import '../../poi/data/poi_repository.dart';
 import '../../poi/model/poi.dart';
+import '../../poi/model/poi_with_status.dart';
 import '../../shadow/data/shade_service.dart';
 import '../types/filter_control_types.dart';
 
@@ -39,11 +40,22 @@ class HomeViewModel extends ChangeNotifier {
 
   List<POI> _pois = const [];
 
-  List<POI> get pois => _pois;
-
   Map<String, bool?> _shades = const {};
 
-  Map<String, bool?> get shades => _shades;
+  Set<String> _favouriteIds = const {};
+
+  bool isFavourite(String poiId) => _favouriteIds.contains(poiId);
+
+  List<PoiWithStatus> _poisWithStatus = const [];
+
+  List<PoiWithStatus> get pois => _poisWithStatus;
+
+  POI? _selectedPoi;
+
+  PoiWithStatus? get selectedPoi {
+    final poi = _selectedPoi;
+    return poi == null ? null : _withStatus(poi);
+  }
 
   FilterControlType? _activeControl;
 
@@ -56,10 +68,6 @@ class HomeViewModel extends ChangeNotifier {
   DateTime get selectedDateTime =>
       DateTime(2026, 10, 17, _selectedTime.hour, _selectedTime.minute);
 
-  POI? _selectedPoi;
-
-  POI? get selectedPoi => _selectedPoi;
-
   WeatherForecast? _weather;
 
   WeatherForecast? get weather => _weather;
@@ -70,7 +78,15 @@ class HomeViewModel extends ChangeNotifier {
 
   String? _userId;
 
-  Set<String> _favouriteIds = const {};
+  PoiWithStatus _withStatus(POI poi) => PoiWithStatus(
+    poi: poi,
+    isFavourite: _favouriteIds.contains(poi.id),
+    isInShade: _shades[poi.id],
+  );
+
+  void _rebuildPois() {
+    _poisWithStatus = List.unmodifiable(_pois.map(_withStatus));
+  }
 
   void selectControl(FilterControlType type) {
     _activeControl = type;
@@ -95,13 +111,12 @@ class HomeViewModel extends ChangeNotifier {
 
   bool get isLoggedIn => _authRepository.currentUser != null;
 
-  bool isFavourite(String poiId) => _favouriteIds.contains(poiId);
-
   Future<void> _onUserChanged(AppUser? user) async {
     if (user?.id == _userId) return;
 
     _userId = user?.id;
     _favouriteIds = const {};
+    _rebuildPois();
     notifyListeners();
 
     if (user == null) return;
@@ -113,6 +128,7 @@ class HomeViewModel extends ChangeNotifier {
     switch (result) {
       case Ok<Set<String>>():
         _favouriteIds = result.value;
+        _rebuildPois();
         notifyListeners();
       case Error<Set<String>>():
         debugPrint('Loading favourites failed: ${result.error}');
@@ -139,6 +155,7 @@ class HomeViewModel extends ChangeNotifier {
     _favouriteIds = favourite
         ? {..._favouriteIds, poiId}
         : ({..._favouriteIds}..remove(poiId));
+    _rebuildPois();
     notifyListeners();
   }
 
@@ -205,6 +222,7 @@ class HomeViewModel extends ChangeNotifier {
 
     _pois = List.unmodifiable(pois);
     _shades = Map.unmodifiable(shades);
+    _rebuildPois();
     notifyListeners();
   }
 }
