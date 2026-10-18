@@ -7,11 +7,15 @@ class PoiDetail extends StatelessWidget {
     super.key,
     required this.name,
     required this.attributes,
+    required this.isFavourite,
+    required this.onFavouritePressed,
     this.website,
   });
 
   final String name;
   final List<Widget> attributes;
+  final bool isFavourite;
+  final VoidCallback onFavouritePressed;
   final String? website;
 
   @override
@@ -70,7 +74,10 @@ class PoiDetail extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        const FavoriteButton(),
+        FavoriteButton(
+          isFavourite: isFavourite,
+          onPressed: onFavouritePressed,
+        ),
       ],
     );
   }

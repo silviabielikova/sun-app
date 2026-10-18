@@ -6,10 +6,22 @@ import '../model/area/park_poi.dart';
 import '../model/poi.dart';
 import '../model/point/restaurant_poi.dart';
 
-Widget buildPoiDetail(POI poi) {
+Widget buildPoiDetail(
+  POI poi, {
+  required bool isFavourite,
+  required VoidCallback onFavouritePressed,
+}) {
   return switch (poi) {
-    RestaurantPOI() => RestaurantPoiDetail(restaurant: poi),
-    ParkPOI() => ParkPoiDetail(park: poi),
+    RestaurantPOI() => RestaurantPoiDetail(
+      restaurant: poi,
+      isFavourite: isFavourite,
+      onFavouritePressed: onFavouritePressed,
+    ),
+    ParkPOI() => ParkPoiDetail(
+      park: poi,
+      isFavourite: isFavourite,
+      onFavouritePressed: onFavouritePressed,
+    ),
     // TODO: Handle this case.
     POI() => throw UnimplementedError(),
   };

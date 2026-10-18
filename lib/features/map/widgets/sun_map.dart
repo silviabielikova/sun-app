@@ -68,8 +68,11 @@ class _SunMapState extends State<SunMap> {
                 (vm.activeControl, vm.selectedTime, vm.weather),
             builder: _buildOverlay,
           ),
-        Selector<HomeViewModel, POI?>(
-          selector: (_, vm) => vm.selectedPoi,
+        Selector<HomeViewModel, (POI?, bool)>(
+          selector: (_, vm) {
+            final poi = vm.selectedPoi;
+            return (poi, poi != null && vm.isFavourite(poi.id));
+          },
           builder: _buildPoiPanel,
         ),
       ],
@@ -91,8 +94,14 @@ class _SunMapState extends State<SunMap> {
     );
   }
 
-  Widget _buildPoiPanel(BuildContext context, POI? poi, Widget? _) {
-    return PoiDetailPanel(poi: poi, onClose: _viewModel.clearSelection);
+  Widget _buildPoiPanel(BuildContext context, (POI?, bool) state, Widget? _) {
+    final (poi, isFavourite) = state;
+    return PoiDetailPanel(
+      poi: poi,
+      isFavourite: isFavourite,
+      onFavouritePressed: _onFavouritePressed,
+      onClose: _viewModel.clearSelection,
+    );
   }
 
   void _onMapCreated(MapLibreMapController controller) {
@@ -134,6 +143,20 @@ class _SunMapState extends State<SunMap> {
       await _layers?.updateShadow(_viewModel.shadeTileUrl);
       await _fetchAndUpdatePOIs();
     });
+  }
+
+  void _onFavouritePressed() {
+    final poi = _viewModel.selectedPoi;
+    if (poi == null) return;
+
+    if (!_viewModel.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Log in to save favourites')),
+      );
+      return;
+    }
+
+    _viewModel.toggleFavourite(poi.id);
   }
 
   Future<void> _fetchAndUpdatePOIs() async {

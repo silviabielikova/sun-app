@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test_project/features/poi/presentation/widgets/opening_hours_info.dart';
 
 import '../../../../shared/widgets/attribute_row.dart';
 import '../../model/point/restaurant_poi.dart';
@@ -8,9 +9,13 @@ class RestaurantPoiDetail extends StatelessWidget {
   const RestaurantPoiDetail({
     super.key,
     required this.restaurant,
+    required this.isFavourite,
+    required this.onFavouritePressed,
   });
 
   final RestaurantPOI restaurant;
+  final bool isFavourite;
+  final VoidCallback onFavouritePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,8 @@ class RestaurantPoiDetail extends StatelessWidget {
             value: restaurant.hasOutdoorSeating! ? 'Yes' : 'No',
           ),
       ],
+      isFavourite: isFavourite,
+      onFavouritePressed: onFavouritePressed,
     );
   }
 }

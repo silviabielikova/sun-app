@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/core/config/constants.dart';
+import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
+import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
 import '../../../types/result.dart';
+import '../../auth/model/app_user.dart';
 import '../../poi/data/poi_repository.dart';
 import '../../poi/model/poi.dart';
 import '../../shadow/data/shade_service.dart';
@@ -15,13 +20,22 @@ class HomeViewModel extends ChangeNotifier {
     required PoiRepository poiRepository,
     required ShadeService shadeService,
     required WeatherRepository weatherRepository,
-  }) : _poiRepository = poiRepository,
+    required AuthRepository authRepository,
+    required FavouritesRepository favouritesRepository,
+  }) : _authRepository = authRepository,
+       _favouritesRepository = favouritesRepository,
+       _poiRepository = poiRepository,
        _shadeService = shadeService,
-       _weatherRepository = weatherRepository;
+       _weatherRepository = weatherRepository {
+    _userSubscription = _authRepository.userChanges.listen(_onUserChanged);
+    _onUserChanged(_authRepository.currentUser);
+  }
 
   final PoiRepository _poiRepository;
   final ShadeService _shadeService;
   final WeatherRepository _weatherRepository;
+  final AuthRepository _authRepository;
+  final FavouritesRepository _favouritesRepository;
 
   List<POI> _pois = const [];
 
@@ -52,6 +66,12 @@ class HomeViewModel extends ChangeNotifier {
 
   String get shadeTileUrl => _shadeService.tileUrlTemplate(selectedDateTime);
 
+  StreamSubscription<AppUser?>? _userSubscription;
+
+  String? _userId;
+
+  Set<String> _favouriteIds = const {};
+
   void selectControl(FilterControlType type) {
     _activeControl = type;
     notifyListeners();
@@ -71,6 +91,61 @@ class HomeViewModel extends ChangeNotifier {
   void clearSelection() {
     _selectedPoi = null;
     notifyListeners();
+  }
+
+  bool get isLoggedIn => _authRepository.currentUser != null;
+
+  bool isFavourite(String poiId) => _favouriteIds.contains(poiId);
+
+  Future<void> _onUserChanged(AppUser? user) async {
+    if (user?.id == _userId) return;
+
+    _userId = user?.id;
+    _favouriteIds = const {};
+    notifyListeners();
+
+    if (user == null) return;
+
+    final result = await _favouritesRepository.getAll();
+
+    if (_userId != user.id) return;
+
+    switch (result) {
+      case Ok<Set<String>>():
+        _favouriteIds = result.value;
+        notifyListeners();
+      case Error<Set<String>>():
+        debugPrint('Loading favourites failed: ${result.error}');
+    }
+  }
+
+  Future<void> toggleFavourite(String poiId) async {
+    if (!isLoggedIn) return;
+
+    final wasFavourite = _favouriteIds.contains(poiId);
+    _setFavouriteLocally(poiId, !wasFavourite);
+
+    final result = wasFavourite
+        ? await _favouritesRepository.remove(poiId)
+        : await _favouritesRepository.add(poiId);
+
+    if (result is Error<void>) {
+      debugPrint('Toggling favourite failed: ${result.error}');
+      _setFavouriteLocally(poiId, wasFavourite);
+    }
+  }
+
+  void _setFavouriteLocally(String poiId, bool favourite) {
+    _favouriteIds = favourite
+        ? {..._favouriteIds, poiId}
+        : ({..._favouriteIds}..remove(poiId));
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _userSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> getTodayForecast() async {

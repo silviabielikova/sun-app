@@ -8,9 +8,13 @@ class ParkPoiDetail extends StatelessWidget {
   const ParkPoiDetail({
     super.key,
     required this.park,
+    required this.isFavourite,
+    required this.onFavouritePressed,
   });
 
   final ParkPOI park;
+  final bool isFavourite;
+  final VoidCallback onFavouritePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,8 @@ class ParkPoiDetail extends StatelessWidget {
             value: park.surface!,
           ),
       ],
+      isFavourite: isFavourite,
+      onFavouritePressed: onFavouritePressed,
     );
   }
 }

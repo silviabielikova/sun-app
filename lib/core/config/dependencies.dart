@@ -10,6 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/data/supabase_auth_repository.dart';
+import '../../features/favourite/data/favourites_repository.dart';
+import '../../features/favourite/data/supabase_favourites_repository.dart';
 import '../../features/poi/data/poi_repository.dart';
 import '../../features/shadow/data/my_shade_service.dart';
 import '../../features/shadow/data/shade_service.dart';
@@ -28,5 +30,8 @@ List<SingleChildWidget> get providers => [
   ),
   Provider<AuthRepository>(
     create: (_) => SupabaseAuthRepository(Supabase.instance.client.auth),
+  ),
+  Provider<FavouritesRepository>(
+    create: (_) => SupabaseFavouritesRepository(Supabase.instance.client),
   ),
 ];

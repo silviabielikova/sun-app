@@ -5,9 +5,17 @@ import '../../model/poi.dart';
 import '../poi_detail_factory.dart';
 
 class PoiDetailPanel extends StatelessWidget {
-  const PoiDetailPanel({super.key, required this.poi, required this.onClose});
+  const PoiDetailPanel({
+    super.key,
+    required this.poi,
+    required this.isFavourite,
+    required this.onFavouritePressed,
+    required this.onClose,
+  });
 
   final POI? poi;
+  final bool isFavourite;
+  final VoidCallback onFavouritePressed;
   final VoidCallback onClose;
 
   @override
@@ -17,7 +25,13 @@ class PoiDetailPanel extends StatelessWidget {
     return BottomPanel(
       contentKey: poi?.id,
       onClose: onClose,
-      child: poi == null ? null : buildPoiDetail(poi),
+      child: poi == null
+          ? null
+          : buildPoiDetail(
+              poi,
+              isFavourite: isFavourite,
+              onFavouritePressed: onFavouritePressed,
+            ),
     );
   }
 }
