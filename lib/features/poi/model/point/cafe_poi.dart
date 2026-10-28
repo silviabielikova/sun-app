@@ -1,3 +1,4 @@
+import 'package:flutter_test_project/features/poi/model/opening_hours.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
 import 'package:flutter_test_project/features/poi/model/point/point_poi.dart';
 
@@ -11,7 +12,7 @@ class CafePOI extends PointPOI {
     this.website,
   }) : super(type: POIType.cafe);
 
-  final String? openingHours;
+  final OpeningHours? openingHours;
   final bool? hasOutdoorSeating;
   final String? website;
 }

@@ -74,10 +74,7 @@ class PoiDetail extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        FavoriteButton(
-          isFavourite: isFavourite,
-          onPressed: onFavouritePressed,
-        ),
+        FavoriteButton(isFavourite: isFavourite, onPressed: onFavouritePressed),
       ],
     );
   }

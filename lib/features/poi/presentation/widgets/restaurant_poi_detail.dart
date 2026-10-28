@@ -30,11 +30,7 @@ class RestaurantPoiDetail extends StatelessWidget {
             value: restaurant.cuisine!,
           ),
         if (restaurant.openingHours != null)
-          AttributeRow(
-            icon: Icons.schedule,
-            label: 'Opening hours',
-            value: restaurant.openingHours!,
-          ),
+          OpeningHoursInfo(openingHours: restaurant.openingHours!),
         if (restaurant.hasOutdoorSeating != null)
           AttributeRow(
             icon: Icons.deck,
