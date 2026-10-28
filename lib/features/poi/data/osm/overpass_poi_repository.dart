@@ -5,6 +5,7 @@ import '../../../../types/result.dart';
 import '../../model/poi.dart';
 import '../../model/poi_type.dart';
 import '../poi_repository.dart';
+import 'osm_constants.dart';
 
 class OverpassPoiRepository implements PoiRepository {
   OverpassPoiRepository({required OverpassService service})
@@ -13,10 +14,10 @@ class OverpassPoiRepository implements PoiRepository {
   final OverpassService _service;
 
   static const _osmFilters = {
-    POIType.restaurant: ('amenity', 'restaurant'),
-    POIType.cafe: ('amenity', 'cafe'),
-    POIType.park: ('leisure', 'park'),
-    POIType.bar: ('amenity', 'bar'),
+    POIType.restaurant: (OsmKey.amenity, OsmValue.restaurant),
+    POIType.cafe: (OsmKey.amenity, OsmValue.cafe),
+    POIType.park: (OsmKey.leisure, OsmValue.park),
+    POIType.bar: (OsmKey.amenity, OsmValue.bar),
   };
 
   @override
