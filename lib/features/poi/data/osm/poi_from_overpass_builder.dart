@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/data/osm/osm_constants.dart';
+import 'package:flutter_test_project/features/poi/model/area/sport_poi.dart';
 
 import '../../../../types/lat_lon.dart';
+import '../../model/area/outdoor_seating_poi.dart';
 import '../../model/area/park_poi.dart';
+import '../../model/area/playground_poi.dart';
 import '../../model/opening_hours.dart';
 import '../../model/poi.dart';
-import '../../model/point/bar_poi.dart';
-import '../../model/point/cafe_poi.dart';
-import '../../model/point/restaurant_poi.dart';
+import '../../model/poi_type.dart';
+import '../../model/point/bench_poi.dart';
+import '../../model/point/food_venue.dart';
 import 'osm_opening_hours_parser.dart';
 
 class PoiFromOverpassBuilder {
@@ -19,19 +22,33 @@ class PoiFromOverpassBuilder {
     if (id == null || position == null) return null;
 
     final tags = element[OsmKey.tags] as Map<String, dynamic>? ?? {};
-    final type = (tags[OsmKey.amenity] ?? tags[OsmKey.leisure]) as String?;
+
+    final type = _typeOf(tags);
+    if (type == null) return null;
 
     return switch (type) {
-      OsmValue.restaurant => RestaurantPOI(
+      POIType.restaurant ||
+      POIType.cafe ||
+      POIType.bar ||
+      POIType.pub ||
+      POIType.fastFood => FoodVenuePOI(
         id: id,
         name: _nameOf(tags),
+        type: type,
         coords: position,
         cuisine: tags[OsmKey.cuisine] as String?,
         openingHours: _openingHours(tags),
         hasOutdoorSeating: _hasOutdoorSeating(tags),
         website: _website(tags),
       ),
-      OsmValue.park => ParkPOI(
+      POIType.fitnessStation || POIType.pitch => SportPOI(
+        id: id,
+        name: _nameOf(tags),
+        type: type,
+        center: position,
+        sport: tags[OsmKey.sport] as String?,
+      ),
+      POIType.park => ParkPOI(
         id: id,
         name: _nameOf(tags),
         center: position,
@@ -39,23 +56,46 @@ class PoiFromOverpassBuilder {
         access: tags[OsmKey.access] as String?,
         surface: tags[OsmKey.surface] as String?,
       ),
-      OsmValue.cafe => CafePOI(
+      POIType.outdoorSeating => OutdoorSeatingPOI(
         id: id,
         name: _nameOf(tags),
-        coords: position,
-        openingHours: _openingHours(tags),
-        hasOutdoorSeating: _hasOutdoorSeating(tags),
-        website: _website(tags),
+        center: position,
+        polygon: _closedRing(element[OsmKey.geometry]),
+        access: tags[OsmKey.access] as String?,
       ),
-      OsmValue.bar => BarPOI(
+      POIType.playground => PlaygroundPOI(
         id: id,
         name: _nameOf(tags),
+        center: position,
+        polygon: _closedRing(element[OsmKey.geometry]),
+        access: tags[OsmKey.access] as String?,
+        surface: tags[OsmKey.surface] as String?,
+      ),
+      POIType.bench => BenchPOI(
+        id: id,
+        name: _nameOf(tags),
+        type: type,
         coords: position,
-        openingHours: _openingHours(tags),
-        hasOutdoorSeating: _hasOutdoorSeating(tags),
-        website: _website(tags),
       ),
       _ => null,
+    };
+  }
+
+  POIType? _typeOf(Map<String, dynamic> tags) {
+    return switch (tags[OsmKey.amenity]) {
+      OsmValue.restaurant => POIType.restaurant,
+      OsmValue.cafe => POIType.cafe,
+      OsmValue.pub => POIType.pub,
+      OsmValue.bar => POIType.bar,
+      OsmValue.fastFood => POIType.fastFood,
+      OsmValue.bench => POIType.bench,
+      _ => switch (tags[OsmKey.leisure]) {
+        OsmValue.park => POIType.park,
+        OsmValue.playground => POIType.playground,
+        OsmValue.pitch => POIType.pitch,
+        OsmValue.fitnessStation => POIType.fitnessStation,
+        _ => null,
+      },
     };
   }
 

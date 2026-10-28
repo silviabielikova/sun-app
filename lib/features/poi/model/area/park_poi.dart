@@ -14,4 +14,9 @@ class ParkPOI extends AreaPOI {
 
   final String? access;
   final String? surface;
+
+  @override
+  String toString() {
+    return 'ParkPOI{access: $access, surface: $surface}';
+  }
 }

@@ -17,18 +17,29 @@ abstract final class OsmKey {
 
   static const name = 'name';
   static const cuisine = 'cuisine';
-  static const access = 'access';
   static const surface = 'surface';
   static const openingHours = 'opening_hours';
-  static const outdoorSeating = 'outdoor_seating';
   static const website = 'website';
+  static const sport = 'sport';
+  static const outdoorSeating = 'outdoor_seating';
+  static const access = 'access';
+  static const covered = 'covered';
 }
 
 abstract final class OsmValue {
   static const restaurant = 'restaurant';
   static const cafe = 'cafe';
+  static const pub = 'pub';
   static const bar = 'bar';
+  static const biergarten = 'biergarten';
+  static const fastFood = 'fast_food';
+  static const bench = 'bench';
+
   static const park = 'park';
+  static const playground = 'playground';
+  static const pitch = 'pitch';
+  static const fitnessStation = 'fitness_station';
+  static const outdoorSeating = 'outdoor_seating';
 
   static const outdoorSeatingYes = 'yes';
 }

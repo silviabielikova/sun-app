@@ -32,9 +32,21 @@ const Map<POIType, PoiTypeVisual> POITypeIcons = {
     iconAssetPath: 'assets/icons/park.png',
     iconName: 'poi-park',
   ),
-  POIType.garden: PoiTypeVisual(
+  POIType.bench: PoiTypeVisual(
     iconAssetPath: 'assets/icons/park.png',
-    iconName: 'poi-garden',
+    iconName: 'poi-bench',
+  ),
+  POIType.playground: PoiTypeVisual(
+    iconAssetPath: 'assets/icons/park.png',
+    iconName: 'poi-playground',
+  ),
+  POIType.pitch: PoiTypeVisual(
+    iconAssetPath: 'assets/icons/park.png',
+    iconName: 'poi-pitch',
+  ),
+  POIType.fitnessStation: PoiTypeVisual(
+    iconAssetPath: 'assets/icons/park.png',
+    iconName: 'poi-fitness_station',
   ),
   POIType.unknown: PoiTypeVisual(
     iconAssetPath: 'assets/icons/cafe.png',

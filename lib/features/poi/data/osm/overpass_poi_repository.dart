@@ -16,8 +16,15 @@ class OverpassPoiRepository implements PoiRepository {
   static const _osmFilters = {
     POIType.restaurant: (OsmKey.amenity, OsmValue.restaurant),
     POIType.cafe: (OsmKey.amenity, OsmValue.cafe),
-    POIType.park: (OsmKey.leisure, OsmValue.park),
+    POIType.pub: (OsmKey.amenity, OsmValue.pub),
     POIType.bar: (OsmKey.amenity, OsmValue.bar),
+    POIType.fastFood: (OsmKey.amenity, OsmValue.fastFood),
+    POIType.bench: (OsmKey.amenity, OsmValue.bench),
+    POIType.park: (OsmKey.leisure, OsmValue.park),
+    POIType.playground: (OsmKey.leisure, OsmValue.playground),
+    POIType.pitch: (OsmKey.leisure, OsmValue.pitch),
+    POIType.fitnessStation: (OsmKey.leisure, OsmValue.fitnessStation),
+    POIType.outdoorSeating: (OsmKey.leisure, OsmValue.outdoorSeating),
   };
 
   @override
@@ -26,17 +33,18 @@ class OverpassPoiRepository implements PoiRepository {
     required double west,
     required double north,
     required double east,
-    Set<POIType> types = const {POIType.restaurant, POIType.cafe, POIType.park},
+    Set<POIType>? types,
   }) async {
     final boundingBox = '$south,$west,$north,$east';
-    final filters = [for (final t in types) _osmFilters[t]!];
 
     final statements = [
-      for (final (key, value) in filters) ...[
-        'node["$key"="$value"]($boundingBox);',
-        'way["$key"="$value"]($boundingBox);',
-      ],
+      for (final type in types ?? POIType.values)
+        if (_osmFilters[type] case (final key, final value))
+          'node["$key"="$value"]($boundingBox);way["$key"="$value"]($boundingBox);',
     ].join();
+
+    if (statements.isEmpty) return const Result<List<POI>>.ok([]);
+
     final query =
         '[out:json][timeout:25];($statements);out tags center geom qt;';
 

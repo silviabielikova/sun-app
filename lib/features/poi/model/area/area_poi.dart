@@ -16,4 +16,9 @@ abstract class AreaPOI extends POI {
 
   @override
   LatLon get position => center;
+
+  @override
+  String toString() {
+    return 'AreaPOI{center: $center, polygon: $polygon}';
+  }
 }

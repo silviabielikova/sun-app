@@ -14,4 +14,9 @@ abstract class POI {
   final POIType type;
 
   LatLon get position;
+
+  @override
+  String toString() {
+    return 'POI{id: $id, name: $name, type: $type}';
+  }
 }
