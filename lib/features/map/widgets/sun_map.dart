@@ -69,7 +69,7 @@ class _SunMapState extends State<SunMap> {
             builder: _buildOverlay,
           ),
         Selector<HomeViewModel, PoiWithStatus?>(
-          selector: (_, vm) => vm.selectedPoi,
+          selector: (_, vm) => vm.selectedPoiWithStatus,
           builder: _buildPoiPanel,
         ),
       ],
@@ -134,14 +134,14 @@ class _SunMapState extends State<SunMap> {
   void _onTimeChanged(TimeOfDay time) {
     _viewModel.setTime(time);
     _timeDebounce?.cancel();
-    _timeDebounce = Timer(const Duration(milliseconds: 300), () async {
+    _timeDebounce = Timer(const Duration(milliseconds: 200), () async {
       await _layers?.updateShadow(_viewModel.shadeTileUrl);
-      await _fetchAndUpdatePOIs();
+      await _updateShades();
     });
   }
 
   void _onFavouritePressed() {
-    final poi = _viewModel.selectedPoi;
+    final poi = _viewModel.selectedPoiWithStatus;
     if (poi == null) return;
 
     if (!_viewModel.isLoggedIn) {
@@ -168,6 +168,16 @@ class _SunMapState extends State<SunMap> {
     );
     if (!mounted) return;
 
-    await _layers?.setPois(_viewModel.pois);
+    await _layers?.setPois(_viewModel.poisWithStatus);
+  }
+
+  Future<void> _updateShades() async {
+    final controller = _controller;
+    if (controller == null) return;
+
+    await _viewModel.updateShades();
+    if (!mounted) return;
+
+    await _layers?.setPois(_viewModel.poisWithStatus);
   }
 }

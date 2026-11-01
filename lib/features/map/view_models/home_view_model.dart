@@ -48,11 +48,11 @@ class HomeViewModel extends ChangeNotifier {
 
   List<PoiWithStatus> _poisWithStatus = const [];
 
-  List<PoiWithStatus> get pois => _poisWithStatus;
+  List<PoiWithStatus> get poisWithStatus => _poisWithStatus;
 
   POI? _selectedPoi;
 
-  PoiWithStatus? get selectedPoi {
+  PoiWithStatus? get selectedPoiWithStatus {
     final poi = _selectedPoi;
     return poi == null ? null : _withStatus(poi);
   }
@@ -66,7 +66,7 @@ class HomeViewModel extends ChangeNotifier {
   TimeOfDay get selectedTime => _selectedTime;
 
   DateTime get selectedDateTime =>
-      DateTime(2026, 10, 17, _selectedTime.hour, _selectedTime.minute);
+      DateTime(2026, 10, 28, _selectedTime.hour, _selectedTime.minute);
 
   WeatherForecast? _weather;
 
@@ -202,8 +202,17 @@ class HomeViewModel extends ChangeNotifier {
         return;
     }
 
+    _pois = List.unmodifiable(pois);
+
+    await updateShades();
+
+    _rebuildPois();
+    notifyListeners();
+  }
+
+  Future<void> updateShades() async {
     final shades = <String, bool?>{};
-    for (final poi in pois) {
+    for (final poi in _pois) {
       final shadeResult = await _shadeService.isInShade(
         position: poi.position,
         dateTime: selectedDateTime,
@@ -219,9 +228,8 @@ class HomeViewModel extends ChangeNotifier {
       }
       shades[poi.id] = shade;
     }
-
-    _pois = List.unmodifiable(pois);
     _shades = Map.unmodifiable(shades);
+
     _rebuildPois();
     notifyListeners();
   }
