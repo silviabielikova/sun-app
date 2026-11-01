@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/routing/router.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/dependencies.dart';
+import 'core/config/env.dart';
+import 'routing/router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabasePublishableKey,
+  );
 
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
+  await Supabase.instance.client.auth.signInWithPassword(
+    email: 'test@user.sk',
+    password: '123456',
+  );
 
   runApp(MultiProvider(providers: providers, child: const MainApp()));
 }

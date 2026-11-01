@@ -50,11 +50,11 @@ class _SunMapState extends State<SunMap> {
       children: [
         MapLibreMap(
           initialCameraPosition: const CameraPosition(
-            target: LatLng(targetLat, targetLon),
+            target: LatLng(AppConstants.targetLat, AppConstants.targetLon),
             zoom: 15,
           ),
           minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
-          styleString: basemapTilesUrl,
+          styleString: AppConstants.basemapTilesUrl,
           onMapCreated: _onMapCreated,
           onStyleLoadedCallback: _onStyleLoaded,
           onCameraIdle: _onCameraIdle,

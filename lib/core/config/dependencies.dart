@@ -1,4 +1,5 @@
 import 'package:flutter_test_project/core/config/constants.dart';
+import 'package:flutter_test_project/core/config/env.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_poi_repository.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
@@ -18,15 +19,15 @@ import '../../features/shadow/data/shade_service.dart';
 
 List<SingleChildWidget> get providers => [
   Provider<ShadeService>(
-    create: (_) => MyShadeService(baseUrl: shadowServerBaseUrl),
+    create: (_) => MyShadeService(baseUrl: Env.shadowServerBaseUrl),
   ),
   Provider<PoiRepository>(
     create: (_) =>
-        OverpassPoiRepository(service: OverpassService(apiUrl: overpassApiUrl)),
+        OverpassPoiRepository(service: OverpassService(apiUrl: Env.overpassApiUrl)),
   ),
   Provider<WeatherRepository>(
     create: (_) =>
-        YrWeatherRepository(service: YrService(userAgent: userAgent)),
+        YrWeatherRepository(service: YrService(userAgent: AppConstants.userAgent)),
   ),
   Provider<AuthRepository>(
     create: (_) => SupabaseAuthRepository(Supabase.instance.client.auth),

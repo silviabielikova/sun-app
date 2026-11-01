@@ -95,7 +95,7 @@ class SunMapLayers {
       _shadowSourceId,
       RasterSourceProperties(
         tiles: [shadeTileUrl],
-        tileSize: shadowTileSize.toDouble(),
+        tileSize: AppConstants.shadowTileSize.toDouble(),
       ),
     );
   }

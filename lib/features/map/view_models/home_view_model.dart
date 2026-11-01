@@ -167,7 +167,7 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> getTodayForecast() async {
     final result = await _weatherRepository.getTodayForecast(
-      location: LatLon(targetLat, targetLon),
+      location: LatLon(AppConstants.targetLat, AppConstants.targetLon),
     );
 
     switch (result) {
