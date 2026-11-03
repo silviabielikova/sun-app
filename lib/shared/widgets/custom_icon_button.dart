@@ -1,22 +1,47 @@
 import 'package:flutter/material.dart';
 
 class CustomIconButton extends StatelessWidget {
-  const CustomIconButton({super.key, required this.icon, required this.onPressed});
+  const CustomIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    this.label,
+  });
 
   final IconData icon;
   final VoidCallback onPressed;
 
+  final String? label;
+
   @override
   Widget build(BuildContext context) {
+    final label = this.label;
+    final ShapeBorder shape = label == null
+        ? const CircleBorder()
+        : const StadiumBorder();
+
     return Material(
       color: Colors.white,
       elevation: 2,
-      shape: const CircleBorder(),
-      child: IconButton(
-        icon: Icon(icon, size: 20, color: Colors.black87),
-        onPressed: onPressed,
-        constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-        padding: EdgeInsets.zero,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: shape,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 20),
+                if (label != null) ...[const SizedBox(width: 6), Text(label)],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

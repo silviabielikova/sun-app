@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../extensions/time_of_day_formatting.dart';
+
 class TimePicker extends StatelessWidget {
   const TimePicker({
     super.key,
@@ -14,12 +16,6 @@ class TimePicker extends StatelessWidget {
 
   int get _maxMinutes => ((24 * 60 - 1) ~/ step) * step;
   int get _divisions => _maxMinutes ~/ step;
-
-  String get _label {
-    final hours = time.hour.toString().padLeft(2, '0');
-    final mins = time.minute.toString().padLeft(2, '0');
-    return '$hours:$mins';
-  }
 
   int get _minutes => time.hour * 60 + time.minute;
 
@@ -53,7 +49,7 @@ class TimePicker extends StatelessWidget {
                 },
               ),
             ),
-            Text(_label, style: Theme.of(context).textTheme.titleMedium),
+            Text(time.formatted, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(width: 8),
           ],
         ),

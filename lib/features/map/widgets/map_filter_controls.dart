@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide SearchBar;
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
+import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../shared/widgets/custom_icon_button.dart';
 import '../../../shared/widgets/search_bar.dart';
@@ -55,7 +56,15 @@ class _MapFilterControlsState extends State<MapFilterControls> {
   Widget _buildButtons() {
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        CustomIconButton(
+          icon: Icons.access_time,
+          label: widget.selectedTime.formatted,
+          onPressed: () =>
+              _onFilterControlPressed(FilterControlType.timePicker),
+        ),
+        const SizedBox(height: 8),
         CustomIconButton(
           icon: Icons.search,
           onPressed: () => _onFilterControlPressed(FilterControlType.search),
@@ -68,12 +77,6 @@ class _MapFilterControlsState extends State<MapFilterControls> {
             icon: Icons.filter_list,
             onPressed: () => _onFilterControlPressed(FilterControlType.filter),
           ),
-        ),
-        const SizedBox(height: 8),
-        CustomIconButton(
-          icon: Icons.access_time,
-          onPressed: () =>
-              _onFilterControlPressed(FilterControlType.timePicker),
         ),
       ],
     );
