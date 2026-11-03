@@ -25,8 +25,8 @@ class TimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      elevation: 2,
+    return SizedBox(
+      height: kMinInteractiveDimension,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'poi.dart';
+import '../../poi/model/poi.dart';
 
 @immutable
 class PoiWithStatus {

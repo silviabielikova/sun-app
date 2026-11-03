@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/core/config/constants.dart';
 import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
 import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
+import 'package:flutter_test_project/features/poi/model/point/food_venue.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
@@ -12,9 +13,10 @@ import '../../../types/result.dart';
 import '../../auth/model/app_user.dart';
 import '../../poi/data/poi_repository.dart';
 import '../../poi/model/poi.dart';
-import '../../poi/model/poi_with_status.dart';
+import '../../poiWithStatus/model/poi_with_status.dart';
+import '../../poiWithStatus/model/poi_with_status_filter.dart';
+import '../../poiWithStatus/model/sun_exposure_filter.dart';
 import '../../shadow/data/shade_service.dart';
-import '../types/filter_control_types.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
@@ -57,10 +59,6 @@ class HomeViewModel extends ChangeNotifier {
     return poi == null ? null : _withStatus(poi);
   }
 
-  FilterControlType? _activeControl;
-
-  FilterControlType? get activeControl => _activeControl;
-
   TimeOfDay _selectedTime = const TimeOfDay(hour: 11, minute: 0);
 
   TimeOfDay get selectedTime => _selectedTime;
@@ -78,6 +76,22 @@ class HomeViewModel extends ChangeNotifier {
 
   String? _userId;
 
+  PoiWithStatusFilter _filter = const PoiWithStatusFilter(
+    poiTypes: [],
+    favouritesOnly: false,
+    outdoorSeatingOnly: false,
+    sunExposureFilter: SunExposureFilter.wherever,
+  );
+
+  PoiWithStatusFilter get filter => _filter;
+
+  void updateFilter(PoiWithStatusFilter newFilter) {
+    debugPrint(newFilter.toString());
+    _filter = newFilter;
+    _rebuildPois();
+    notifyListeners();
+  }
+
   PoiWithStatus _withStatus(POI poi) => PoiWithStatus(
     poi: poi,
     isFavourite: _favouriteIds.contains(poi.id),
@@ -85,17 +99,38 @@ class HomeViewModel extends ChangeNotifier {
   );
 
   void _rebuildPois() {
-    _poisWithStatus = List.unmodifiable(_pois.map(_withStatus));
-  }
+    final filtered = _pois.map(_withStatus).where((poiWithStatus) {
+      if (_filter.poiTypes.isNotEmpty &&
+          !_filter.poiTypes.contains(poiWithStatus.poi.type)) {
+        return false;
+      }
 
-  void selectControl(FilterControlType type) {
-    _activeControl = type;
-    notifyListeners();
+      if (_filter.favouritesOnly && !poiWithStatus.isFavourite) {
+        return false;
+      }
+
+      //TODO: implement
+      if (_filter.outdoorSeatingOnly && poiWithStatus is! FoodVenuePOI) {
+        return false;
+      }
+
+      switch (_filter.sunExposureFilter) {
+        case SunExposureFilter.wherever:
+          break;
+        case SunExposureFilter.inTheSun:
+          if (poiWithStatus.isInShade != false) return false;
+        case SunExposureFilter.inTheShade:
+          if (poiWithStatus.isInShade != true) return false;
+      }
+
+      return true;
+    }).toList();
+
+    _poisWithStatus = List.unmodifiable(filtered);
   }
 
   void setTime(TimeOfDay time) {
     _selectedTime = time;
-    _activeControl = FilterControlType.timePicker;
     notifyListeners();
   }
 

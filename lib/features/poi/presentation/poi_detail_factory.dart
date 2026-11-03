@@ -6,7 +6,7 @@ import 'package:flutter_test_project/features/poi/presentation/widgets/poi_detai
 
 import '../model/area/park_poi.dart';
 import '../model/poi.dart';
-import '../model/poi_with_status.dart';
+import '../../poiWithStatus/model/poi_with_status.dart';
 
 Widget buildPoiDetail(
   PoiWithStatus item, {

@@ -3,7 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/map/view_models/home_view_model.dart';
-import 'package:flutter_test_project/features/poi/model/poi_with_status.dart';
+import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
+import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +12,6 @@ import '../../../core/config/constants.dart';
 import '../../poi/presentation/widgets/poi_detail_panel.dart';
 import '../../weather/model/weather_forecast.dart';
 import '../sun_map_layers.dart';
-import '../types/filter_control_types.dart';
 import 'map_overlay.dart';
 
 class SunMap extends StatefulWidget {
@@ -59,13 +59,21 @@ class _SunMapState extends State<SunMap> {
           onStyleLoadedCallback: _onStyleLoaded,
           onCameraIdle: _onCameraIdle,
         ),
+        if (_mapReady)
+          Selector<HomeViewModel, List<PoiWithStatus>>(
+            selector: (_, vm) => vm.poisWithStatus,
+            shouldRebuild: (prev, next) => true,
+            builder: (context, currentPois, _) {
+              _layers?.setPois(currentPois);
+              return const SizedBox.shrink();
+            },
+          ),
         if (_controller != null)
           Selector<
             HomeViewModel,
-            (FilterControlType?, TimeOfDay, WeatherForecast?)
+            (TimeOfDay, WeatherForecast?, PoiWithStatusFilter)
           >(
-            selector: (_, vm) =>
-                (vm.activeControl, vm.selectedTime, vm.weather),
+            selector: (_, vm) => (vm.selectedTime, vm.weather, vm.filter),
             builder: _buildOverlay,
           ),
         Selector<HomeViewModel, PoiWithStatus?>(
@@ -78,20 +86,24 @@ class _SunMapState extends State<SunMap> {
 
   Widget _buildOverlay(
     BuildContext context,
-    (FilterControlType?, TimeOfDay, WeatherForecast?) state,
+    (TimeOfDay, WeatherForecast?, PoiWithStatusFilter filter) state,
     Widget? _,
   ) {
     return MapOverlay(
       controller: _controller!,
-      chosenFilterControl: state.$1,
-      selectedTime: state.$2,
-      weatherForecast: state.$3,
-      onFilterControlPressed: _viewModel.selectControl,
+      selectedTime: state.$1,
+      weatherForecast: state.$2,
       onTimeChanged: _onTimeChanged,
+      filter: state.$3,
+      onFilterChanged: _viewModel.updateFilter,
     );
   }
 
-  Widget _buildPoiPanel(BuildContext context, PoiWithStatus? poiWithStatus, Widget? _) {
+  Widget _buildPoiPanel(
+    BuildContext context,
+    PoiWithStatus? poiWithStatus,
+    Widget? _,
+  ) {
     return PoiDetailPanel(
       poiWithStatus: poiWithStatus,
       onFavouritePressed: _onFavouritePressed,
@@ -107,9 +119,12 @@ class _SunMapState extends State<SunMap> {
   }
 
   Future<void> _onStyleLoaded() async {
+    setState(() {
+      _mapReady = true;
+    });
+
     await _layers?.addAll(_viewModel.shadeTileUrl);
     await _fetchAndUpdatePOIs();
-    _mapReady = true;
   }
 
   void _onCameraIdle() {

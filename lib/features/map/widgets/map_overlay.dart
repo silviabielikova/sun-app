@@ -1,68 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-import '../../../shared/widgets/time_picker.dart';
-import '../types/filter_control_types.dart';
 import 'map_filter_controls.dart';
 import 'map_navigation_controls.dart';
 
 class MapOverlay extends StatelessWidget {
-  final MapLibreMapController controller;
-  final FilterControlType? chosenFilterControl;
-  final TimeOfDay selectedTime;
-  final void Function(FilterControlType filterType) onFilterControlPressed;
-  final ValueChanged<TimeOfDay> onTimeChanged;
-  final WeatherForecast? weatherForecast;
-
   const MapOverlay({
     super.key,
     required this.controller,
-    required this.chosenFilterControl,
     required this.selectedTime,
-    required this.onFilterControlPressed,
     required this.onTimeChanged,
     required this.weatherForecast,
+    required this.filter,
+    required this.onFilterChanged,
   });
 
-  bool get _isTimePickerVisible =>
-      chosenFilterControl == FilterControlType.timePicker;
+  final MapLibreMapController controller;
+  final TimeOfDay selectedTime;
+  final ValueChanged<TimeOfDay> onTimeChanged;
+  final WeatherForecast? weatherForecast;
+  final PoiWithStatusFilter filter;
+  final ValueChanged<PoiWithStatusFilter> onFilterChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (weatherForecast != null)
-          Positioned(
-            bottom: 16,
-            left: 16,
-            child: WeatherInfo(weather: weatherForecast!.at(selectedTime)),
-          ),
-        if (!_isTimePickerVisible) ...[
-          Positioned(
-            top: 48,
-            right: 16,
+    return SafeArea(
+      minimum: const EdgeInsets.all(16),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
             child: MapNavigationControls(controller: controller),
           ),
-          Positioned(
-            top: 48,
-            left: 16,
-            child: MapFilterControls(onFilterControlPressed: onFilterControlPressed),
-          ),
-        ],
-        if (_isTimePickerVisible)
-          Positioned(
-            top: 48,
-            left: 16,
-            right: 16,
-            child: TimePicker(
-              time: selectedTime,
-              onChanged: onTimeChanged,
+          if (weatherForecast != null)
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: WeatherInfo(weather: weatherForecast!.at(selectedTime)),
+            ),
+          Align(
+            alignment: Alignment.topLeft,
+            child: MapFilterControls(
+              selectedTime: selectedTime,
+              onTimeChanged: onTimeChanged,
+              filter: filter,
+              onFilterChanged: onFilterChanged,
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_test_project/features/poi/model/poi_with_status.dart';
+import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../core/config/constants.dart';
