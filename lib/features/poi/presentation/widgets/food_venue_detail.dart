@@ -23,20 +23,14 @@ class FoodVenueDetail extends StatelessWidget {
       name: poi.name,
       website: poi.website,
       attributes: [
-        if (poi.cuisine != null)
-          AttributeRow(
-            icon: Icons.restaurant_menu,
-            label: 'Cuisine',
-            value: poi.cuisine!,
-          ),
-        if (poi.openingHours != null)
-          OpeningHoursInfo(openingHours: poi.openingHours!),
         if (poi.hasOutdoorSeating != null)
           AttributeRow(
             icon: Icons.deck,
             label: 'Outdoor seating',
             value: poi.hasOutdoorSeating! ? 'Yes' : 'No',
           ),
+        if (poi.openingHours != null)
+          OpeningHoursInfo(openingHours: poi.openingHours!),
       ],
       isFavourite: isFavourite,
       onFavouritePressed: onFavouritePressed,

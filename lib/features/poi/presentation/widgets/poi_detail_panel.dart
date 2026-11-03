@@ -23,7 +23,10 @@ class PoiDetailPanel extends StatelessWidget {
       onClose: onClose,
       child: poiWithStatus == null
           ? null
-          : buildPoiDetail(poiWithStatus!, onFavouritePressed: onFavouritePressed),
+          : buildPoiDetail(
+              poiWithStatus!,
+              onFavouritePressed: onFavouritePressed,
+            ),
     );
   }
 }

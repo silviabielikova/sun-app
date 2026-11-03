@@ -12,6 +12,9 @@ class PoiDetail extends StatelessWidget {
     this.website,
   });
 
+  static const double _bodyHorizontalPadding = 20;
+  static const double _titleHorizontalPadding = 0;
+
   final String name;
   final List<Widget> attributes;
   final bool isFavourite;
@@ -26,45 +29,64 @@ class PoiDetail extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildTitleWithFavourite(theme),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _titleHorizontalPadding,
+          ),
+          child: _buildTitleWithFavourite(theme),
+        ),
         const SizedBox(height: 12),
-        ...attributes,
-        if (website != null) ...[
-          const SizedBox(height: 16),
-          InkWell(
-            onTap: () {
-              debugPrint("website clicked");
-            },
-            child: Row(
-              children: [
-                Icon(
-                  Icons.language,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    website!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      decoration: TextDecoration.underline,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: _bodyHorizontalPadding,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              ...attributes,
+              if (website != null) ...[
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: () {
+                    debugPrint("website clicked");
+                  },
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.language,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          website!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
 
   Row _buildTitleWithFavourite(ThemeData theme) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        FavoriteButton(isFavourite: isFavourite, onPressed: onFavouritePressed),
+        const SizedBox(width: 6),
         Expanded(
           child: Text(
             name,
@@ -73,8 +95,6 @@ class PoiDetail extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        FavoriteButton(isFavourite: isFavourite, onPressed: onFavouritePressed),
       ],
     );
   }

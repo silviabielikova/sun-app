@@ -6,15 +6,12 @@ class BottomPanel extends StatelessWidget {
     required this.child,
     this.contentKey,
     this.onClose,
-    this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 20),
+    this.padding = const EdgeInsets.fromLTRB(10, 10, 10, 20),
   });
 
   final Widget? child;
-
   final Object? contentKey;
-
   final VoidCallback? onClose;
-
   final EdgeInsets padding;
 
   @override
