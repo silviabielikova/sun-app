@@ -1,0 +1,39 @@
+/// non-color styling of the layers drawn on top of the map style
+/// colors live in MapFeatureColors as a theme extension
+abstract final class MapFeatureStyle {
+  // zoom levels at which layers appear
+  static const polygonMinZoom = 14.0;
+  static const treeMinZoom = 15.0;
+  static const shadowMinZoom = 16.5;
+  static const markerMinZoom = 17.0;
+
+  // labels
+  static const labelFont = ['Noto Sans Regular'];
+  static const labelSize = 12.0;
+  static const labelOffset = <double>[0, 1.6];
+  static const labelHaloWidth = 1.5;
+  static const labelAnchor = 'top';
+  static const labelOptional = true;
+
+  // markers
+  static const markerRadius = 18.0;
+  static const markerOutlineWidth = 2.0;
+  static const markerIconSize = 2.0;
+  static const markerIconAllowOverlap = true;
+  static const markerIconIgnorePlacement = true;
+
+  // polygons
+  static const polygonOpacity = 0.2;
+
+  // trees
+  static const treeOutlineWidth = 0.0;
+  static const treeRadiusZoomStart = 15.0;
+  static const treeRadiusZoomEnd = 20.0;
+  // tree radius in pixels at the two end zooms (interpolated in between)
+  static const treeRadiusAtZoomStart = 1.9;
+  static const treeRadiusAtZoomEnd = 61.5;
+
+  //TODO: move
+  // data
+  static const treesAsset = 'assets/trees.geojson';
+}

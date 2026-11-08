@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/dependencies.dart';
 import 'core/config/env.dart';
+import 'core/theme/app_theme.dart';
 import 'routing/router.dart';
 
 Future<void> main() async {
@@ -27,6 +28,11 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(routerConfig: router());
+    return MaterialApp.router(
+      routerConfig: router(),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+    );
   }
 }

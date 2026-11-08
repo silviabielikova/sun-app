@@ -1,19 +1,30 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../core/config/constants.dart';
+import '../../core/theme/map_feature_colors.dart';
 import '../poi/presentation/poi_geojson_mapper.dart';
 import '../poi/presentation/poi_type_visual.dart';
+import 'map_feature_style.dart';
 
 const _pointPOISourceId = 'poi-source';
 const _areaPOISourceId = 'poi-polygon-source';
-const _shadowSourceId = 'shadow-source';
-const _shadowLayerId = 'shadow-layer';
+
 const _polygonLayerId = 'poi-polygon-layer';
 const _poiCircleLayerId = 'poi-circle-layer';
 const _poiIconLayerId = 'poi-icon-layer';
 const _poiLabelLayerId = 'poi-label-layer';
+
+const _shadowSourceId = 'shadow-source';
+const _shadowLayerId = 'shadow-layer';
+
+const _treesSourceId = 'trees-source';
+const _treesLayerId = 'trees-layer';
+
+const _colors = MapFeatureColors.standard;
 
 class SunMapLayers {
   SunMapLayers(this._controller);
@@ -25,6 +36,7 @@ class SunMapLayers {
     await _registerPoiIcons();
     await _addPolygonLayer();
     await _addShadowLayer(shadeTileUrl);
+    await _addTreeLayer();
     await _addMarkerLayers();
   }
 
@@ -37,7 +49,7 @@ class SunMapLayers {
       _shadowSourceId,
       _shadowLayerId,
       const RasterLayerProperties(),
-      minzoom: 17,
+      minzoom: MapFeatureStyle.shadowMinZoom,
       belowLayerId: _poiCircleLayerId,
     );
   }
@@ -64,17 +76,18 @@ class SunMapLayers {
   }
 
   Future<void> _addSources() async {
-    await _controller.addSource(_pointPOISourceId, _emptyGeoJsonSource());
-    await _controller.addSource(_areaPOISourceId, _emptyGeoJsonSource());
+    await _controller.addGeoJsonSource(
+      _pointPOISourceId,
+      _emptyGeoJsonSource(),
+    );
+    await _controller.addGeoJsonSource(_areaPOISourceId, _emptyGeoJsonSource());
+
+    final raw = await rootBundle.loadString(MapFeatureStyle.treesAsset);
+    await _controller.addGeoJsonSource(_treesSourceId, jsonDecode(raw));
   }
 
-  GeojsonSourceProperties _emptyGeoJsonSource() {
-    return GeojsonSourceProperties(
-      data: <String, dynamic>{
-        'type': 'FeatureCollection',
-        'features': <dynamic>[],
-      },
-    );
+  Map<String, dynamic> _emptyGeoJsonSource() {
+    return {'type': 'FeatureCollection', 'features': <dynamic>[]};
   }
 
   Future<void> _addPolygonLayer() async {
@@ -83,10 +96,10 @@ class SunMapLayers {
       _polygonLayerId,
       FillLayerProperties(
         fillColor: [Expressions.get, 'color'],
-        fillOpacity: 0.2,
+        fillOpacity: MapFeatureStyle.polygonOpacity,
         fillOutlineColor: [Expressions.get, 'color'],
       ),
-      minzoom: 14,
+      minzoom: MapFeatureStyle.polygonMinZoom,
     );
   }
 
@@ -106,7 +119,28 @@ class SunMapLayers {
       _shadowSourceId,
       _shadowLayerId,
       const RasterLayerProperties(),
-      minzoom: 17,
+      minzoom: MapFeatureStyle.shadowMinZoom,
+    );
+  }
+
+  Future<void> _addTreeLayer() async {
+    await _controller.addLayer(
+      _treesSourceId,
+      _treesLayerId,
+      CircleLayerProperties(
+        circleRadius: [
+          'interpolate',
+          ['exponential', 2],
+          ['zoom'],
+          MapFeatureStyle.treeRadiusZoomStart,
+          MapFeatureStyle.treeRadiusAtZoomStart,
+          MapFeatureStyle.treeRadiusZoomEnd,
+          MapFeatureStyle.treeRadiusAtZoomEnd,
+        ],
+        circleColor: _colors.tree.toMapHex(),
+        circleStrokeWidth: MapFeatureStyle.treeOutlineWidth,
+      ),
+      minzoom: MapFeatureStyle.treeMinZoom,
     );
   }
 
@@ -116,12 +150,12 @@ class SunMapLayers {
       _pointPOISourceId,
       _poiCircleLayerId,
       CircleLayerProperties(
-        circleRadius: 14,
+        circleRadius: MapFeatureStyle.markerRadius,
         circleColor: [Expressions.get, 'color'],
-        circleStrokeColor: '#ffffff',
-        circleStrokeWidth: 2,
+        circleStrokeColor: _colors.markerOutline.toMapHex(),
+        circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
-      minzoom: 18,
+      minzoom: MapFeatureStyle.markerMinZoom,
     );
 
     // category icon on top of the circle
@@ -130,11 +164,11 @@ class SunMapLayers {
       _poiIconLayerId,
       SymbolLayerProperties(
         iconImage: [Expressions.get, 'icon'],
-        iconSize: 1,
-        iconAllowOverlap: true,
-        iconIgnorePlacement: true,
+        iconSize: MapFeatureStyle.markerIconSize,
+        iconAllowOverlap: MapFeatureStyle.markerIconAllowOverlap,
+        iconIgnorePlacement: MapFeatureStyle.markerIconIgnorePlacement,
       ),
-      minzoom: 18,
+      minzoom: MapFeatureStyle.markerMinZoom,
     );
 
     // label below marker
@@ -143,16 +177,16 @@ class SunMapLayers {
       _poiLabelLayerId,
       SymbolLayerProperties(
         textField: [Expressions.get, 'name'],
-        textSize: 12,
-        textOffset: [0, 1.6],
-        textAnchor: 'top',
-        textOptional: true,
-        textFont: ['Noto Sans Regular'],
-        textColor: '#333333',
-        textHaloColor: '#ffffff',
-        textHaloWidth: 1.5,
+        textSize: MapFeatureStyle.labelSize,
+        textOffset: MapFeatureStyle.labelOffset,
+        textAnchor: MapFeatureStyle.labelAnchor,
+        textOptional: MapFeatureStyle.labelOptional,
+        textFont: MapFeatureStyle.labelFont,
+        textColor: _colors.labelText.toMapHex(),
+        textHaloColor: _colors.labelHalo.toMapHex(),
+        textHaloWidth: MapFeatureStyle.labelHaloWidth,
       ),
-      minzoom: 18,
+      minzoom: MapFeatureStyle.markerMinZoom,
     );
   }
 }

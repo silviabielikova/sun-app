@@ -1,3 +1,4 @@
+import '../../../core/theme/map_feature_colors.dart';
 import '../model/area/area_poi.dart';
 import '../model/point/point_poi.dart';
 import '../../poiWithStatus/model/poi_with_status.dart';
@@ -60,8 +61,7 @@ Map<String, dynamic>? _polygonFeature(AreaPOI poi, PoiWithStatus item) {
 }
 
 String _shadeColor(bool? inShade) {
-  if (inShade == null) {
-    return '#888888'; // grey = unknown / outside DSM coverage
-  }
-  return inShade ? '#4A90D9' : '#F5A623'; // blue = shade, orange = sun
+  final c = MapFeatureColors.standard;
+  if (inShade == null) return c.unknown.toMapHex();
+  return (inShade ? c.shade : c.sun).toMapHex();
 }
