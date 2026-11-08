@@ -9,14 +9,14 @@ import 'package:flutter_test_project/features/weather/data/weather_repository.da
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
-import '../../../types/result.dart';
-import '../../auth/model/app_user.dart';
-import '../../poi/data/poi_repository.dart';
-import '../../poi/model/poi.dart';
-import '../../poiWithStatus/model/poi_with_status.dart';
-import '../../poiWithStatus/model/poi_with_status_filter.dart';
-import '../../poiWithStatus/model/sun_exposure_filter.dart';
-import '../../shadow/data/shade_service.dart';
+import '../../../../types/result.dart';
+import '../../../auth/model/app_user.dart';
+import '../../../poi/data/poi_repository.dart';
+import '../../../poi/model/poi.dart';
+import '../../../poiWithStatus/model/poi_with_status.dart';
+import '../../../poiWithStatus/model/poi_with_status_filter.dart';
+import '../../../poiWithStatus/model/sun_exposure_filter.dart';
+import '../../../shadow/data/shade_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
@@ -64,7 +64,7 @@ class HomeViewModel extends ChangeNotifier {
   TimeOfDay get selectedTime => _selectedTime;
 
   DateTime get selectedDateTime =>
-      DateTime(2026, 10, 28, _selectedTime.hour, _selectedTime.minute);
+      DateTime(2026, 11, 8, _selectedTime.hour, _selectedTime.minute);
 
   WeatherForecast? _weather;
 

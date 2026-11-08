@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-import '../../../shared/widgets/custom_icon_button.dart';
+import '../../../../shared/widgets/custom_icon_button.dart';
 
 class MapNavigationControls extends StatelessWidget {
   const MapNavigationControls({super.key, required this.controller});

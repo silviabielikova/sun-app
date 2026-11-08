@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/presentation/widgets/poi_detail.dart';
+import 'package:flutter_test_project/features/poi/ui/widgets/poi_detail.dart';
 
 import '../../../../shared/widgets/attribute_row.dart';
 import '../../model/area/park_poi.dart';

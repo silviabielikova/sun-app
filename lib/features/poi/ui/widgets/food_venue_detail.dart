@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/presentation/widgets/opening_hours_info.dart';
+import 'package:flutter_test_project/features/poi/ui/widgets/opening_hours_info.dart';
 
 import '../../../../shared/widgets/attribute_row.dart';
 import '../../model/point/food_venue.dart';

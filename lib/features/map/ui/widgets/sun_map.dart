@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/map/view_models/home_view_model.dart';
+import 'package:flutter_test_project/features/map/ui/view_models/home_view_model.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/config/constants.dart';
-import '../../poi/presentation/widgets/poi_detail_panel.dart';
-import '../../weather/model/weather_forecast.dart';
+import '../../../../core/config/constants.dart';
+import '../../../poi/ui/widgets/poi_detail_panel.dart';
+import '../../../weather/model/weather_forecast.dart';
 import '../sun_map_layers.dart';
 import 'map_overlay.dart';
 

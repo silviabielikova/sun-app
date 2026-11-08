@@ -1,8 +1,8 @@
 import '../../../core/theme/map_feature_colors.dart';
-import '../model/area/area_poi.dart';
-import '../model/point/point_poi.dart';
-import '../../poiWithStatus/model/poi_with_status.dart';
-import 'poi_type_visual.dart';
+import '../../poi/model/area/area_poi.dart';
+import '../../poi/model/point/point_poi.dart';
+import '../model/poi_with_status.dart';
+import '../../poi/ui/poi_type_visual.dart';
 
 ({List<Map<String, dynamic>> points, List<Map<String, dynamic>> polygons})
 poisToGeoJsonFeatures(List<PoiWithStatus> items) {
