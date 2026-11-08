@@ -34,6 +34,7 @@ class FoodVenueDetail extends StatelessWidget {
       ],
       isFavourite: isFavourite,
       onFavouritePressed: onFavouritePressed,
+      type: poi.type,
     );
   }
 }

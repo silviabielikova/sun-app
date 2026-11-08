@@ -29,6 +29,7 @@ Widget buildPoiDetail(
       isFavourite: item.isFavourite,
       onFavouritePressed: onFavouritePressed,
       attributes: [],
+      type: poi.type,
     ),
   };
 }

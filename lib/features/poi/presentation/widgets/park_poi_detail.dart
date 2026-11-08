@@ -36,6 +36,7 @@ class ParkPoiDetail extends StatelessWidget {
       ],
       isFavourite: isFavourite,
       onFavouritePressed: onFavouritePressed,
+      type: park.type,
     );
   }
 }

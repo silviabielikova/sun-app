@@ -10,7 +10,7 @@ abstract class POI {
   });
 
   final String id;
-  final String name;
+  final String? name;
   final POIType type;
 
   LatLon get position;

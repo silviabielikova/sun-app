@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class AttributeRow extends StatelessWidget {
   const AttributeRow({
+    super.key,
     required this.icon,
     required this.label,
     required this.value,
@@ -18,11 +19,17 @@ class AttributeRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: theme.iconTheme.color?.withValues(alpha: 0.7)),
+          Icon(
+            icon,
+            size: 18,
+            color: theme.iconTheme.color?.withValues(alpha: 0.7),
+          ),
           const SizedBox(width: 10),
           Text(
             '$label: ',
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
           ),
           Expanded(
             child: Text(

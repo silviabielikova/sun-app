@@ -109,8 +109,8 @@ class PoiFromOverpassBuilder {
     return '$osmType/$osmId';
   }
 
-  String _nameOf(Map<String, dynamic> tags) =>
-      tags[OsmKey.name] as String? ?? 'Unknown';
+  String? _nameOf(Map<String, dynamic> tags) =>
+      tags[OsmKey.name] as String?;
 
   /// lat/lon (nodes), else `center`, else the bounds midpoint (ways fetched with `geom`).
   LatLon? _position(Map<String, dynamic> e) {

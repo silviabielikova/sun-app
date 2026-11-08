@@ -30,6 +30,7 @@ class OutdoorSeatingPoiDetail extends StatelessWidget {
       ],
       isFavourite: isFavourite,
       onFavouritePressed: onFavouritePressed,
+      type: outdoorSeating.type,
     );
   }
 }
