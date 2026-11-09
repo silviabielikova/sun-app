@@ -8,6 +8,20 @@ class MapNavigationControls extends StatelessWidget {
 
   final MapLibreMapController controller;
 
+  Future<void> _goToMyLocation(BuildContext context) async {
+    final position = await controller.requestMyLocationLatLng();
+    if (position == null) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location unavailable')),
+      );
+      return;
+    }
+    await controller.animateCamera(
+      CameraUpdate.newLatLngZoom(position, 17.5),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -17,7 +31,7 @@ class MapNavigationControls extends StatelessWidget {
           icon: Icons.add,
           onPressed: () => controller.animateCamera(CameraUpdate.zoomIn()),
         ),
-        const SizedBox(height: 1),
+        const SizedBox(height: 8),
         CustomIconButton(
           icon: Icons.remove,
           onPressed: () => controller.animateCamera(CameraUpdate.zoomOut()),
@@ -26,6 +40,11 @@ class MapNavigationControls extends StatelessWidget {
         CustomIconButton(
           icon: Icons.explore,
           onPressed: () => controller.animateCamera(CameraUpdate.bearingTo(0)),
+        ),
+        const SizedBox(height: 8),
+        CustomIconButton(
+          icon: Icons.my_location,
+          onPressed: () => _goToMyLocation(context),
         ),
       ],
     );

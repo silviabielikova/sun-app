@@ -19,9 +19,12 @@ class MapOverlay extends StatelessWidget {
   });
 
   final MapLibreMapController controller;
+
   final TimeOfDay selectedTime;
   final ValueChanged<TimeOfDay> onTimeChanged;
+
   final WeatherForecast? weatherForecast;
+
   final PoiWithStatusFilter filter;
   final ValueChanged<PoiWithStatusFilter> onFilterChanged;
 

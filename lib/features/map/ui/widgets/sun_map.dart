@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/map/ui/view_models/home_view_model.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
@@ -26,14 +27,19 @@ class _SunMapState extends State<SunMap> {
   MapLibreMapController? _controller;
   SunMapLayers? _layers;
   bool _mapReady = false;
+
   Timer? _cameraDebounce;
   Timer? _timeDebounce;
+
+  bool _permissionResolved = false;
+  bool _locationGranted = false;
 
   @override
   void initState() {
     super.initState();
     _viewModel = context.read<HomeViewModel>();
     _viewModel.getTodayForecast();
+    _resolveLocationPermission();
   }
 
   @override
@@ -44,8 +50,31 @@ class _SunMapState extends State<SunMap> {
     super.dispose();
   }
 
+  Future<void> _resolveLocationPermission() async {
+    var granted = false;
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      granted = permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+    } catch (_) {
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _locationGranted = granted;
+      _permissionResolved = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!_permissionResolved) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Stack(
       children: [
         MapLibreMap(
@@ -58,6 +87,8 @@ class _SunMapState extends State<SunMap> {
           onMapCreated: _onMapCreated,
           onStyleLoadedCallback: _onStyleLoaded,
           onCameraIdle: _onCameraIdle,
+          myLocationEnabled: _locationGranted,
+          myLocationTrackingMode: MyLocationTrackingMode.tracking,
         ),
         if (_mapReady)
           Selector<HomeViewModel, List<PoiWithStatus>>(
