@@ -35,18 +35,29 @@ class OverpassPoiRepository implements PoiRepository {
     required double east,
     Set<POIType>? types,
   }) async {
-    final boundingBox = '$south,$west,$north,$east';
+    final activeTypes = types ?? POIType.values;
 
-    final statements = [
-      for (final type in types ?? POIType.values)
-        if (_osmFilters[type] case (final key, final value))
-          'node["$key"="$value"]($boundingBox);way["$key"="$value"]($boundingBox);',
-    ].join();
+    final amenities = <String>[];
+    final leisures = <String>[];
+    for (final type in activeTypes) {
+      if (_osmFilters[type] case (final key, final value)) {
+        if (key == OsmKey.amenity) amenities.add(value);
+        if (key == OsmKey.leisure) leisures.add(value);
+      }
+    }
 
+    final statements = <String>[];
+    if (amenities.isNotEmpty) {
+      statements.add('nwr["${OsmKey.amenity}"~"^(${amenities.join('|')})\$"];');
+    }
+    if (leisures.isNotEmpty) {
+      statements.add('nwr["${OsmKey.leisure}"~"^(${leisures.join('|')})\$"];');
+    }
     if (statements.isEmpty) return const Result<List<POI>>.ok([]);
 
+    final boundingBox = '$south,$west,$north,$east';
     final query =
-        '[out:json][timeout:25];($statements);out tags center geom qt;';
+        '[out:json][timeout:25][bbox:$boundingBox];(${statements.join('')});out tags center geom qt;';
 
     final result = await _service.execute(query);
 
