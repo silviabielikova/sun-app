@@ -1,6 +1,5 @@
-import '../../../core/theme/map_feature_colors.dart';
+import '../../../core/theme/feature_colors.dart';
 import '../../poi/model/area/area_poi.dart';
-import '../../poi/model/point/point_poi.dart';
 import '../model/poi_with_status.dart';
 import '../../poi/ui/poi_type_visual.dart';
 
@@ -10,10 +9,10 @@ poisToGeoJsonFeatures(List<PoiWithStatus> items) {
   final polygons = <Map<String, dynamic>>[];
 
   for (final item in items) {
+    points.add(_pointFeature(item));
+
     final poi = item.poi;
-    if (poi is PointPOI) {
-      points.add(_pointFeature(poi, item));
-    } else if (poi is AreaPOI) {
+    if (poi is AreaPOI) {
       final feature = _polygonFeature(poi, item);
       if (feature != null) polygons.add(feature);
     }
@@ -22,20 +21,22 @@ poisToGeoJsonFeatures(List<PoiWithStatus> items) {
   return (points: points, polygons: polygons);
 }
 
-Map<String, dynamic> _pointFeature(PointPOI poi, PoiWithStatus item) {
+Map<String, dynamic> _pointFeature(PoiWithStatus item) {
+  final poi = item.poi;
+
   final visual = POITypeIcons[poi.type]!;
   return {
     'type': 'Feature',
     'id': poi.id,
     'geometry': {
       'type': 'Point',
-      'coordinates': [poi.coords.longitude, poi.coords.latitude],
+      'coordinates': [poi.position.longitude, poi.position.latitude],
     },
     'properties': {
       'name': poi.name,
       'icon': visual.iconName,
       'color': _shadeColor(item.isInShade),
-      'favourite': item.isFavourite,
+      'outline': _outlineFavourite(item.isFavourite),
     },
   };
 }
@@ -53,15 +54,19 @@ Map<String, dynamic>? _polygonFeature(AreaPOI poi, PoiWithStatus item) {
         polygon.map((ll) => [ll.longitude, ll.latitude]).toList(),
       ],
     },
-    'properties': {
-      'color': _shadeColor(item.isInShade),
-      'favourite': item.isFavourite,
-    },
+    'properties': {'color': _shadeColor(item.isInShade)},
   };
 }
 
 String _shadeColor(bool? inShade) {
-  final c = MapFeatureColors.standard;
-  if (inShade == null) return c.unknown.toMapHex();
-  return (inShade ? c.shade : c.sun).toMapHex();
+  final colors = FeatureColors.standard;
+  if (inShade == null) return colors.unknown.toMapHex();
+  return (inShade ? colors.shade : colors.sun).toMapHex();
+}
+
+String _outlineFavourite(bool isFavourite) {
+  final colors = FeatureColors.standard;
+  return isFavourite
+      ? colors.favourite.toMapHex()
+      : colors.markerOutline.toMapHex();
 }

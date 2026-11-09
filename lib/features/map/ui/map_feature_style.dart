@@ -5,7 +5,9 @@ abstract final class MapFeatureStyle {
   static const polygonMinZoom = 14.0;
   static const treeMinZoom = 15.0;
   static const shadowMinZoom = 16.5;
-  static const markerMinZoom = 17.0;
+  static const markerCircleMinZoom = 17.5;
+  static const markerSymbolMinZoom = 17.5;
+  static const markerLabelMinZoom = 17.5;
 
   // labels
   static const labelFont = ['Noto Sans Regular'];
@@ -17,8 +19,8 @@ abstract final class MapFeatureStyle {
 
   // markers
   static const markerRadius = 18.0;
-  static const markerOutlineWidth = 2.0;
-  static const markerIconSize = 2.0;
+  static const markerOutlineWidth = 2.5;
+  static const markerIconSize = 2.5;
   static const markerIconAllowOverlap = true;
   static const markerIconIgnorePlacement = true;
 

@@ -21,11 +21,11 @@ const Map<POIType, PoiTypeVisual> POITypeIcons = {
     iconName: 'poi-bar',
   ),
   POIType.pub: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/bar.png',
+    iconAssetPath: 'assets/icons/pub.png',
     iconName: 'poi-pub',
   ),
   POIType.fastFood: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/restaurant.png',
+    iconAssetPath: 'assets/icons/fast_food.png',
     iconName: 'poi-fast_food',
   ),
   POIType.park: PoiTypeVisual(
@@ -33,23 +33,27 @@ const Map<POIType, PoiTypeVisual> POITypeIcons = {
     iconName: 'poi-park',
   ),
   POIType.bench: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/park.png',
+    iconAssetPath: 'assets/icons/bench.png',
     iconName: 'poi-bench',
   ),
   POIType.playground: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/park.png',
+    iconAssetPath: 'assets/icons/playground.png',
     iconName: 'poi-playground',
   ),
   POIType.pitch: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/park.png',
+    iconAssetPath: 'assets/icons/pitch.png',
     iconName: 'poi-pitch',
   ),
   POIType.fitnessStation: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/park.png',
+    iconAssetPath: 'assets/icons/fitness.png',
     iconName: 'poi-fitness_station',
   ),
+  POIType.outdoorSeating: PoiTypeVisual(
+    iconAssetPath: 'assets/icons/outdoor_seating.png',
+    iconName: 'poi-outdoor_seating',
+  ),
   POIType.unknown: PoiTypeVisual(
-    iconAssetPath: 'assets/icons/cafe.png',
+    iconAssetPath: 'assets/icons/unknown.png',
     iconName: 'poi-default',
   ),
 };

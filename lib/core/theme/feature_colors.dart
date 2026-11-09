@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 @immutable
-class MapFeatureColors extends ThemeExtension<MapFeatureColors> {
-  const MapFeatureColors({
+class FeatureColors extends ThemeExtension<FeatureColors> {
+  const FeatureColors({
     required this.sun,
     required this.shade,
     required this.unknown,
     required this.tree,
+    required this.favourite,
     required this.markerOutline,
     required this.labelText,
     required this.labelHalo,
@@ -18,34 +19,39 @@ class MapFeatureColors extends ThemeExtension<MapFeatureColors> {
 
   final Color tree;
 
+  final Color favourite;
+
   final Color markerOutline;
   final Color labelText;
   final Color labelHalo;
 
-  static const standard = MapFeatureColors(
+  static const standard = FeatureColors(
     sun: Color(0xFFF5D467),
     shade: Color(0xFFA0AD92),
     unknown: Color(0xFF888888),
     tree: Color(0xFF99C17A),
+    favourite: Color(0xFFDD2D2D),
     markerOutline: Color(0xFFFFFFFF),
     labelText: Color(0xFF333333),
     labelHalo: Color(0xFFFFFFFF),
   );
 
   @override
-  MapFeatureColors copyWith({
+  FeatureColors copyWith({
     Color? sun,
     Color? shade,
     Color? unknown,
     Color? tree,
+    Color? favourite,
     Color? markerOutline,
     Color? labelText,
     Color? labelHalo,
   }) {
-    return MapFeatureColors(
+    return FeatureColors(
       sun: sun ?? this.sun,
       shade: shade ?? this.shade,
       unknown: unknown ?? this.unknown,
+      favourite: favourite ?? this.favourite,
       tree: tree ?? this.tree,
       markerOutline: markerOutline ?? this.markerOutline,
       labelText: labelText ?? this.labelText,
@@ -54,12 +60,13 @@ class MapFeatureColors extends ThemeExtension<MapFeatureColors> {
   }
 
   @override
-  MapFeatureColors lerp(ThemeExtension<MapFeatureColors>? other, double t) {
-    if (other is! MapFeatureColors) return this;
-    return MapFeatureColors(
+  FeatureColors lerp(ThemeExtension<FeatureColors>? other, double t) {
+    if (other is! FeatureColors) return this;
+    return FeatureColors(
       sun: Color.lerp(sun, other.sun, t)!,
       shade: Color.lerp(shade, other.shade, t)!,
       unknown: Color.lerp(unknown, other.unknown, t)!,
+      favourite: Color.lerp(favourite, other.favourite, t)!,
       tree: Color.lerp(tree, other.tree, t)!,
       markerOutline: Color.lerp(markerOutline, other.markerOutline, t)!,
       labelText: Color.lerp(labelText, other.labelText, t)!,

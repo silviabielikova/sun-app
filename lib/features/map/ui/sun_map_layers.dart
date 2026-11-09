@@ -5,7 +5,7 @@ import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_statu
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
-import '../../../core/theme/map_feature_colors.dart';
+import '../../../core/theme/feature_colors.dart';
 import '../../poiWithStatus/ui/poi_geojson_mapper.dart';
 import '../../poi/ui/poi_type_visual.dart';
 import 'map_feature_style.dart';
@@ -24,7 +24,7 @@ const _shadowLayerId = 'shadow-layer';
 const _treesSourceId = 'trees-source';
 const _treesLayerId = 'trees-layer';
 
-const _colors = MapFeatureColors.standard;
+const _colors = FeatureColors.standard;
 
 class SunMapLayers {
   SunMapLayers(this._controller);
@@ -152,10 +152,10 @@ class SunMapLayers {
       CircleLayerProperties(
         circleRadius: MapFeatureStyle.markerRadius,
         circleColor: [Expressions.get, 'color'],
-        circleStrokeColor: _colors.markerOutline.toMapHex(),
+        circleStrokeColor: [Expressions.get, 'outline'],
         circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
-      minzoom: MapFeatureStyle.markerMinZoom,
+      minzoom: MapFeatureStyle.markerCircleMinZoom,
     );
 
     // category icon on top of the circle
@@ -168,7 +168,7 @@ class SunMapLayers {
         iconAllowOverlap: MapFeatureStyle.markerIconAllowOverlap,
         iconIgnorePlacement: MapFeatureStyle.markerIconIgnorePlacement,
       ),
-      minzoom: MapFeatureStyle.markerMinZoom,
+      minzoom: MapFeatureStyle.markerSymbolMinZoom,
     );
 
     // label below marker
@@ -186,7 +186,7 @@ class SunMapLayers {
         textHaloColor: _colors.labelHalo.toMapHex(),
         textHaloWidth: MapFeatureStyle.labelHaloWidth,
       ),
-      minzoom: MapFeatureStyle.markerMinZoom,
+      minzoom: MapFeatureStyle.markerLabelMinZoom,
     );
   }
 }

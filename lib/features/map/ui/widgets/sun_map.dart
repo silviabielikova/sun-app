@@ -162,7 +162,7 @@ class _SunMapState extends State<SunMap> {
     if (!_mapReady) return;
     _cameraDebounce?.cancel();
     _cameraDebounce = Timer(
-      const Duration(milliseconds: 500),
+      const Duration(milliseconds: 200),
       _fetchAndUpdatePOIs,
     );
   }
@@ -180,7 +180,7 @@ class _SunMapState extends State<SunMap> {
   void _onTimeChanged(TimeOfDay time) {
     _viewModel.setTime(time);
     _timeDebounce?.cancel();
-    _timeDebounce = Timer(const Duration(milliseconds: 200), () async {
+    _timeDebounce = Timer(const Duration(milliseconds: 100), () async {
       await _layers?.updateShadow(_viewModel.shadeTileUrl);
       await _updateShades();
     });
