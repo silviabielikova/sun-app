@@ -4,6 +4,7 @@ import 'package:flutter_test_project/features/weather/model/weather_forecast.dar
 import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../../../types/lat_lon.dart';
 import 'map_filter_controls.dart';
 import 'map_navigation_controls.dart';
 
@@ -51,6 +52,18 @@ class MapOverlay extends StatelessWidget {
               onTimeChanged: onTimeChanged,
               filter: filter,
               onFilterChanged: onFilterChanged,
+              getSearchBias: () {
+                final target = controller.cameraPosition?.target;
+                return target == null
+                    ? null
+                    : LatLon(target.latitude, target.longitude);
+              },
+              onSearchResultSelected: (r) => controller.animateCamera(
+                CameraUpdate.newLatLngZoom(
+                  LatLng(r.position.latitude, r.position.longitude),
+                  18.5,
+                ),
+              ),
             ),
           ),
         ],

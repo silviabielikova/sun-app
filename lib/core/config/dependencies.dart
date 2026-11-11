@@ -1,5 +1,7 @@
 import 'package:flutter_test_project/core/config/constants.dart';
 import 'package:flutter_test_project/core/config/env.dart';
+import 'package:flutter_test_project/features/geo_search/data/geocoding_service.dart';
+import 'package:flutter_test_project/features/geo_search/data/photon_geocoding_service.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_poi_repository.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
@@ -35,4 +37,7 @@ List<SingleChildWidget> get providers => [
   Provider<FavouritesRepository>(
     create: (_) => SupabaseFavouritesRepository(Supabase.instance.client),
   ),
+  Provider<GeocodingService>(
+    create: (_) => PhotonGeocodingService(baseUrl: "https://photon.komoot.io/")
+  )
 ];

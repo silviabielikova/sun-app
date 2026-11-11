@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart' hide SearchBar;
+import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../shared/widgets/custom_icon_button.dart';
-import '../../../../shared/widgets/search_bar.dart';
 import '../../../../shared/widgets/time_picker.dart';
+import '../../../../types/lat_lon.dart';
+import '../../../geo_search/model/search_result.dart';
+import '../../../geo_search/ui/geo_search_bar.dart';
 import '../../../poiWithStatus/ui/widgets/poi_filter_panel.dart';
 import '../../types/filter_control_types.dart';
 import 'map_filter_wrapper.dart';
@@ -16,12 +18,16 @@ class MapFilterControls extends StatefulWidget {
     required this.onTimeChanged,
     required this.filter,
     required this.onFilterChanged,
+    required this.onSearchResultSelected,
+    required this.getSearchBias,
   });
 
   final TimeOfDay selectedTime;
   final ValueChanged<TimeOfDay> onTimeChanged;
   final PoiWithStatusFilter filter;
   final ValueChanged<PoiWithStatusFilter> onFilterChanged;
+  final ValueChanged<SearchResult> onSearchResultSelected;
+  final LatLon? Function() getSearchBias;
 
   @override
   State<MapFilterControls> createState() => _MapFilterControlsState();
@@ -40,7 +46,13 @@ class _MapFilterControlsState extends State<MapFilterControls> {
 
   Widget? _buildPanel() {
     return switch (_chosenFilterControl) {
-      FilterControlType.search => SearchBar(onChanged: (String value) {}),
+      FilterControlType.search => GeoSearchBar(
+        getBias: widget.getSearchBias,
+        onResultSelected: (r) {
+          widget.onSearchResultSelected(r);
+          _onFilterControlChanged(null);
+        },
+      ),
       FilterControlType.filter => PoiFilterPanel(
         filter: widget.filter,
         onFilterChanged: widget.onFilterChanged,
