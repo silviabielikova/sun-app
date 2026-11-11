@@ -33,15 +33,12 @@ class SunMapLayers {
   final MapLibreMapController _controller;
 
   Future<void> addAll(String shadeTileUrl) async {
-    await _addSources();
-    await _registerPoiIcons();
-    await _addPolygonLayers();
-    await _addShadowLayer(shadeTileUrl);
-    await _addTreeLayer();
-    await _addMarkerLayers();
+    await _addSources(shadeTileUrl);
+    await _registerIcons();
+    await _addLayers();
   }
 
-  Future<void> updateShadow(String shadeTileUrl) async {
+  Future<void> setShadow(String shadeTileUrl) async {
     await _controller.removeLayer(_shadowLayerId);
     await _controller.removeSource(_shadowSourceId);
 
@@ -69,14 +66,7 @@ class SunMapLayers {
     });
   }
 
-  Future<void> _registerPoiIcons() async {
-    for (final visual in POITypeIcons.values) {
-      final bytes = await rootBundle.load(visual.iconAssetPath);
-      await _controller.addImage(visual.iconName, bytes.buffer.asUint8List());
-    }
-  }
-
-  Future<void> _addSources() async {
+  Future<void> _addSources(String shadeTileUrl) async {
     await _controller.addGeoJsonSource(
       _pointPOISourceId,
       _emptyGeoJsonSource(),
@@ -85,10 +75,36 @@ class SunMapLayers {
 
     final raw = await rootBundle.loadString(MapFeatureStyle.treesAsset);
     await _controller.addGeoJsonSource(_treesSourceId, jsonDecode(raw));
+
+    await _addShadowSource(shadeTileUrl);
+  }
+
+  Future<void> _addShadowSource(String shadeTileUrl) async {
+    await _controller.addSource(
+      _shadowSourceId,
+      RasterSourceProperties(
+        tiles: [shadeTileUrl],
+        tileSize: AppConstants.shadowTileSize.toDouble(),
+      ),
+    );
   }
 
   Map<String, dynamic> _emptyGeoJsonSource() {
     return {'type': 'FeatureCollection', 'features': <dynamic>[]};
+  }
+
+  Future<void> _registerIcons() async {
+    for (final visual in POITypeIcons.values) {
+      final bytes = await rootBundle.load(visual.iconAssetPath);
+      await _controller.addImage(visual.iconName, bytes.buffer.asUint8List());
+    }
+  }
+
+  Future<void> _addLayers() async {
+    await _addPolygonLayers();
+    await _addShadowLayer();
+    await _addTreeLayer();
+    await _addMarkerLayers();
   }
 
   Future<void> _addPolygonLayers() async {
@@ -114,18 +130,7 @@ class SunMapLayers {
     );
   }
 
-  Future<void> _addShadowSource(String shadeTileUrl) async {
-    await _controller.addSource(
-      _shadowSourceId,
-      RasterSourceProperties(
-        tiles: [shadeTileUrl],
-        tileSize: AppConstants.shadowTileSize.toDouble(),
-      ),
-    );
-  }
-
-  Future<void> _addShadowLayer(String shadeTileUrl) async {
-    await _addShadowSource(shadeTileUrl);
+  Future<void> _addShadowLayer() async {
     await _controller.addRasterLayer(
       _shadowSourceId,
       _shadowLayerId,

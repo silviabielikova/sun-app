@@ -182,7 +182,7 @@ class _SunMapState extends State<SunMap> {
     _viewModel.setTime(time);
     _timeDebounce?.cancel();
     _timeDebounce = Timer(const Duration(milliseconds: 100), () async {
-      await _layers?.updateShadow(_viewModel.shadeTileUrl);
+      await _layers?.setShadow(_viewModel.shadeTileUrl);
       await _updateShades();
     });
   }
