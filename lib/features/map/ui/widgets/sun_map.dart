@@ -87,6 +87,7 @@ class _SunMapState extends State<SunMap> {
           onMapCreated: _onMapCreated,
           onStyleLoadedCallback: _onStyleLoaded,
           onCameraIdle: _onCameraIdle,
+          panInertia: PanInertia.short,
           myLocationEnabled: _locationGranted,
           myLocationTrackingMode: MyLocationTrackingMode.tracking,
         ),

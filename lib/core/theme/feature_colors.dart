@@ -8,6 +8,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
     required this.unknown,
     required this.tree,
     required this.favourite,
+    required this.areaOutline,
     required this.markerOutline,
     required this.labelText,
     required this.labelHalo,
@@ -21,6 +22,8 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
 
   final Color favourite;
 
+  final Color areaOutline;
+
   final Color markerOutline;
   final Color labelText;
   final Color labelHalo;
@@ -31,6 +34,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
     unknown: Color(0xFF888888),
     tree: Color(0xFF99C17A),
     favourite: Color(0xFFDD2D2D),
+    areaOutline: Color(0xFF476730),
     markerOutline: Color(0xFFFFFFFF),
     labelText: Color(0xFF333333),
     labelHalo: Color(0xFFFFFFFF),
@@ -43,6 +47,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
     Color? unknown,
     Color? tree,
     Color? favourite,
+    Color? areaOutline,
     Color? markerOutline,
     Color? labelText,
     Color? labelHalo,
@@ -53,6 +58,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
       unknown: unknown ?? this.unknown,
       favourite: favourite ?? this.favourite,
       tree: tree ?? this.tree,
+      areaOutline: areaOutline ?? this.areaOutline,
       markerOutline: markerOutline ?? this.markerOutline,
       labelText: labelText ?? this.labelText,
       labelHalo: labelHalo ?? this.labelHalo,
@@ -68,6 +74,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
       unknown: Color.lerp(unknown, other.unknown, t)!,
       favourite: Color.lerp(favourite, other.favourite, t)!,
       tree: Color.lerp(tree, other.tree, t)!,
+      areaOutline: Color.lerp(areaOutline, other.areaOutline, t)!,
       markerOutline: Color.lerp(markerOutline, other.markerOutline, t)!,
       labelText: Color.lerp(labelText, other.labelText, t)!,
       labelHalo: Color.lerp(labelHalo, other.labelHalo, t)!,

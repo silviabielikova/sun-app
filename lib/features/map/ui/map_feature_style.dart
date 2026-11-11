@@ -2,12 +2,12 @@
 /// colors live in MapFeatureColors as a theme extension
 abstract final class MapFeatureStyle {
   // zoom levels at which layers appear
-  static const polygonMinZoom = 14.0;
+  static const polygonMinZoom = 16.0;
   static const treeMinZoom = 15.0;
   static const shadowMinZoom = 16.5;
-  static const markerCircleMinZoom = 17.5;
-  static const markerSymbolMinZoom = 17.5;
-  static const markerLabelMinZoom = 17.5;
+  static const markerCircleMinZoom = 17.2;
+  static const markerSymbolMinZoom = 17.2;
+  static const markerLabelMinZoom = 17.2;
 
   // labels
   static const labelFont = ['Noto Sans Regular'];
@@ -18,14 +18,15 @@ abstract final class MapFeatureStyle {
   static const labelOptional = true;
 
   // markers
-  static const markerRadius = 18.0;
+  static const markerRadius = 15.0;
   static const markerOutlineWidth = 2.5;
-  static const markerIconSize = 2.5;
+  static const markerIconSize = 2.3;
   static const markerIconAllowOverlap = true;
   static const markerIconIgnorePlacement = true;
 
   // polygons
   static const polygonOpacity = 0.2;
+  static const areaOutlineWidth = 2;
 
   // trees
   static const treeOutlineWidth = 0.0;

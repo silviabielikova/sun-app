@@ -14,6 +14,7 @@ const _pointPOISourceId = 'poi-source';
 const _areaPOISourceId = 'poi-polygon-source';
 
 const _polygonLayerId = 'poi-polygon-layer';
+const _polygonLineLayerId = 'poi-polygon-line-layer';
 const _poiCircleLayerId = 'poi-circle-layer';
 const _poiIconLayerId = 'poi-icon-layer';
 const _poiLabelLayerId = 'poi-label-layer';
@@ -34,7 +35,7 @@ class SunMapLayers {
   Future<void> addAll(String shadeTileUrl) async {
     await _addSources();
     await _registerPoiIcons();
-    await _addPolygonLayer();
+    await _addPolygonLayers();
     await _addShadowLayer(shadeTileUrl);
     await _addTreeLayer();
     await _addMarkerLayers();
@@ -90,14 +91,24 @@ class SunMapLayers {
     return {'type': 'FeatureCollection', 'features': <dynamic>[]};
   }
 
-  Future<void> _addPolygonLayer() async {
+  Future<void> _addPolygonLayers() async {
     await _controller.addFillLayer(
       _areaPOISourceId,
       _polygonLayerId,
       FillLayerProperties(
-        fillColor: [Expressions.get, 'color'],
-        fillOpacity: MapFeatureStyle.polygonOpacity,
-        fillOutlineColor: [Expressions.get, 'color'],
+        fillOpacity: 0,
+        fillOutlineColor: FeatureColors.standard.areaOutline.toMapHex(),
+      ),
+      minzoom: MapFeatureStyle.polygonMinZoom,
+    );
+
+    await _controller.addLineLayer(
+      _areaPOISourceId,
+      _polygonLineLayerId,
+      LineLayerProperties(
+        lineColor: _colors.areaOutline.toMapHex(),
+        lineWidth: MapFeatureStyle.areaOutlineWidth,
+        lineJoin: 'round',
       ),
       minzoom: MapFeatureStyle.polygonMinZoom,
     );
