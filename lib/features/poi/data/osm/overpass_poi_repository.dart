@@ -69,6 +69,35 @@ class OverpassPoiRepository implements PoiRepository {
     };
   }
 
+  @override
+  Future<Result<List<POI>>> getPoisByIds(Set<String> ids) async {
+    const validTypes = {'node', 'way', 'relation'};
+    final idsByType = <String, List<String>>{};
+
+    for (final id in ids) {
+      final parts = id.split('/');
+      if (parts.length != 2 || !validTypes.contains(parts[0])) continue;
+      (idsByType[parts[0]] ??= []).add(parts[1]);
+    }
+
+    if (idsByType.isEmpty) return const Result<List<POI>>.ok([]);
+
+    final statements = idsByType.entries
+        .map((e) => '${e.key}(id:${e.value.join(',')});')
+        .join();
+
+    final query = '[out:json][timeout:25];($statements);out tags center geom qt;';
+
+    final result = await _service.execute(query);
+
+    return switch (result) {
+      Ok(:final value) => Result<List<POI>>.ok(
+        value.map(_buildPoi).whereType<POI>().toList(),
+      ),
+      Error(:final error) => Result<List<POI>>.error(error),
+    };
+  }
+
   POI? _buildPoi(Map<String, dynamic> element) {
     const builder = PoiFromOverpassBuilder();
     return builder.buildPoi(element);

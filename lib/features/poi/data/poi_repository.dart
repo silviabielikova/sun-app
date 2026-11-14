@@ -15,4 +15,6 @@ abstract class PoiRepository {
       POIType.park,
     },
   });
+
+  Future<Result<List<POI>>> getPoisByIds(Set<String> ids);
 }
