@@ -21,21 +21,15 @@ class PoiFilterPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildResetButton(),
+          const SizedBox(height: 10),
           _buildSunExposure(context),
-          SwitchListTile(
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            title: const Text('My favourites only'),
-            value: filter.favouritesOnly,
-            onChanged: (value) =>
-                onFilterChanged(filter.copyWith(favouritesOnly: value)),
-          ),
+          _buildFavouritesSwitch(),
           for (final category in POICategory.values) ...[
             SectionHeader(title: category.displayName),
             _buildTypeChips(category.types),
@@ -52,6 +46,17 @@ class PoiFilterPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  SwitchListTile _buildFavouritesSwitch() {
+    return SwitchListTile(
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text('My favourites only'),
+          value: filter.favouritesOnly,
+          onChanged: (value) =>
+              onFilterChanged(filter.copyWith(favouritesOnly: value)),
+        );
   }
 
   Widget _buildTypeChips(List<POIType> types) {
@@ -107,9 +112,10 @@ class PoiFilterPanel extends StatelessWidget {
               ),
             ],
             selected: {filter.sunExposureFilter},
-            onSelectionChanged: (newSelection) => onFilterChanged(
-              filter.copyWith(sunExposureFilter: newSelection.first),
-            ),
+            onSelectionChanged: (newSelection) =>
+                onFilterChanged(
+                  filter.copyWith(sunExposureFilter: newSelection.first),
+                ),
           ),
         ),
       ],
@@ -120,17 +126,23 @@ class PoiFilterPanel extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
-        icon: const Icon(Icons.restart_alt, size: 18),
-        label: const Text('Reset all filters'),
-        onPressed: () => onFilterChanged(
-          const PoiWithStatusFilter(
-            poiTypes: [],
-            favouritesOnly: false,
-            outdoorSeatingOnly: false,
-            sunExposureFilter: SunExposureFilter.wherever,
+          icon: const Icon(Icons.restart_alt, size: 18),
+          label: const Text('Reset all filters'),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-        ),
-      ),
+          onPressed: () => onFilterChanged(
+      const PoiWithStatusFilter(
+      poiTypes: [],
+      favouritesOnly: false,
+      outdoorSeatingOnly: false,
+      sunExposureFilter: SunExposureFilter.wherever,
+    ),)
+    ,
+    )
+    ,
     );
   }
 }

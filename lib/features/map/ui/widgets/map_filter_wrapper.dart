@@ -58,7 +58,7 @@ class _MapFilterWrapperState extends State<MapFilterWrapper> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 4, right: 4),
+                      padding: const EdgeInsets.only(right: 4),
                       child: closeButton,
                     ),
                   ),
@@ -75,11 +75,11 @@ class _MapFilterWrapperState extends State<MapFilterWrapper> {
                 ],
               ),
               CloseButtonPosition.trailing => Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: widget.child),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.only(left: 4, right: 4, top: 4),
                     child: closeButton,
                   ),
                 ],

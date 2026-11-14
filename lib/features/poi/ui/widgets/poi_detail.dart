@@ -53,7 +53,6 @@ class PoiDetail extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,
             children: [
-              Text(type.displayName),
               ...attributes,
               if (website != null) ...[
                 const SizedBox(height: 16),

@@ -70,6 +70,15 @@ class _MapFilterControlsState extends State<MapFilterControls> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Badge(
+          isLabelVisible: widget.filter.hasActiveFilters,
+          smallSize: 10,
+          child: CustomIconButton(
+            icon: Icons.filter_list,
+            onPressed: () => _onFilterControlPressed(FilterControlType.filter),
+          ),
+        ),
+        const SizedBox(height: 8),
         CustomIconButton(
           icon: Icons.access_time,
           label: widget.selectedTime.formatted,
@@ -80,15 +89,6 @@ class _MapFilterControlsState extends State<MapFilterControls> {
         CustomIconButton(
           icon: Icons.search,
           onPressed: () => _onFilterControlPressed(FilterControlType.search),
-        ),
-        const SizedBox(height: 8),
-        Badge(
-          isLabelVisible: widget.filter.hasActiveFilters,
-          smallSize: 10,
-          child: CustomIconButton(
-            icon: Icons.filter_list,
-            onPressed: () => _onFilterControlPressed(FilterControlType.filter),
-          ),
         ),
       ],
     );
@@ -105,7 +105,7 @@ class _MapFilterControlsState extends State<MapFilterControls> {
     return SizedBox(
       width: double.infinity,
       child: MapFilterWrapper(
-        maxHeightFraction: 0.6,
+        maxHeightFraction: 1,
         closeButtonPosition: isFilter
             ? CloseButtonPosition.top
             : CloseButtonPosition.trailing,

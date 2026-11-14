@@ -42,11 +42,11 @@ class MapOverlay extends StatelessWidget {
           ),
           if (weatherForecast != null)
             Align(
-              alignment: Alignment.bottomLeft,
+              alignment: Alignment.topLeft,
               child: WeatherInfo(weather: weatherForecast!.at(selectedTime)),
             ),
           Align(
-            alignment: Alignment.topLeft,
+            alignment: Alignment.bottomLeft,
             child: MapFilterControls(
               selectedTime: selectedTime,
               onTimeChanged: onTimeChanged,
