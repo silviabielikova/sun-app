@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import '../model/search_result.dart';
 import 'geocoding_service.dart';
 
-const int _minQueryLength = 3;
+const int _minQueryLength = 1;
 const int _resultLimit = 6;
 const int _requestTimeoutDuration = 10;
 

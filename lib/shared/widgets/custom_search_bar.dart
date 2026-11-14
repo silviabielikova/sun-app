@@ -6,7 +6,7 @@ class CustomSearchBar extends StatelessWidget {
     required this.onChanged,
     this.controller,
     this.hintText,
-    this.autofocus = true,
+    this.autofocus = false,
   });
 
   final ValueChanged<String> onChanged;

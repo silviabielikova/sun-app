@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi_with_status/ui/widgets/poi_list.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../shared/widgets/custom_icon_button.dart';
 import '../../../../shared/widgets/time_picker.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../geo_search/model/search_result.dart';
-import '../../../geo_search/ui/geo_search_bar.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
 import '../../types/filter_control_types.dart';
 import 'map_filter_wrapper.dart';
+import 'map_search_panel.dart';
 
 class MapFilterControls extends StatefulWidget {
   const MapFilterControls({
@@ -41,15 +40,9 @@ class MapFilterControls extends StatefulWidget {
 
 class _MapFilterControlsState extends State<MapFilterControls> {
   FilterControlType? _chosenFilterControl;
-  Future<List<PoiWithStatus>>? _favourites;
 
   void _onFilterControlChanged(FilterControlType? control) {
-    setState(() {
-      _chosenFilterControl = control;
-      if (control == FilterControlType.search) {
-        _favourites = widget.loadFavourites();
-      }
-    });
+    setState(() => _chosenFilterControl = control);
   }
 
   void _onFilterControlPressed(FilterControlType control) {
@@ -58,33 +51,17 @@ class _MapFilterControlsState extends State<MapFilterControls> {
 
   Widget? _buildPanel() {
     return switch (_chosenFilterControl) {
-      FilterControlType.search => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GeoSearchBar(
-            getBias: widget.getSearchBias,
-            onResultSelected: (r) {
-              widget.onSearchResultSelected(r);
-              _onFilterControlChanged(null);
-            },
-          ),
-          Flexible(
-            child: FutureBuilder<List<PoiWithStatus>>(
-              future: _favourites,
-              builder: (context, snapshot) {
-                final favourites = snapshot.data ?? const <PoiWithStatus>[];
-                if (favourites.isEmpty) return const SizedBox.shrink();
-                return PoiList(
-                  pois: favourites,
-                  onPoiTap: (item) {
-                    widget.onFavouriteSelected(item);
-                    _onFilterControlChanged(null);
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+      FilterControlType.search => MapSearchPanel(
+        loadFavourites: widget.loadFavourites,
+        getBias: widget.getSearchBias,
+        onResultSelected: (result) {
+          widget.onSearchResultSelected(result);
+          _onFilterControlChanged(null);
+        },
+        onFavouriteSelected: (item) {
+          widget.onFavouriteSelected(item);
+          _onFilterControlChanged(null);
+        },
       ),
       FilterControlType.filter => PoiFilterPanel(
         filter: widget.filter,
@@ -97,6 +74,12 @@ class _MapFilterControlsState extends State<MapFilterControls> {
       null => null,
     };
   }
+
+  double _maxHeightFractionFor(FilterControlType control) => switch (control) {
+    FilterControlType.search => 0.4,
+    FilterControlType.filter => 1.0,
+    FilterControlType.timePicker => 0.4,
+  };
 
   Widget _buildButtons() {
     return Column(
@@ -129,17 +112,16 @@ class _MapFilterControlsState extends State<MapFilterControls> {
 
   @override
   Widget build(BuildContext context) {
+    final control = _chosenFilterControl;
     final panel = _buildPanel();
 
-    if (panel == null) return _buildButtons();
-
-    final isFilter = _chosenFilterControl == FilterControlType.filter;
+    if (control == null || panel == null) return _buildButtons();
 
     return SizedBox(
       width: double.infinity,
       child: MapFilterWrapper(
-        maxHeightFraction: 1,
-        closeButtonPosition: isFilter
+        maxHeightFraction: _maxHeightFractionFor(control),
+        closeButtonPosition: control == FilterControlType.filter
             ? CloseButtonPosition.top
             : CloseButtonPosition.trailing,
         onFilterClose: () => _onFilterControlChanged(null),
