@@ -94,6 +94,7 @@ class PoiFromOverpassBuilder {
         OsmValue.playground => POIType.playground,
         OsmValue.pitch => POIType.pitch,
         OsmValue.fitnessStation => POIType.fitnessStation,
+        OsmValue.outdoorSeating => POIType.outdoorSeating,
         _ => null,
       },
     };
