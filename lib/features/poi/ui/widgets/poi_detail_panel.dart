@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/bottom_panel.dart';
-import '../../../poiWithStatus/model/poi_with_status.dart';
+import '../../../poi_with_status/model/poi_with_status.dart';
 import '../poi_detail_factory.dart';
 
 class PoiDetailPanel extends StatelessWidget {

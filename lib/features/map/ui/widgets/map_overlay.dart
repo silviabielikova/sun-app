@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../types/lat_lon.dart';
+import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import 'map_filter_controls.dart';
 import 'map_navigation_controls.dart';
 

@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../core/theme/feature_colors.dart';
-import '../../poiWithStatus/ui/poi_geojson_mapper.dart';
 import '../../poi/ui/poi_type_visual.dart';
+import '../../poi_with_status/model/poi_with_status.dart';
+import '../../poi_with_status/ui/poi_geojson_mapper.dart';
 import 'map_feature_style.dart';
 
 const _pointPOISourceId = 'poi-source';

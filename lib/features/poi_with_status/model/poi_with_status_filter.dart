@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
-import 'package:flutter_test_project/features/poiWithStatus/model/sun_exposure_filter.dart';
+import 'package:flutter_test_project/features/poi_with_status/model/sun_exposure_filter.dart';
 
 @immutable
 class PoiWithStatusFilter {

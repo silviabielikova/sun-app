@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poiWithStatus/model/poi_with_status_filter.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../shared/widgets/custom_icon_button.dart';
@@ -7,7 +6,8 @@ import '../../../../shared/widgets/time_picker.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_search_bar.dart';
-import '../../../poiWithStatus/ui/widgets/poi_filter_panel.dart';
+import '../../../poi_with_status/model/poi_with_status_filter.dart';
+import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
 import '../../types/filter_control_types.dart';
 import 'map_filter_wrapper.dart';
 

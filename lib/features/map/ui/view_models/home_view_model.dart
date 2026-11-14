@@ -13,9 +13,9 @@ import '../../../../types/result.dart';
 import '../../../auth/model/app_user.dart';
 import '../../../poi/data/poi_repository.dart';
 import '../../../poi/model/poi.dart';
-import '../../../poiWithStatus/model/poi_with_status.dart';
-import '../../../poiWithStatus/model/poi_with_status_filter.dart';
-import '../../../poiWithStatus/model/sun_exposure_filter.dart';
+import '../../../poi_with_status/model/poi_with_status.dart';
+import '../../../poi_with_status/model/poi_with_status_filter.dart';
+import '../../../poi_with_status/model/sun_exposure_filter.dart';
 import '../../../shadow/data/shade_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
