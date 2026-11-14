@@ -1,4 +1,4 @@
-import '../model/poi_type.dart';
+import '../../model/poi_type.dart';
 
 extension POITypeUI on POIType {
   String get displayName {

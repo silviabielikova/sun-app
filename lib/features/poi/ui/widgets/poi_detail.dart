@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
 
 import '../../../../shared/widgets/favourite_button.dart';
-import '../poi_type_ui.dart';
+import '../extensions/poi_type_ui.dart';
 
 class PoiDetail extends StatelessWidget {
   const PoiDetail({
