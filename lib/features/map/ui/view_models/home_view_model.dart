@@ -10,7 +10,6 @@ import 'package:flutter_test_project/features/weather/model/weather_forecast.dar
 import 'package:flutter_test_project/types/lat_lon.dart';
 
 import '../../../../types/result.dart';
-import '../../../auth/model/app_user.dart';
 import '../../../poi/data/poi_repository.dart';
 import '../../../poi/model/poi.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
@@ -30,8 +29,10 @@ class HomeViewModel extends ChangeNotifier {
        _poiRepository = poiRepository,
        _shadeService = shadeService,
        _weatherRepository = weatherRepository {
-    _userSubscription = _authRepository.userChanges.listen(_onUserChanged);
-    _onUserChanged(_authRepository.currentUser);
+    _favouritesSubscription = _favouritesRepository.changes.listen((_) {
+      _rebuildPois();
+      notifyListeners();
+    });
   }
 
   final PoiRepository _poiRepository;
@@ -40,13 +41,15 @@ class HomeViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
   final FavouritesRepository _favouritesRepository;
 
+  StreamSubscription<Set<String>>? _favouritesSubscription;
+
   List<POI> _pois = const [];
 
   Map<String, bool?> _shades = const {};
 
-  Set<String> _favouriteIds = const {};
+  bool isFavourite(String poiId) => _favouritesRepository.isFavourite(poiId);
 
-  bool isFavourite(String poiId) => _favouriteIds.contains(poiId);
+  bool get isLoggedIn => _authRepository.currentUser != null;
 
   List<PoiWithStatus> _poisWithStatus = const [];
 
@@ -72,10 +75,6 @@ class HomeViewModel extends ChangeNotifier {
 
   String get shadeTileUrl => _shadeService.tileUrlTemplate(selectedDateTime);
 
-  StreamSubscription<AppUser?>? _userSubscription;
-
-  String? _userId;
-
   PoiWithStatusFilter _filter = const PoiWithStatusFilter(
     poiTypes: [],
     favouritesOnly: false,
@@ -94,7 +93,7 @@ class HomeViewModel extends ChangeNotifier {
 
   PoiWithStatus _withStatus(POI poi) => PoiWithStatus(
     poi: poi,
-    isFavourite: _favouriteIds.contains(poi.id),
+    isFavourite: _favouritesRepository.isFavourite(poi.id),
     isInShade: _shades[poi.id],
   );
 
@@ -144,59 +143,17 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get isLoggedIn => _authRepository.currentUser != null;
-
-  Future<void> _onUserChanged(AppUser? user) async {
-    if (user?.id == _userId) return;
-
-    _userId = user?.id;
-    _favouriteIds = const {};
-    _rebuildPois();
-    notifyListeners();
-
-    if (user == null) return;
-
-    final result = await _favouritesRepository.getAll();
-
-    if (_userId != user.id) return;
-
-    switch (result) {
-      case Ok<Set<String>>():
-        _favouriteIds = result.value;
-        _rebuildPois();
-        notifyListeners();
-      case Error<Set<String>>():
-        debugPrint('Loading favourites failed: ${result.error}');
-    }
-  }
-
   Future<void> toggleFavourite(String poiId) async {
-    if (!isLoggedIn) return;
-
-    final wasFavourite = _favouriteIds.contains(poiId);
-    _setFavouriteLocally(poiId, !wasFavourite);
-
-    final result = wasFavourite
-        ? await _favouritesRepository.remove(poiId)
-        : await _favouritesRepository.add(poiId);
+    final result = await _favouritesRepository.toggle(poiId);
 
     if (result is Error<void>) {
       debugPrint('Toggling favourite failed: ${result.error}');
-      _setFavouriteLocally(poiId, wasFavourite);
     }
-  }
-
-  void _setFavouriteLocally(String poiId, bool favourite) {
-    _favouriteIds = favourite
-        ? {..._favouriteIds, poiId}
-        : ({..._favouriteIds}..remove(poiId));
-    _rebuildPois();
-    notifyListeners();
   }
 
   @override
   void dispose() {
-    _userSubscription?.cancel();
+    _favouritesSubscription?.cancel();
     super.dispose();
   }
 

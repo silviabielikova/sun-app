@@ -1,11 +1,10 @@
 import '../../../types/result.dart';
 
 abstract class FavouritesRepository {
-  Future<Result<Set<String>>> getAll();
-
-  Future<Result<void>> add(String poiId);
-
-  Future<Result<void>> remove(String poiId);
+  Set<String> get ids;
+  Stream<Set<String>> get changes;
+  bool isFavourite(String poiId);
+  Future<Result<void>> toggle(String poiId);
 }
 
 class FavouritesException implements Exception {

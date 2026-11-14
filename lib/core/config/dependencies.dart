@@ -24,20 +24,25 @@ List<SingleChildWidget> get providers => [
     create: (_) => MyShadeService(baseUrl: Env.shadowServerBaseUrl),
   ),
   Provider<PoiRepository>(
-    create: (_) =>
-        OverpassPoiRepository(service: OverpassService(apiUrl: Env.overpassApiUrl)),
+    create: (_) => OverpassPoiRepository(
+      service: OverpassService(apiUrl: Env.overpassApiUrl),
+    ),
   ),
   Provider<WeatherRepository>(
-    create: (_) =>
-        YrWeatherRepository(service: YrService(userAgent: AppConstants.userAgent)),
+    create: (_) => YrWeatherRepository(
+      service: YrService(userAgent: AppConstants.userAgent),
+    ),
   ),
   Provider<AuthRepository>(
     create: (_) => SupabaseAuthRepository(Supabase.instance.client.auth),
   ),
   Provider<FavouritesRepository>(
-    create: (_) => SupabaseFavouritesRepository(Supabase.instance.client),
+    create: (context) => SupabaseFavouritesRepository(
+      client: Supabase.instance.client,
+      authRepository: context.read<AuthRepository>(),
+    ),
   ),
   Provider<GeocodingService>(
-    create: (_) => PhotonGeocodingService(baseUrl: "https://photon.komoot.io/")
-  )
+    create: (_) => PhotonGeocodingService(baseUrl: "https://photon.komoot.io/"),
+  ),
 ];
