@@ -3,7 +3,7 @@ import 'package:flutter_test_project/features/poi/model/poi_category.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
 
 import '../../../../shared/widgets/section_header.dart';
-import '../../../poi/ui/poi_type_ui.dart';
+import '../../../poi/ui/extensions/poi_type_ui.dart';
 import '../../../poi/ui/poi_type_visual.dart';
 import '../../model/poi_with_status_filter.dart';
 import '../../model/sun_exposure_filter.dart';

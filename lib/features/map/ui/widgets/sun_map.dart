@@ -128,6 +128,7 @@ class _SunMapState extends State<SunMap> {
       onTimeChanged: _onTimeChanged,
       filter: state.$3,
       onFilterChanged: _viewModel.updateFilter,
+      loadFavourites: _viewModel.getFavouritePois,
     );
   }
 

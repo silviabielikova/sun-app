@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test_project/features/poi_with_status/ui/widgets/poi_list.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../shared/widgets/custom_icon_button.dart';
@@ -6,6 +7,7 @@ import '../../../../shared/widgets/time_picker.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_search_bar.dart';
+import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
 import '../../types/filter_control_types.dart';
@@ -20,6 +22,8 @@ class MapFilterControls extends StatefulWidget {
     required this.onFilterChanged,
     required this.onSearchResultSelected,
     required this.getSearchBias,
+    required this.onFavouriteSelected,
+    required this.loadFavourites,
   });
 
   final TimeOfDay selectedTime;
@@ -28,6 +32,8 @@ class MapFilterControls extends StatefulWidget {
   final ValueChanged<PoiWithStatusFilter> onFilterChanged;
   final ValueChanged<SearchResult> onSearchResultSelected;
   final LatLon? Function() getSearchBias;
+  final ValueChanged<PoiWithStatus> onFavouriteSelected;
+  final Future<List<PoiWithStatus>> Function() loadFavourites;
 
   @override
   State<MapFilterControls> createState() => _MapFilterControlsState();
@@ -35,9 +41,15 @@ class MapFilterControls extends StatefulWidget {
 
 class _MapFilterControlsState extends State<MapFilterControls> {
   FilterControlType? _chosenFilterControl;
+  Future<List<PoiWithStatus>>? _favourites;
 
   void _onFilterControlChanged(FilterControlType? control) {
-    setState(() => _chosenFilterControl = control);
+    setState(() {
+      _chosenFilterControl = control;
+      if (control == FilterControlType.search) {
+        _favourites = widget.loadFavourites();
+      }
+    });
   }
 
   void _onFilterControlPressed(FilterControlType control) {
@@ -46,12 +58,33 @@ class _MapFilterControlsState extends State<MapFilterControls> {
 
   Widget? _buildPanel() {
     return switch (_chosenFilterControl) {
-      FilterControlType.search => GeoSearchBar(
-        getBias: widget.getSearchBias,
-        onResultSelected: (r) {
-          widget.onSearchResultSelected(r);
-          _onFilterControlChanged(null);
-        },
+      FilterControlType.search => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GeoSearchBar(
+            getBias: widget.getSearchBias,
+            onResultSelected: (r) {
+              widget.onSearchResultSelected(r);
+              _onFilterControlChanged(null);
+            },
+          ),
+          Flexible(
+            child: FutureBuilder<List<PoiWithStatus>>(
+              future: _favourites,
+              builder: (context, snapshot) {
+                final favourites = snapshot.data ?? const <PoiWithStatus>[];
+                if (favourites.isEmpty) return const SizedBox.shrink();
+                return PoiList(
+                  pois: favourites,
+                  onPoiTap: (item) {
+                    widget.onFavouriteSelected(item);
+                    _onFilterControlChanged(null);
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
       FilterControlType.filter => PoiFilterPanel(
         filter: widget.filter,

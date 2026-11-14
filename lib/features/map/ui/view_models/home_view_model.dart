@@ -202,6 +202,21 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool?> _fetchShade(POI poi) async {
+    final result = await _shadeService.isInShade(
+      position: poi.position,
+      dateTime: selectedDateTime,
+    );
+
+    switch (result) {
+      case Ok<bool>():
+        return result.value;
+      case Error<bool>():
+        debugPrint('isInShade failed for ${poi.id}: ${result.error}');
+        return null;
+    }
+  }
+
   Future<void> updateShades() async {
     final shades = <String, bool?>{};
     for (final poi in _pois) {
@@ -224,5 +239,31 @@ class HomeViewModel extends ChangeNotifier {
 
     _rebuildPois();
     notifyListeners();
+  }
+
+  Future<List<PoiWithStatus>> getFavouritePois() async {
+    final ids = _favouritesRepository.ids;
+    if (ids.isEmpty) return const [];
+
+    final result = await _poiRepository.getPoisByIds(ids);
+
+    final List<POI> pois;
+    switch (result) {
+      case Ok<List<POI>>():
+        pois = result.value;
+      case Error<List<POI>>():
+        debugPrint('Favourite POIs fetch failed: ${result.error}');
+        return const [];
+    }
+
+    return Future.wait(
+      pois.map((poi) async {
+        final shade = _shades.containsKey(poi.id)
+            ? _shades[poi.id]
+            : await _fetchShade(poi);
+
+        return PoiWithStatus(poi: poi, isFavourite: true, isInShade: shade);
+      }),
+    );
   }
 }

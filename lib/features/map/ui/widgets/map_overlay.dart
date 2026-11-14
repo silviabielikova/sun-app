@@ -4,6 +4,7 @@ import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../types/lat_lon.dart';
+import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import 'map_filter_controls.dart';
 import 'map_navigation_controls.dart';
@@ -17,6 +18,7 @@ class MapOverlay extends StatelessWidget {
     required this.weatherForecast,
     required this.filter,
     required this.onFilterChanged,
+    required this.loadFavourites,
   });
 
   final MapLibreMapController controller;
@@ -28,6 +30,8 @@ class MapOverlay extends StatelessWidget {
 
   final PoiWithStatusFilter filter;
   final ValueChanged<PoiWithStatusFilter> onFilterChanged;
+
+  final Future<List<PoiWithStatus>> Function() loadFavourites;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,13 @@ class MapOverlay extends StatelessWidget {
                   18.5,
                 ),
               ),
+              onFavouriteSelected: (poi) => controller.animateCamera(
+                CameraUpdate.newLatLngZoom(
+                  LatLng(poi.poi.position.latitude, poi.poi.position.longitude),
+                  18.5,
+                ),
+              ),
+              loadFavourites: loadFavourites,
             ),
           ),
         ],

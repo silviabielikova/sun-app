@@ -36,9 +36,10 @@ class _GeoSearchBarState extends State<GeoSearchBar> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () async {
       final id = ++_requestId;
-      final result = await context
-          .read<GeocodingService>()
-          .search(text, bias: widget.getBias?.call());
+      final result = await context.read<GeocodingService>().search(
+        text,
+        bias: widget.getBias?.call(),
+      );
       if (!mounted || id != _requestId) return;
 
       setState(() {
@@ -66,27 +67,27 @@ class _GeoSearchBarState extends State<GeoSearchBar> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomSearchBar(
-          controller: _textController,
-          onChanged: _onChanged,
-        ),
-        if (_results.isNotEmpty)
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              itemCount: _results.length,
-              itemBuilder: (_, i) {
-                final result = _results[i];
-                return ListTile(
-                  title: Text(result.title),
-                  subtitle: Text(result.subtitle),
-                  onTap: () => _select(result),
-                );
-              },
-            ),
-          ),
+        CustomSearchBar(controller: _textController, onChanged: _onChanged),
+        if (_results.isNotEmpty) _buildResultsList(),
       ],
+    );
+  }
+
+  Flexible _buildResultsList() {
+    return Flexible(
+      child: ListView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        itemCount: _results.length,
+        itemBuilder: (_, i) {
+          final result = _results[i];
+          return ListTile(
+            title: Text(result.title),
+            subtitle: Text(result.subtitle),
+            onTap: () => _select(result),
+          );
+        },
+      ),
     );
   }
 }
