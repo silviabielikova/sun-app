@@ -1,7 +1,7 @@
 import '../../../core/theme/feature_colors.dart';
 import '../../poi/model/area/area_poi.dart';
+import '../../poi/ui/extensions/poi_type_ui.dart';
 import '../model/poi_with_status.dart';
-import '../../poi/ui/poi_type_visual.dart';
 
 ({List<Map<String, dynamic>> points, List<Map<String, dynamic>> polygons})
 poisToGeoJsonFeatures(List<PoiWithStatus> items) {
@@ -24,7 +24,6 @@ poisToGeoJsonFeatures(List<PoiWithStatus> items) {
 Map<String, dynamic> _pointFeature(PoiWithStatus item) {
   final poi = item.poi;
 
-  final visual = POITypeIcons[poi.type]!;
   return {
     'type': 'Feature',
     'id': poi.id,
@@ -34,7 +33,7 @@ Map<String, dynamic> _pointFeature(PoiWithStatus item) {
     },
     'properties': {
       'name': poi.name,
-      'icon': visual.iconName,
+      'icon': poi.type.icon.iconName,
       'color': _shadeColor(item.isInShade),
       'outline': _outlineFavourite(item.isFavourite),
     },

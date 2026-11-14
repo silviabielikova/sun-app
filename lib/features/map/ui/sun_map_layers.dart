@@ -5,7 +5,8 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../core/theme/feature_colors.dart';
-import '../../poi/ui/poi_type_visual.dart';
+import '../../poi/model/poi_type.dart';
+import '../../poi/ui/extensions/poi_type_ui.dart';
 import '../../poi_with_status/model/poi_with_status.dart';
 import '../../poi_with_status/ui/poi_geojson_mapper.dart';
 import 'map_feature_style.dart';
@@ -94,9 +95,10 @@ class SunMapLayers {
   }
 
   Future<void> _registerIcons() async {
-    for (final visual in POITypeIcons.values) {
-      final bytes = await rootBundle.load(visual.iconAssetPath);
-      await _controller.addImage(visual.iconName, bytes.buffer.asUint8List());
+    for (final type in POIType.values) {
+      final icon = type.icon;
+      final bytes = await rootBundle.load(icon.iconAssetPath);
+      await _controller.addImage(icon.iconName, bytes.buffer.asUint8List());
     }
   }
 
