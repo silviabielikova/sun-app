@@ -7,18 +7,14 @@ abstract class AreaPOI extends POI {
     required super.id,
     required super.name,
     required super.type,
-    required this.center,
+    required super.position,
     this.polygon,
   });
 
-  final LatLon center;
   final List<LatLon>? polygon;
 
   @override
-  LatLon get position => center;
-
-  @override
   String toString() {
-    return 'AreaPOI{center: $center, polygon: $polygon}';
+    return 'AreaPOI{polygon: $polygon}';
   }
 }

@@ -6,7 +6,7 @@ class ParkPOI extends AreaPOI {
   const ParkPOI({
     required super.id,
     required super.name,
-    required super.center,
+    required super.position,
     super.polygon,
     this.access,
     this.surface,

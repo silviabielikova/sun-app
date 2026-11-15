@@ -7,13 +7,13 @@ abstract class POI {
     required this.id,
     required this.name,
     required this.type,
+    required this.position
   });
 
   final String id;
   final String? name;
   final POIType type;
-
-  LatLon get position;
+  final LatLon position;
 
   @override
   String toString() {

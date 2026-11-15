@@ -7,8 +7,8 @@ import '../../../../core/config/constants.dart';
 import '../../../core/theme/feature_colors.dart';
 import '../../poi/model/poi_type.dart';
 import '../../poi/ui/extensions/poi_type_ui.dart';
+import '../../poi_with_status/model/extensions/poi_with_status_geojson.dart';
 import '../../poi_with_status/model/poi_with_status.dart';
-import '../../poi_with_status/ui/poi_geojson_mapper.dart';
 import 'map_feature_style.dart';
 
 const _pointPOISourceId = 'poi-source';
@@ -54,16 +54,14 @@ class SunMapLayers {
   }
 
   Future<void> setPois(List<PoiWithStatus> pois) async {
-    final features = poisToGeoJsonFeatures(pois);
-
     await _controller.setGeoJsonSource(_pointPOISourceId, {
       'type': 'FeatureCollection',
-      'features': features.points,
+      'features': pois.map((p) => p.toPointFeature()).toList(),
     });
 
     await _controller.setGeoJsonSource(_areaPOISourceId, {
       'type': 'FeatureCollection',
-      'features': features.polygons,
+      'features': pois.map((p) => p.toPolygonFeature()).nonNulls.toList(),
     });
   }
 
@@ -115,7 +113,7 @@ class SunMapLayers {
       _polygonLayerId,
       FillLayerProperties(
         fillOpacity: 0,
-        fillOutlineColor: FeatureColors.standard.areaOutline.toMapHex(),
+        fillOutlineColor: _colors.areaOutline.toMapHex(),
       ),
       minzoom: MapFeatureStyle.polygonMinZoom,
     );
@@ -169,8 +167,32 @@ class SunMapLayers {
       _poiCircleLayerId,
       CircleLayerProperties(
         circleRadius: MapFeatureStyle.markerRadius,
-        circleColor: [Expressions.get, 'color'],
-        circleStrokeColor: [Expressions.get, 'outline'],
+        circleColor: [
+          'case',
+          [
+            '==',
+            ['get', 'inShade'],
+            true,
+          ],
+          _colors.shade.toMapHex(),
+          [
+            '==',
+            ['get', 'inShade'],
+            false,
+          ],
+          _colors.sun.toMapHex(),
+          _colors.unknown.toMapHex(),
+        ],
+        circleStrokeColor: [
+          'case',
+          [
+            '==',
+            ['get', 'favourite'],
+            true,
+          ],
+          _colors.favourite.toMapHex(),
+          _colors.markerOutline.toMapHex(),
+        ],
         circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
       minzoom: MapFeatureStyle.markerCircleMinZoom,
@@ -181,7 +203,12 @@ class SunMapLayers {
       _pointPOISourceId,
       _poiIconLayerId,
       SymbolLayerProperties(
-        iconImage: [Expressions.get, 'icon'],
+        iconImage: [
+          'match',
+          ['get', 'type'],
+          for (final type in POIType.values) ...[type.name, type.icon.iconName],
+          '',
+        ],
         iconSize: MapFeatureStyle.markerIconSize,
         iconAllowOverlap: MapFeatureStyle.markerIconAllowOverlap,
         iconIgnorePlacement: MapFeatureStyle.markerIconIgnorePlacement,

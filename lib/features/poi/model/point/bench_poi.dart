@@ -1,11 +1,11 @@
-import 'package:flutter_test_project/features/poi/model/point/point_poi.dart';
+import '../poi.dart';
 
-class BenchPOI extends PointPOI {
+class BenchPOI extends POI {
   const BenchPOI({
     required super.id,
     required super.name,
     required super.type,
-    required super.coords,
+    required super.position,
   });
 
   @override

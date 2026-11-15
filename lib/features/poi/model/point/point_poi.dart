@@ -7,16 +7,11 @@ abstract class PointPOI extends POI {
     required super.id,
     required super.name,
     required super.type,
-    required this.coords,
+    required super.position,
   });
-
-  final LatLon coords;
-
-  @override
-  LatLon get position => coords;
 
   @override
   String toString() {
-    return 'PointPOI{coords: $coords}';
+    return 'PointPOI{coords: XXX}';
   }
 }

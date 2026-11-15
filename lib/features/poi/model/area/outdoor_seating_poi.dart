@@ -6,7 +6,7 @@ class OutdoorSeatingPOI extends AreaPOI {
   const OutdoorSeatingPOI({
     required super.id,
     required super.name,
-    required super.center,
+    required super.position,
     super.polygon,
     this.access,
   }) : super(type: POIType.outdoorSeating);

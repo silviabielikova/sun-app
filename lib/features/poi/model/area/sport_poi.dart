@@ -5,7 +5,7 @@ class SportPOI extends AreaPOI {
     required super.id,
     required super.name,
     required super.type,
-    required super.center,
+    required super.position,
     super.polygon,
     this.access,
     this.sport,
