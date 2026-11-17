@@ -25,4 +25,9 @@ class PoiWithStatus {
 
   @override
   int get hashCode => Object.hash(poi, isFavourite, isInShade);
+
+  @override
+  String toString() {
+    return 'PoiWithStatus{poi: ${poi.name}, isFavourite: $isFavourite, isInShade: $isInShade}';
+  }
 }

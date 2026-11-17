@@ -8,12 +8,13 @@ import '../../../geo_search/model/search_result.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
-import '../../types/filter_control_types.dart';
 import 'map_filter_wrapper.dart';
-import 'map_search_panel.dart';
+import 'sun_map_search_panel.dart';
 
-class MapFilterControls extends StatefulWidget {
-  const MapFilterControls({
+enum FilterControlType { search, filter, timePicker }
+
+class SunMapFilterControls extends StatefulWidget {
+  const SunMapFilterControls({
     super.key,
     required this.selectedTime,
     required this.onTimeChanged,
@@ -35,10 +36,10 @@ class MapFilterControls extends StatefulWidget {
   final Future<List<PoiWithStatus>> Function() loadFavourites;
 
   @override
-  State<MapFilterControls> createState() => _MapFilterControlsState();
+  State<SunMapFilterControls> createState() => _SunMapFilterControlsState();
 }
 
-class _MapFilterControlsState extends State<MapFilterControls> {
+class _SunMapFilterControlsState extends State<SunMapFilterControls> {
   FilterControlType? _chosenFilterControl;
 
   void _onFilterControlChanged(FilterControlType? control) {
@@ -51,7 +52,7 @@ class _MapFilterControlsState extends State<MapFilterControls> {
 
   Widget? _buildPanel() {
     return switch (_chosenFilterControl) {
-      FilterControlType.search => MapSearchPanel(
+      FilterControlType.search => SunMapSearchPanel(
         loadFavourites: widget.loadFavourites,
         getBias: widget.getSearchBias,
         onResultSelected: (result) {

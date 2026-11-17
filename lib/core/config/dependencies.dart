@@ -16,10 +16,13 @@ import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/favourite/data/favourites_repository.dart';
 import '../../features/favourite/data/supabase_favourites_repository.dart';
 import '../../features/poi/data/poi_repository.dart';
+import '../../features/poi_with_status/domain/filter_pois_use_case.dart';
+import '../../features/poi_with_status/domain/get_pois_with_status_use_case.dart';
 import '../../features/shadow/data/my_shade_service.dart';
 import '../../features/shadow/data/shade_service.dart';
 
 List<SingleChildWidget> get providers => [
+  // services, repositories
   Provider<ShadeService>(
     create: (_) => MyShadeService(baseUrl: Env.shadowServerBaseUrl),
   ),
@@ -44,5 +47,14 @@ List<SingleChildWidget> get providers => [
   ),
   Provider<GeocodingService>(
     create: (_) => PhotonGeocodingService(baseUrl: "https://photon.komoot.io/"),
+  ),
+
+  // use cases
+  Provider<FilterPoisUseCase>(create: (_) => FilterPoisUseCase()),
+  Provider<GetPoisWithStatusUseCase>(
+    create: (context) => GetPoisWithStatusUseCase(
+      shadeService: context.read<ShadeService>(),
+      favouritesRepository: context.read<FavouritesRepository>(),
+    ),
   ),
 ];

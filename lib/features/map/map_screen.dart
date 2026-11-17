@@ -1,28 +1,142 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
+import 'package:flutter_test_project/features/map/ui/widgets/sun_map_overlay.dart';
 import 'package:flutter_test_project/features/map/ui/widgets/sun_map.dart';
-import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
+import 'package:flutter_test_project/features/map/ui/widgets/map_controller.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../auth/data/auth_repository.dart';
-import '../poi/data/poi_repository.dart';
-import '../shadow/data/shade_service.dart';
+import '../poi/ui/widgets/poi_detail_panel.dart';
+import '../poi_with_status/model/poi_with_status.dart';
+import '../poi_with_status/model/poi_with_status_filter.dart';
+import '../weather/model/weather_forecast.dart';
 import 'ui/view_models/home_view_model.dart';
 
-class MapScreen extends StatelessWidget {
+class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
 
   @override
+  State<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends State<MapScreen> {
+  late final HomeViewModel _vm;
+  final MapController _mapController = MapController();
+  bool _locationGranted = false;
+  static const _focusZoom = 18.5;
+
+  @override
+  void initState() {
+    super.initState();
+    _vm = context.read<HomeViewModel>();
+    _vm.getTodayForecast();
+    _resolveLocationPermission();
+  }
+
+  Future<void> _resolveLocationPermission() async {
+    var granted = false;
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      granted =
+          permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _locationGranted = granted);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => HomeViewModel(
-        poiRepository: context.read<PoiRepository>(),
-        shadeService: context.read<ShadeService>(),
-        weatherRepository: context.read<WeatherRepository>(),
-        authRepository: context.read<AuthRepository>(),
-        favouritesRepository: context.read<FavouritesRepository>(),
+    return Scaffold(
+      body: Stack(
+        children: [
+          Selector<HomeViewModel, (List<PoiWithStatus>, String)>(
+            selector: (_, vm) => (vm.filteredPoisWithStatus, vm.shadeTileUrl),
+            shouldRebuild: (a, b) => !identical(a.$1, b.$1) || a.$2 != b.$2,
+            builder: (_, data, _) {
+              return SunMap(
+                controller: _mapController,
+                pois: data.$1,
+                shadeTileUrl: data.$2,
+                myLocationEnabled: _locationGranted,
+                onPoiTapped: _vm.selectPoi,
+                onViewportChanged: _onViewportChanged,
+              );
+            },
+          ),
+          Selector<
+            HomeViewModel,
+            (TimeOfDay, WeatherForecast?, PoiWithStatusFilter)
+          >(
+            selector: (_, vm) => (vm.selectedTime, vm.weather, vm.filter),
+            builder: _buildOverlay,
+          ),
+          Selector<HomeViewModel, PoiWithStatus?>(
+            selector: (_, vm) => vm.selectedPoiWithStatus,
+            builder: _buildPoiPanel,
+          ),
+        ],
       ),
-      child: const Scaffold(body: SunMap()),
     );
+  }
+
+  Widget _buildOverlay(
+    BuildContext context,
+    (TimeOfDay, WeatherForecast?, PoiWithStatusFilter) state,
+    Widget? _,
+  ) {
+    return SunMapOverlay(
+      onZoomIn: _mapController.zoomIn,
+      onZoomOut: _mapController.zoomOut,
+      onResetNorth: _mapController.resetNorth,
+      onGoToMyLocation: _mapController.goToMyLocation,
+      selectedTime: state.$1,
+      onTimeChanged: _vm.setTime,
+      weatherForecast: state.$2,
+      filter: state.$3,
+      onFilterChanged: _vm.updateFilter,
+      getSearchBias: () => _mapController.cameraCenter,
+      onSearchResultSelected: (r) =>
+          _mapController.animateTo(r.position, zoom: _focusZoom),
+      onFavouriteSelected: (poi) =>
+          _mapController.animateTo(poi.poi.position, zoom: _focusZoom),
+      loadFavourites: _vm.getFavouritePois,
+    );
+  }
+
+  Widget _buildPoiPanel(
+    BuildContext context,
+    PoiWithStatus? poiWithStatus,
+    Widget? _,
+  ) {
+    return PoiDetailPanel(
+      poiWithStatus: poiWithStatus,
+      onFavouritePressed: _onFavouritePressed,
+      onClose: _vm.clearSelection,
+    );
+  }
+
+  void _onViewportChanged(MapViewport v) {
+    _vm.fetchAndUpdatePOIs(
+      south: v.south,
+      west: v.west,
+      north: v.north,
+      east: v.east,
+    );
+  }
+
+  void _onFavouritePressed() {
+    final poi = _vm.selectedPoiWithStatus;
+    if (poi == null) return;
+
+    if (!_vm.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Log in to save favourites')),
+      );
+      return;
+    }
+    _vm.toggleFavourite(poi.id);
   }
 }

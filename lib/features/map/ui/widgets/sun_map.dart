@@ -1,231 +1,149 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/map/ui/view_models/home_view_model.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:provider/provider.dart';
 
 import '../../../../core/config/constants.dart';
-import '../../../poi/ui/widgets/poi_detail_panel.dart';
+import '../../../../types/lat_lon.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
-import '../../../poi_with_status/model/poi_with_status_filter.dart';
-import '../../../weather/model/weather_forecast.dart';
 import '../sun_map_layers.dart';
-import 'map_overlay.dart';
+import 'map_controller.dart';
 
 class SunMap extends StatefulWidget {
-  const SunMap({super.key});
+  const SunMap({
+    super.key,
+    required this.pois,
+    required this.shadeTileUrl,
+    this.onPoiTapped,
+    this.onViewportChanged,
+    this.controller,
+    this.myLocationEnabled = false,
+    this.initialCenter,
+    this.initialZoom = 15,
+  });
+
+  final List<PoiWithStatus> pois;
+  final String shadeTileUrl;
+
+  final ValueChanged<String>? onPoiTapped;
+
+  final ValueChanged<MapViewport>? onViewportChanged;
+
+  final MapController? controller;
+  final bool myLocationEnabled;
+
+  final LatLon? initialCenter;
+  final double initialZoom;
 
   @override
   State<SunMap> createState() => _SunMapState();
 }
 
 class _SunMapState extends State<SunMap> {
-  late final HomeViewModel _viewModel;
   MapLibreMapController? _controller;
   SunMapLayers? _layers;
-  bool _mapReady = false;
 
-  Timer? _cameraDebounce;
-  Timer? _timeDebounce;
-
-  bool _permissionResolved = false;
-  bool _locationGranted = false;
+  bool _styleLoaded = false;
 
   @override
-  void initState() {
-    super.initState();
-    _viewModel = context.read<HomeViewModel>();
-    _viewModel.getTodayForecast();
-    _resolveLocationPermission();
+  void didUpdateWidget(SunMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.detach();
+      final controller = _controller;
+      if (controller != null) widget.controller?.attach(controller);
+    }
+
+    if (!_styleLoaded) return;
+
+    if (!identical(oldWidget.pois, widget.pois)) {
+      _layers?.setPois(widget.pois);
+    }
+    if (oldWidget.shadeTileUrl != widget.shadeTileUrl) {
+      _layers?.setShadow(widget.shadeTileUrl);
+    }
   }
 
   @override
   void dispose() {
-    _cameraDebounce?.cancel();
-    _timeDebounce?.cancel();
     _controller?.onFeatureTapped.remove(_onFeatureTapped);
+    widget.controller?.detach();
     super.dispose();
-  }
-
-  Future<void> _resolveLocationPermission() async {
-    var granted = false;
-    try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      granted = permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always;
-    } catch (_) {
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _locationGranted = granted;
-      _permissionResolved = true;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_permissionResolved) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    final center =
+        widget.initialCenter ??
+            LatLon(AppConstants.targetLat, AppConstants.targetLon);
 
-    return Stack(
-      children: [
-        MapLibreMap(
-          initialCameraPosition: const CameraPosition(
-            target: LatLng(AppConstants.targetLat, AppConstants.targetLon),
-            zoom: 15,
-          ),
-          minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
-          styleString: AppConstants.basemapTilesUrl,
-          onMapCreated: _onMapCreated,
-          onStyleLoadedCallback: _onStyleLoaded,
-          onCameraIdle: _onCameraIdle,
-          panInertia: PanInertia.short,
-          myLocationEnabled: _locationGranted,
-          myLocationTrackingMode: MyLocationTrackingMode.tracking,
-        ),
-        if (_mapReady)
-          Selector<HomeViewModel, List<PoiWithStatus>>(
-            selector: (_, vm) => vm.poisWithStatus,
-            shouldRebuild: (prev, next) => true,
-            builder: (context, currentPois, _) {
-              _layers?.setPois(currentPois);
-              return const SizedBox.shrink();
-            },
-          ),
-        if (_controller != null)
-          Selector<
-            HomeViewModel,
-            (TimeOfDay, WeatherForecast?, PoiWithStatusFilter)
-          >(
-            selector: (_, vm) => (vm.selectedTime, vm.weather, vm.filter),
-            builder: _buildOverlay,
-          ),
-        Selector<HomeViewModel, PoiWithStatus?>(
-          selector: (_, vm) => vm.selectedPoiWithStatus,
-          builder: _buildPoiPanel,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildOverlay(
-    BuildContext context,
-    (TimeOfDay, WeatherForecast?, PoiWithStatusFilter filter) state,
-    Widget? _,
-  ) {
-    return MapOverlay(
-      controller: _controller!,
-      selectedTime: state.$1,
-      weatherForecast: state.$2,
-      onTimeChanged: _onTimeChanged,
-      filter: state.$3,
-      onFilterChanged: _viewModel.updateFilter,
-      loadFavourites: _viewModel.getFavouritePois,
-    );
-  }
-
-  Widget _buildPoiPanel(
-    BuildContext context,
-    PoiWithStatus? poiWithStatus,
-    Widget? _,
-  ) {
-    return PoiDetailPanel(
-      poiWithStatus: poiWithStatus,
-      onFavouritePressed: _onFavouritePressed,
-      onClose: _viewModel.clearSelection,
+    return MapLibreMap(
+      initialCameraPosition: CameraPosition(
+        target: LatLng(center.latitude, center.longitude),
+        zoom: widget.initialZoom,
+      ),
+      minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
+      styleString: AppConstants.basemapTilesUrl,
+      onMapCreated: _onMapCreated,
+      onStyleLoadedCallback: _onStyleLoaded,
+      onCameraIdle: _onCameraIdle,
+      panInertia: PanInertia.short,
+      myLocationEnabled: widget.myLocationEnabled,
+      myLocationTrackingMode: MyLocationTrackingMode.tracking,
     );
   }
 
   void _onMapCreated(MapLibreMapController controller) {
     _controller = controller;
+    widget.controller?.attach(controller);
     _layers = SunMapLayers(controller);
     controller.onFeatureTapped.add(_onFeatureTapped);
-    setState(() {});
   }
 
   Future<void> _onStyleLoaded() async {
-    setState(() {
-      _mapReady = true;
-    });
+    _styleLoaded = false;
 
-    await _layers?.addAll(_viewModel.shadeTileUrl);
-    await _fetchAndUpdatePOIs();
+    final url = widget.shadeTileUrl;
+    await _layers?.addAll(url);
+    if (!mounted) return;
+    _styleLoaded = true;
+
+    if (widget.shadeTileUrl != url) _layers?.setShadow(widget.shadeTileUrl);
+    _layers?.setPois(widget.pois);
+
+    await _emitViewport();
   }
 
   void _onCameraIdle() {
-    if (!_mapReady) return;
-    _cameraDebounce?.cancel();
-    _cameraDebounce = Timer(
-      const Duration(milliseconds: 200),
-      _fetchAndUpdatePOIs,
-    );
+    if (!_styleLoaded) return;
+    _emitViewport();
   }
 
   void _onFeatureTapped(
-    Point<double> point,
-    LatLng coordinates,
-    String id,
-    String layerId,
-    Annotation? annotation,
-  ) {
-    _viewModel.selectPoi(id);
+      Point<double> point,
+      LatLng coordinates,
+      String id,
+      String layerId,
+      Annotation? annotation,
+      ) {
+    widget.onPoiTapped?.call(id);
   }
 
-  void _onTimeChanged(TimeOfDay time) {
-    _viewModel.setTime(time);
-    _timeDebounce?.cancel();
-    _timeDebounce = Timer(const Duration(milliseconds: 100), () async {
-      await _layers?.setShadow(_viewModel.shadeTileUrl);
-      await _updateShades();
-    });
-  }
+  Future<void> _emitViewport() async {
+    final map = _controller;
+    if (map == null || widget.onViewportChanged == null) return;
 
-  void _onFavouritePressed() {
-    final poi = _viewModel.selectedPoiWithStatus;
-    if (poi == null) return;
+    final b = await map.getVisibleRegion();
+    if (!mounted) return;
 
-    if (!_viewModel.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Log in to save favourites')),
-      );
-      return;
-    }
-
-    _viewModel.toggleFavourite(poi.id);
-  }
-
-  Future<void> _fetchAndUpdatePOIs() async {
-    final controller = _controller;
-    if (controller == null) return;
-
-    final bounds = await controller.getVisibleRegion();
-
-    await _viewModel.fetchAndUpdatePOIs(
-      south: bounds.southwest.latitude,
-      west: bounds.southwest.longitude,
-      north: bounds.northeast.latitude,
-      east: bounds.northeast.longitude,
+    widget.onViewportChanged?.call(
+      MapViewport(
+        south: b.southwest.latitude,
+        west: b.southwest.longitude,
+        north: b.northeast.latitude,
+        east: b.northeast.longitude,
+      ),
     );
-    if (!mounted) return;
-
-    await _layers?.setPois(_viewModel.poisWithStatus);
-  }
-
-  Future<void> _updateShades() async {
-    final controller = _controller;
-    if (controller == null) return;
-
-    await _viewModel.updateShades();
-    if (!mounted) return;
-
-    await _layers?.setPois(_viewModel.poisWithStatus);
   }
 }

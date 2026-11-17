@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/core/config/constants.dart';
 import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
 import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
-import 'package:flutter_test_project/features/poi/model/point/food_venue.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
@@ -12,6 +11,8 @@ import 'package:flutter_test_project/types/lat_lon.dart';
 import '../../../../types/result.dart';
 import '../../../poi/data/poi_repository.dart';
 import '../../../poi/model/poi.dart';
+import '../../../poi_with_status/domain/filter_pois_use_case.dart';
+import '../../../poi_with_status/domain/get_pois_with_status_use_case.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/model/sun_exposure_filter.dart';
@@ -24,15 +25,18 @@ class HomeViewModel extends ChangeNotifier {
     required WeatherRepository weatherRepository,
     required AuthRepository authRepository,
     required FavouritesRepository favouritesRepository,
-  }) : _authRepository = authRepository,
-       _favouritesRepository = favouritesRepository,
-       _poiRepository = poiRepository,
+    required FilterPoisUseCase filterPois,
+    required GetPoisWithStatusUseCase getPoisWithStatus,
+  }) : _poiRepository = poiRepository,
        _shadeService = shadeService,
-       _weatherRepository = weatherRepository {
-    _favouritesSubscription = _favouritesRepository.changes.listen((_) {
-      _rebuildPois();
-      notifyListeners();
-    });
+       _weatherRepository = weatherRepository,
+       _authRepository = authRepository,
+       _favouritesRepository = favouritesRepository,
+       _filterPois = filterPois,
+       _getPoisWithStatus = getPoisWithStatus {
+    _favouritesSubscription = _favouritesRepository.changes.listen(
+      _onFavouritesChanged,
+    );
   }
 
   final PoiRepository _poiRepository;
@@ -40,106 +44,87 @@ class HomeViewModel extends ChangeNotifier {
   final WeatherRepository _weatherRepository;
   final AuthRepository _authRepository;
   final FavouritesRepository _favouritesRepository;
+  final FilterPoisUseCase _filterPois;
+  final GetPoisWithStatusUseCase _getPoisWithStatus;
 
+  static const _timeCommitDelay = Duration(milliseconds: 100);
+  static const _poiFetchDelay = Duration(milliseconds: 300);
+  Timer? _timeCommitTimer;
+  Timer? _poiFetchTimer;
   StreamSubscription<Set<String>>? _favouritesSubscription;
 
-  List<POI> _pois = const [];
-
-  Map<String, bool?> _shades = const {};
-
-  bool isFavourite(String poiId) => _favouritesRepository.isFavourite(poiId);
-
-  bool get isLoggedIn => _authRepository.currentUser != null;
-
-  List<PoiWithStatus> _poisWithStatus = const [];
-
-  List<PoiWithStatus> get poisWithStatus => _poisWithStatus;
-
-  POI? _selectedPoi;
-
-  PoiWithStatus? get selectedPoiWithStatus {
-    final poi = _selectedPoi;
-    return poi == null ? null : _withStatus(poi);
-  }
-
   TimeOfDay _selectedTime = const TimeOfDay(hour: 11, minute: 0);
+  TimeOfDay _committedTime = const TimeOfDay(hour: 11, minute: 0);
 
-  TimeOfDay get selectedTime => _selectedTime;
-
-  DateTime get selectedDateTime =>
-      DateTime(2026, 11, 8, _selectedTime.hour, _selectedTime.minute);
-
-  WeatherForecast? _weather;
-
-  WeatherForecast? get weather => _weather;
-
-  String get shadeTileUrl => _shadeService.tileUrlTemplate(selectedDateTime);
-
+  List<POI> _pois = const [];
+  List<PoiWithStatus> _allPoisWithStatus = const [];
+  List<PoiWithStatus> _filteredPoisWithStatus = const [];
   PoiWithStatusFilter _filter = const PoiWithStatusFilter(
     poiTypes: [],
     favouritesOnly: false,
     outdoorSeatingOnly: false,
     sunExposureFilter: SunExposureFilter.wherever,
   );
+  int _fetchId = 0;
+
+  String? _selectedPoiId;
+
+  WeatherForecast? _weather;
+
+  TimeOfDay get selectedTime => _selectedTime;
+
+  // TODO: hardcoded date
+  DateTime get _committedDateTime =>
+      DateTime(2026, 11, 15, _committedTime.hour, _committedTime.minute);
+
+  String get shadeTileUrl => _shadeService.tileUrlTemplate(_committedDateTime);
+
+  List<PoiWithStatus> get filteredPoisWithStatus => _filteredPoisWithStatus;
 
   PoiWithStatusFilter get filter => _filter;
 
-  void updateFilter(PoiWithStatusFilter newFilter) {
-    debugPrint(newFilter.toString());
-    _filter = newFilter;
-    _rebuildPois();
-    notifyListeners();
-  }
+  PoiWithStatus? get selectedPoiWithStatus =>
+      _allPoisWithStatus.where((p) => p.poi.id == _selectedPoiId).firstOrNull;
 
-  PoiWithStatus _withStatus(POI poi) => PoiWithStatus(
-    poi: poi,
-    isFavourite: _favouritesRepository.isFavourite(poi.id),
-    isInShade: _shades[poi.id],
-  );
+  WeatherForecast? get weather => _weather;
 
-  void _rebuildPois() {
-    final filtered = _pois.map(_withStatus).where((poiWithStatus) {
-      if (_filter.poiTypes.isNotEmpty &&
-          !_filter.poiTypes.contains(poiWithStatus.poi.type)) {
-        return false;
-      }
+  bool get isLoggedIn => _authRepository.currentUser != null;
 
-      if (_filter.favouritesOnly && !poiWithStatus.isFavourite) {
-        return false;
-      }
-
-      //TODO: implement
-      if (_filter.outdoorSeatingOnly && poiWithStatus is! FoodVenuePOI) {
-        return false;
-      }
-
-      switch (_filter.sunExposureFilter) {
-        case SunExposureFilter.wherever:
-          break;
-        case SunExposureFilter.inTheSun:
-          if (poiWithStatus.isInShade != false) return false;
-        case SunExposureFilter.inTheShade:
-          if (poiWithStatus.isInShade != true) return false;
-      }
-
-      return true;
-    }).toList();
-
-    _poisWithStatus = List.unmodifiable(filtered);
-  }
+  bool isFavourite(String poiId) => _favouritesRepository.isFavourite(poiId);
 
   void setTime(TimeOfDay time) {
+    if (time == _selectedTime) return;
     _selectedTime = time;
     notifyListeners();
+
+    _timeCommitTimer?.cancel();
+    _timeCommitTimer = Timer(_timeCommitDelay, () {
+      if (time == _committedTime) return;
+      _committedTime = time;
+      notifyListeners();
+      _refreshShades();
+    });
+  }
+
+  void updateFilter(PoiWithStatusFilter newFilter) {
+    _filter = newFilter;
+    _applyFilter();
+    notifyListeners();
+  }
+
+  void _applyFilter() {
+    _filteredPoisWithStatus = List.unmodifiable(
+      _filterPois(_allPoisWithStatus, _filter),
+    );
   }
 
   void selectPoi(String id) {
-    _selectedPoi = _pois.where((p) => p.id == id).firstOrNull;
+    _selectedPoiId = id;
     notifyListeners();
   }
 
   void clearSelection() {
-    _selectedPoi = null;
+    _selectedPoiId = null;
     notifyListeners();
   }
 
@@ -151,10 +136,33 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
-  @override
-  void dispose() {
-    _favouritesSubscription?.cancel();
-    super.dispose();
+  void _onFavouritesChanged(Set<String> _) {
+    _allPoisWithStatus = List.unmodifiable(
+      _allPoisWithStatus.map(
+        (p) => PoiWithStatus(
+          poi: p.poi,
+          isFavourite: _favouritesRepository.isFavourite(p.poi.id),
+          isInShade: p.isInShade,
+        ),
+      ),
+    );
+    _applyFilter();
+    notifyListeners();
+  }
+
+  Future<List<PoiWithStatus>> getFavouritePois() async {
+    final ids = _favouritesRepository.ids;
+    if (ids.isEmpty) return const [];
+
+    final result = await _poiRepository.getPoisByIds(ids);
+
+    switch (result) {
+      case Ok<List<POI>>():
+        return _getPoisWithStatus(result.value, _committedDateTime);
+      case Error<List<POI>>():
+        debugPrint('Favourite POIs fetch failed: ${result.error}');
+        return const [];
+    }
   }
 
   Future<void> getTodayForecast() async {
@@ -168,16 +176,29 @@ class HomeViewModel extends ChangeNotifier {
         notifyListeners();
       case Error<WeatherForecast>():
         debugPrint('Weather forecast fetch failed: ${result.error}');
-        return;
     }
   }
 
-  Future<void> fetchAndUpdatePOIs({
+  void fetchAndUpdatePOIs({
+    required double south,
+    required double west,
+    required double north,
+    required double east,
+  }) {
+    _poiFetchTimer?.cancel();
+    _poiFetchTimer = Timer(_poiFetchDelay, () {
+      _fetchPois(south: south, west: west, north: north, east: east);
+    });
+  }
+
+  Future<void> _fetchPois({
     required double south,
     required double west,
     required double north,
     required double east,
   }) async {
+    final id = ++_fetchId;
+
     final result = await _poiRepository.getPoisInBounds(
       south: south,
       west: west,
@@ -185,85 +206,53 @@ class HomeViewModel extends ChangeNotifier {
       east: east,
     );
 
-    final List<POI> pois;
+    if (id != _fetchId) return;
+
+    final List<POI> fetched;
     switch (result) {
       case Ok<List<POI>>():
-        pois = result.value;
+        fetched = result.value;
       case Error<List<POI>>():
         debugPrint('POI fetch failed: ${result.error}');
         return;
     }
+    final pois = List<POI>.unmodifiable(fetched);
 
-    _pois = List.unmodifiable(pois);
+    final dateTime = _committedDateTime;
+    final withStatus = await _getPoisWithStatus(pois, dateTime);
+    if (id != _fetchId) return;
 
-    await updateShades();
+    if (dateTime != _committedDateTime) {
+      _pois = pois;
+      await _refreshShades();
+      return;
+    }
 
-    _rebuildPois();
+    _publish(pois, withStatus);
+  }
+
+  Future<void> _refreshShades() async {
+    final pois = _pois;
+    final dateTime = _committedDateTime;
+
+    final withStatus = await _getPoisWithStatus(pois, dateTime);
+    if (!identical(pois, _pois) || dateTime != _committedDateTime) return;
+
+    _publish(pois, withStatus);
+  }
+
+  void _publish(List<POI> pois, List<PoiWithStatus> withStatus) {
+    _pois = pois;
+    _allPoisWithStatus = List.unmodifiable(withStatus);
+    _applyFilter();
     notifyListeners();
   }
 
-  Future<bool?> _fetchShade(POI poi) async {
-    final result = await _shadeService.isInShade(
-      position: poi.position,
-      dateTime: selectedDateTime,
-    );
-
-    switch (result) {
-      case Ok<bool>():
-        return result.value;
-      case Error<bool>():
-        debugPrint('isInShade failed for ${poi.id}: ${result.error}');
-        return null;
-    }
-  }
-
-  Future<void> updateShades() async {
-    final shades = <String, bool?>{};
-    for (final poi in _pois) {
-      final shadeResult = await _shadeService.isInShade(
-        position: poi.position,
-        dateTime: selectedDateTime,
-      );
-
-      final bool? shade;
-      switch (shadeResult) {
-        case Ok<bool>():
-          shade = shadeResult.value;
-        case Error<bool>():
-          debugPrint('isInShade failed for ${poi.id}: ${shadeResult.error}');
-          shade = null;
-      }
-      shades[poi.id] = shade;
-    }
-    _shades = Map.unmodifiable(shades);
-
-    _rebuildPois();
-    notifyListeners();
-  }
-
-  Future<List<PoiWithStatus>> getFavouritePois() async {
-    final ids = _favouritesRepository.ids;
-    if (ids.isEmpty) return const [];
-
-    final result = await _poiRepository.getPoisByIds(ids);
-
-    final List<POI> pois;
-    switch (result) {
-      case Ok<List<POI>>():
-        pois = result.value;
-      case Error<List<POI>>():
-        debugPrint('Favourite POIs fetch failed: ${result.error}');
-        return const [];
-    }
-
-    return Future.wait(
-      pois.map((poi) async {
-        final shade = _shades.containsKey(poi.id)
-            ? _shades[poi.id]
-            : await _fetchShade(poi);
-
-        return PoiWithStatus(poi: poi, isFavourite: true, isInShade: shade);
-      }),
-    );
+  @override
+  void dispose() {
+    _timeCommitTimer?.cancel();
+    _poiFetchTimer?.cancel();
+    _favouritesSubscription?.cancel();
+    super.dispose();
   }
 }

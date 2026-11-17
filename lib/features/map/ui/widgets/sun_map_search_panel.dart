@@ -11,8 +11,8 @@ import '../../../geo_search/ui/geo_results_list.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/ui/widgets/poi_list.dart';
 
-class MapSearchPanel extends StatefulWidget {
-  const MapSearchPanel({
+class SunMapSearchPanel extends StatefulWidget {
+  const SunMapSearchPanel({
     super.key,
     required this.loadFavourites,
     required this.getBias,
@@ -26,10 +26,10 @@ class MapSearchPanel extends StatefulWidget {
   final ValueChanged<PoiWithStatus> onFavouriteSelected;
 
   @override
-  State<MapSearchPanel> createState() => _MapSearchPanelState();
+  State<SunMapSearchPanel> createState() => _SunMapSearchPanelState();
 }
 
-class _MapSearchPanelState extends State<MapSearchPanel> {
+class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
   final _controller = TextEditingController();
   late final Future<List<PoiWithStatus>> _favourites;
 
