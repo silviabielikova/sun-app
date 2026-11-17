@@ -62,7 +62,10 @@ class _MapScreenState extends State<MapScreen> {
                 pois: data.$1,
                 shadeTileUrl: data.$2,
                 myLocationEnabled: _locationGranted,
-                onPoiTapped: _vm.selectPoi,
+                onPoiTapped: (poiId) {
+                  _vm.selectPoi(poiId);
+                  _mapController.animateTo(_vm.selectedPoiWithStatus!.poi.position);
+                },
                 onViewportChanged: _onViewportChanged,
               );
             },
@@ -93,6 +96,7 @@ class _MapScreenState extends State<MapScreen> {
       onZoomOut: _mapController.zoomOut,
       onResetNorth: _mapController.resetNorth,
       onGoToMyLocation: _mapController.goToMyLocation,
+      bearing: _mapController.bearing,
       selectedTime: state.$1,
       onTimeChanged: _vm.setTime,
       weatherForecast: state.$2,

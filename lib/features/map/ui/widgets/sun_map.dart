@@ -88,7 +88,11 @@ class _SunMapState extends State<SunMap> {
       styleString: AppConstants.basemapTilesUrl,
       onMapCreated: _onMapCreated,
       onStyleLoadedCallback: _onStyleLoaded,
+      trackCameraPosition: true,
       onCameraIdle: _onCameraIdle,
+      onCameraMove: (position) {
+        widget.controller?.bearing.value = position.bearing;
+      },
       panInertia: PanInertia.short,
       myLocationEnabled: widget.myLocationEnabled,
       myLocationTrackingMode: MyLocationTrackingMode.tracking,

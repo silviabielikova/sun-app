@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -11,6 +12,12 @@ class MapController {
   void attach(MapLibreMapController map) => _map = map;
 
   void detach() => _map = null;
+
+  final ValueNotifier<double> bearing = ValueNotifier(0);
+
+  void dispose() {
+    bearing.dispose();
+  }
 
   LatLon? get cameraCenter {
     final target = _map?.cameraPosition?.target;

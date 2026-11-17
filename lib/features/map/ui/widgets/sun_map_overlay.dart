@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
 import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
@@ -16,6 +17,7 @@ class SunMapOverlay extends StatelessWidget {
     required this.onZoomOut,
     required this.onResetNorth,
     required this.onGoToMyLocation,
+    required this.bearing,
     required this.selectedTime,
     required this.onTimeChanged,
     required this.weatherForecast,
@@ -31,6 +33,7 @@ class SunMapOverlay extends StatelessWidget {
   final VoidCallback onZoomOut;
   final VoidCallback onResetNorth;
   final Future<bool> Function() onGoToMyLocation;
+  final ValueListenable<double> bearing;
 
   final TimeOfDay selectedTime;
   final ValueChanged<TimeOfDay> onTimeChanged;
@@ -59,6 +62,7 @@ class SunMapOverlay extends StatelessWidget {
               onZoomOut: onZoomOut,
               onResetNorth: onResetNorth,
               onGoToMyLocation: onGoToMyLocation,
+              bearing: bearing,
             ),
           ),
           if (weatherForecast != null)

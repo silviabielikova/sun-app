@@ -15,12 +15,23 @@ class TimePicker extends StatelessWidget {
   final int step;
 
   int get _maxMinutes => ((24 * 60 - 1) ~/ step) * step;
+
   int get _divisions => _maxMinutes ~/ step;
 
-  int get _minutes => time.hour * 60 + time.minute;
+  int _toMinutes(TimeOfDay t) => t.hour * 60 + t.minute;
+
+  int _snap(num minutes) =>
+      ((minutes / step).round() * step).clamp(0, _maxMinutes).toInt();
+
+  TimeOfDay _fromMinutes(int minutes) =>
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 
   @override
   Widget build(BuildContext context) {
+    final snappedNow = _snap(_toMinutes(TimeOfDay.now()));
+    final snappedSelected = _snap(_toMinutes(time));
+    final isNow = snappedSelected == snappedNow;
+
     return SizedBox(
       height: kMinInteractiveDimension,
       child: Padding(
@@ -30,27 +41,23 @@ class TimePicker extends StatelessWidget {
           children: [
             Expanded(
               child: Slider(
-                value: ((_minutes / step).round() * step)
-                    .clamp(0, _maxMinutes)
-                    .toDouble(),
+                value: snappedSelected.toDouble(),
                 min: 0,
                 max: _maxMinutes.toDouble(),
                 divisions: _divisions,
-                onChanged: (value) {
-                  final snappedMinutes = ((value / step).round() * step)
-                      .clamp(0, _maxMinutes)
-                      .toInt();
-                  onChanged(
-                    TimeOfDay(
-                      hour: snappedMinutes ~/ 60,
-                      minute: snappedMinutes % 60,
-                    ),
-                  );
-                },
+                onChanged: (value) => onChanged(_fromMinutes(_snap(value))),
               ),
             ),
-            Text(time.formatted, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(width: 8),
+            TextButton(
+              onPressed: isNow
+                  ? null
+                  : () => onChanged(_fromMinutes(snappedNow)),
+              style: TextButton.styleFrom(
+                disabledForegroundColor: Theme.of(context).colorScheme.primary,
+                textStyle: Theme.of(context).textTheme.bodyLarge
+              ),
+              child: Text(time.formatted),
+            ),
           ],
         ),
       ),
