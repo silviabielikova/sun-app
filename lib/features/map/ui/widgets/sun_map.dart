@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
@@ -27,7 +28,7 @@ class SunMap extends StatefulWidget {
 
   final ValueChanged<String>? onPoiTapped;
 
-  final ValueChanged<MapViewport>? onViewportChanged;
+  final ValueChanged<GeoBounds>? onViewportChanged;
 
   final MapController? controller;
   final bool myLocationEnabled;
@@ -134,15 +135,15 @@ class _SunMapState extends State<SunMap> {
     final map = _controller;
     if (map == null || widget.onViewportChanged == null) return;
 
-    final b = await map.getVisibleRegion();
+    final bounds = await map.getVisibleRegion();
     if (!mounted) return;
 
     widget.onViewportChanged?.call(
-      MapViewport(
-        south: b.southwest.latitude,
-        west: b.southwest.longitude,
-        north: b.northeast.latitude,
-        east: b.northeast.longitude,
+      GeoBounds(
+        south: bounds.southwest.latitude,
+        west: bounds.southwest.longitude,
+        north: bounds.northeast.latitude,
+        east: bounds.northeast.longitude,
       ),
     );
   }

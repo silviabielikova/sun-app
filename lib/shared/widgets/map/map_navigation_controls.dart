@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/custom_icon_button.dart';
+import '../custom_icon_button.dart';
 
 class MapNavigationControls extends StatelessWidget {
   const MapNavigationControls({

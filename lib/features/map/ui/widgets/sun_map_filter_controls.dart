@@ -8,7 +8,7 @@ import '../../../geo_search/model/search_result.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
-import 'map_filter_wrapper.dart';
+import '../../../../shared/widgets/map/map_filter_wrapper.dart';
 import 'sun_map_search_panel.dart';
 
 enum FilterControlType { search, filter, timePicker }

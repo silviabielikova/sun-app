@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/map/ui/widgets/sun_map_overlay.dart';
 import 'package:flutter_test_project/features/map/ui/widgets/sun_map.dart';
 import 'package:flutter_test_project/features/map/ui/widgets/map_controller.dart';
+import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
@@ -118,13 +119,8 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _onViewportChanged(MapViewport v) {
-    _vm.fetchAndUpdatePOIs(
-      south: v.south,
-      west: v.west,
-      north: v.north,
-      east: v.east,
-    );
+  void _onViewportChanged(GeoBounds viewport) {
+    _vm.fetchAndUpdatePOIs(viewport);
   }
 
   void _onFavouritePressed() {

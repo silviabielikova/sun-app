@@ -1,5 +1,6 @@
 import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
 import 'package:flutter_test_project/features/poi/data/osm/poi_from_overpass_builder.dart';
+import 'package:flutter_test_project/types/geo_bounds.dart';
 
 import '../../../../types/result.dart';
 import '../../model/poi.dart';
@@ -29,10 +30,7 @@ class OverpassPoiRepository implements PoiRepository {
 
   @override
   Future<Result<List<POI>>> getPoisInBounds({
-    required double south,
-    required double west,
-    required double north,
-    required double east,
+    required GeoBounds bounds,
     Set<POIType>? types,
   }) async {
     final activeTypes = types ?? POIType.values;
@@ -55,7 +53,8 @@ class OverpassPoiRepository implements PoiRepository {
     }
     if (statements.isEmpty) return const Result<List<POI>>.ok([]);
 
-    final boundingBox = '$south,$west,$north,$east';
+    final boundingBox =
+        '${bounds.south},${bounds.west},${bounds.north},${bounds.east}';
     final query =
         '[out:json][timeout:25][bbox:$boundingBox];(${statements.join('')});out tags center geom qt;';
 
@@ -86,7 +85,8 @@ class OverpassPoiRepository implements PoiRepository {
         .map((e) => '${e.key}(id:${e.value.join(',')});')
         .join();
 
-    final query = '[out:json][timeout:25];($statements);out tags center geom qt;';
+    final query =
+        '[out:json][timeout:25];($statements);out tags center geom qt;';
 
     final result = await _service.execute(query);
 

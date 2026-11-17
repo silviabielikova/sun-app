@@ -6,6 +6,7 @@ import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
 import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
+import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
 import '../../../../types/result.dart';
@@ -179,32 +180,19 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
-  void fetchAndUpdatePOIs({
-    required double south,
-    required double west,
-    required double north,
-    required double east,
-  }) {
+  void fetchAndUpdatePOIs(GeoBounds bounds) {
+    final paddedBounds = bounds.inflate(0.3);
+
     _poiFetchTimer?.cancel();
     _poiFetchTimer = Timer(_poiFetchDelay, () {
-      _fetchPois(south: south, west: west, north: north, east: east);
+      _fetchPois(paddedBounds);
     });
   }
 
-  Future<void> _fetchPois({
-    required double south,
-    required double west,
-    required double north,
-    required double east,
-  }) async {
+  Future<void> _fetchPois(GeoBounds bounds) async {
     final id = ++_fetchId;
 
-    final result = await _poiRepository.getPoisInBounds(
-      south: south,
-      west: west,
-      north: north,
-      east: east,
-    );
+    final result = await _poiRepository.getPoisInBounds(bounds: bounds);
 
     if (id != _fetchId) return;
 

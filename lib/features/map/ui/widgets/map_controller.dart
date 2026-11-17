@@ -1,20 +1,7 @@
+import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../types/lat_lon.dart';
-
-class MapViewport {
-  const MapViewport({
-    required this.south,
-    required this.west,
-    required this.north,
-    required this.east,
-  });
-
-  final double south;
-  final double west;
-  final double north;
-  final double east;
-}
 
 class MapController {
   MapLibreMapController? _map;
@@ -64,11 +51,11 @@ class MapController {
     );
   }
 
-  Future<MapViewport?> visibleViewport() async {
+  Future<GeoBounds?> visibleViewport() async {
     final map = _map;
     if (map == null) return null;
     final b = await map.getVisibleRegion();
-    return MapViewport(
+    return GeoBounds(
       south: b.southwest.latitude,
       west: b.southwest.longitude,
       north: b.northeast.latitude,

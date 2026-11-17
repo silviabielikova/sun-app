@@ -7,7 +7,7 @@ import '../../../geo_search/model/search_result.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import 'sun_map_filter_controls.dart';
-import 'map_navigation_controls.dart';
+import '../../../../shared/widgets/map/map_navigation_controls.dart';
 
 class SunMapOverlay extends StatelessWidget {
   const SunMapOverlay({
