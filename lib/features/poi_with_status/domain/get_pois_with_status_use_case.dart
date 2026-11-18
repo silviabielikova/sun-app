@@ -14,23 +14,30 @@ class GetPoisWithStatusUseCase {
   final ShadeService _shade;
   final FavouritesRepository _favs;
 
-  Future<List<PoiWithStatus>> call(List<POI> pois, DateTime dateTime) {
-    return Future.wait(
-      pois.map(
-        (poi) async => PoiWithStatus(
-          poi: poi,
-          isFavourite: _favs.isFavourite(poi.id),
-          isInShade: await _fetchShade(poi, dateTime),
+  Future<List<PoiWithStatus>> call(List<POI> pois, DateTime dateTime) async {
+    final shades = await _fetchShades(pois, dateTime);
+
+    return [
+      for (var i = 0; i < pois.length; i++)
+        PoiWithStatus(
+          poi: pois[i],
+          isFavourite: _favs.isFavourite(pois[i].id),
+          isInShade: shades[i],
         ),
-      ),
-    );
+    ];
   }
 
-  Future<bool?> _fetchShade(POI poi, DateTime dt) async {
-    final r = await _shade.isInShade(position: poi.position, dateTime: dt);
+  Future<List<bool?>> _fetchShades(List<POI> pois, DateTime dt) async {
+    if (pois.isEmpty) return const [];
+
+    final r = await _shade.isInShadeBatch(
+      positions: pois.map((p) => p.position).toList(),
+      dateTime: dt,
+    );
+
     return switch (r) {
-      Ok<bool>() => r.value,
-      Error<bool>() => null,
+      Ok<List<bool?>>() => r.value,
+      Error<List<bool?>>() => List<bool?>.filled(pois.length, null),
     };
   }
 }

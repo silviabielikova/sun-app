@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 import 'package:flutter_test_project/types/result.dart';
 import 'package:http/http.dart' as http;
@@ -6,9 +8,12 @@ import 'package:http/http.dart' as http;
 import 'shade_service.dart';
 
 class MyShadeService implements ShadeService {
-  MyShadeService({required this.baseUrl});
+  MyShadeService({required this.baseUrl, required this.client});
 
   final String baseUrl;
+  final http.Client client;
+
+  static const _chunkSize = 500;
 
   @override
   Future<Result<bool>> isInShade({
@@ -23,7 +28,7 @@ class MyShadeService implements ShadeService {
           'datetime_str': dateTime.toIso8601String(),
         },
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 30));
+      final response = await client.get(uri).timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
         return Result.error(
           Exception('Shade server returned ${response.statusCode}'),
@@ -36,8 +41,58 @@ class MyShadeService implements ShadeService {
       }
       return Result.ok(shade);
     } catch (e) {
+      debugPrint(e.toString());
       return Result.error(e is Exception ? e : Exception('$e'));
     }
+  }
+
+  @override
+  Future<Result<List<bool?>>> isInShadeBatch({
+    required List<LatLon> positions,
+    required DateTime dateTime,
+  }) async {
+    try {
+      final all = <bool?>[];
+      for (var i = 0; i < positions.length; i += _chunkSize) {
+        final chunk = positions.sublist(
+          i,
+          min(i + _chunkSize, positions.length),
+        );
+        all.addAll(await _postChunk(chunk, dateTime));
+      }
+      return Result.ok(all);
+    } catch (e) {
+      debugPrint('shade batch failed: $e');
+      return Result.error(e is Exception ? e : Exception('$e'));
+    }
+  }
+
+  Future<List<bool?>> _postChunk(List<LatLon> chunk, DateTime dateTime) async {
+    final response = await client
+        .post(
+          Uri.parse('${baseUrl}isInShade/batch'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'datetime_str': dateTime.toIso8601String(),
+            'points': [
+              for (final p in chunk) [p.latitude, p.longitude],
+            ],
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode != 200) {
+      throw Exception('Shade server returned ${response.statusCode}');
+    }
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final results = (data['results'] as List).cast<bool?>();
+    if (results.length != chunk.length) {
+      throw Exception(
+        'Shade server returned ${results.length} results for ${chunk.length} points',
+      );
+    }
+    return results;
   }
 
   @override

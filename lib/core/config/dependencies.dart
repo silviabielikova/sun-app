@@ -7,6 +7,7 @@ import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/data/yr_service.dart';
 import 'package:flutter_test_project/features/weather/data/yr_weather_repository.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,8 +24,17 @@ import '../../features/shadow/data/shade_service.dart';
 
 List<SingleChildWidget> get providers => [
   // services, repositories
+
+  //TODO: use for more repositories/services
+  Provider<http.Client>(
+    create: (_) => http.Client(),
+    dispose: (_, client) => client.close(),
+  ),
   Provider<ShadeService>(
-    create: (_) => MyShadeService(baseUrl: Env.shadowServerBaseUrl),
+    create: (context) => MyShadeService(
+      baseUrl: Env.shadowServerBaseUrl,
+      client: context.read<http.Client>(),
+    ),
   ),
   Provider<PoiRepository>(
     create: (_) => OverpassPoiRepository(

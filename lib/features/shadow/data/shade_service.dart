@@ -9,6 +9,11 @@ abstract class ShadeService {
     required DateTime dateTime,
   });
 
+  Future<Result<List<bool?>>> isInShadeBatch({
+    required List<LatLon> positions,
+    required DateTime dateTime,
+  });
+
   /// Returns a tile URL template for a raster shadow layer, e.g.
   /// "https://host/shadows/{z}/{x}/{y}.png?datetime_str=...".
   String tileUrlTemplate(DateTime dateTime);
