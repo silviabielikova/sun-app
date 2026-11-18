@@ -48,7 +48,7 @@ class HomeViewModel extends ChangeNotifier {
   final FilterPoisUseCase _filterPois;
   final GetPoisWithStatusUseCase _getPoisWithStatus;
 
-  static const _timeCommitDelay = Duration(milliseconds: 100);
+  static const _timeCommitDelay = Duration(milliseconds: 400);
   static const _poiFetchDelay = Duration(milliseconds: 300);
   Timer? _timeCommitTimer;
   Timer? _poiFetchTimer;

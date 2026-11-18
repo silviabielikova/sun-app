@@ -84,6 +84,7 @@ class SunMapLayers {
       RasterSourceProperties(
         tiles: [shadeTileUrl],
         tileSize: AppConstants.shadowTileSize.toDouble(),
+        minzoom: MapFeatureStyle.shadowMinZoom,
       ),
     );
   }

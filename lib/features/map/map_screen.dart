@@ -123,7 +123,8 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _onViewportChanged(GeoBounds viewport) {
+  void _onViewportChanged(GeoBounds viewport, double zoom) {
+    if (zoom < 17) return;
     _vm.fetchAndUpdatePOIs(viewport);
   }
 

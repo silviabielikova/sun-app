@@ -28,7 +28,7 @@ class SunMap extends StatefulWidget {
 
   final ValueChanged<String>? onPoiTapped;
 
-  final ValueChanged<GeoBounds>? onViewportChanged;
+  final Function(GeoBounds bounds, double zoom)? onViewportChanged;
 
   final MapController? controller;
   final bool myLocationEnabled;
@@ -136,11 +136,13 @@ class _SunMapState extends State<SunMap> {
   }
 
   Future<void> _emitViewport() async {
-    final map = _controller;
-    if (map == null || widget.onViewportChanged == null) return;
+    if (_controller == null || widget.onViewportChanged == null) return;
 
-    final bounds = await map.getVisibleRegion();
+    final bounds = await _controller!.getVisibleRegion();
     if (!mounted) return;
+
+    final zoom = _controller!.cameraPosition?.zoom;
+    if (zoom == null) return;
 
     widget.onViewportChanged?.call(
       GeoBounds(
@@ -149,6 +151,7 @@ class _SunMapState extends State<SunMap> {
         north: bounds.northeast.latitude,
         east: bounds.northeast.longitude,
       ),
+      zoom,
     );
   }
 }
