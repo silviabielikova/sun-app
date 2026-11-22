@@ -6,26 +6,46 @@ class WeatherInfo extends StatelessWidget {
 
   final WeatherSnapshot? weather;
 
+  static const double _width = 100;
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
 
     final condition = weather?.condition.name ?? 'No info';
     final temperature = weather != null
         ? '${weather!.temperatureC.round()} °C'
-        : '--';
+        : '-- °C';
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            //TODO: print condition icon/localized name
-            Text(condition, style: textTheme.labelMedium),
-            Text(temperature, style: textTheme.titleLarge),
-          ],
+      elevation: 6,
+      shadowColor: theme.colorScheme.shadow,
+      child: SizedBox(
+        width: _width,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //TODO: print condition icon/localized name
+              Text(
+                condition,
+                style: textTheme.labelMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                temperature,
+                style: textTheme.titleLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );

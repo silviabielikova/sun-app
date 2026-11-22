@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 @immutable
@@ -18,6 +20,21 @@ class LatLon {
     'latitude': latitude,
     'longitude': longitude,
   };
+
+  double distanceTo(LatLon other) {
+    const earthRadius = 6371000.0;
+    double rad(double deg) => deg * math.pi / 180;
+
+    final dLat = rad(other.latitude - latitude);
+    final dLon = rad(other.longitude - longitude);
+    final h =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(latitude)) *
+            math.cos(rad(other.latitude)) *
+            math.pow(math.sin(dLon / 2), 2);
+
+    return 2 * earthRadius * math.asin(math.sqrt(h));
+  }
 
   @override
   bool operator ==(Object other) =>

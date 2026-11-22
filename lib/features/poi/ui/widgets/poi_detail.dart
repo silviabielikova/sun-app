@@ -93,7 +93,7 @@ class PoiDetail extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        FavoriteButton(isFavourite: isFavourite, onPressed: onFavouritePressed),
+        FavoriteIcon(isFavourite: isFavourite, onPressed: onFavouritePressed),
         const SizedBox(width: 6),
         Expanded(
           child: Text(

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-class FavoriteButton extends StatelessWidget {
-  const FavoriteButton({
+class FavoriteIcon extends StatelessWidget {
+  const FavoriteIcon({
     super.key,
     required this.isFavourite,
-    required this.onPressed,
+    this.onPressed,
   });
 
   final bool isFavourite;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

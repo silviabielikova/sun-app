@@ -97,15 +97,16 @@ class _SunMapFilterControlsState extends State<SunMapFilterControls> {
         ),
         const SizedBox(height: 8),
         CustomIconButton(
-          icon: Icons.access_time,
-          label: widget.selectedTime.formatted,
-          onPressed: () =>
-              _onFilterControlPressed(FilterControlType.timePicker),
+          icon: Icons.search,
+          onPressed: () => _onFilterControlPressed(FilterControlType.search),
         ),
         const SizedBox(height: 8),
         CustomIconButton(
-          icon: Icons.search,
-          onPressed: () => _onFilterControlPressed(FilterControlType.search),
+          icon: Icons.access_time,
+          label: widget.selectedTime.formatted,
+          isPrimary: true,
+          onPressed: () =>
+              _onFilterControlPressed(FilterControlType.timePicker),
         ),
       ],
     );
@@ -122,9 +123,6 @@ class _SunMapFilterControlsState extends State<SunMapFilterControls> {
       width: double.infinity,
       child: MapFilterWrapper(
         maxHeightFraction: _maxHeightFractionFor(control),
-        closeButtonPosition: control == FilterControlType.filter
-            ? CloseButtonPosition.top
-            : CloseButtonPosition.trailing,
         onFilterClose: () => _onFilterControlChanged(null),
         child: panel,
       ),

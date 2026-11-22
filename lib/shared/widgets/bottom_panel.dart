@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'custom_close_button.dart';
+
 class BottomPanel extends StatelessWidget {
   const BottomPanel({
     super.key,
@@ -57,10 +59,7 @@ class BottomPanel extends StatelessWidget {
                         Positioned(
                           top: 4,
                           right: 4,
-                          child: IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: onClose,
-                          ),
+                          child: CustomCloseButton(onPressed: onClose!),
                         ),
                     ],
                   ),

@@ -51,7 +51,7 @@ class SunMapOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      minimum: const EdgeInsets.all(16),
+      minimum: const EdgeInsets.all(12),
       child: Stack(
         fit: StackFit.expand,
         children: [

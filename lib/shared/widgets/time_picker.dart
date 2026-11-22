@@ -35,7 +35,7 @@ class TimePicker extends StatelessWidget {
     return SizedBox(
       height: kMinInteractiveDimension,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.fromLTRB(0, 0, 12, 0),
         child: Row(
           mainAxisSize: MainAxisSize.max,
           children: [
@@ -49,12 +49,10 @@ class TimePicker extends StatelessWidget {
               ),
             ),
             TextButton(
-              onPressed: isNow
-                  ? null
-                  : () => onChanged(_fromMinutes(snappedNow)),
+              onPressed: isNow ? null : () => onChanged(_fromMinutes(snappedNow)),
               style: TextButton.styleFrom(
                 disabledForegroundColor: Theme.of(context).colorScheme.primary,
-                textStyle: Theme.of(context).textTheme.bodyLarge
+                textStyle: Theme.of(context).textTheme.bodyLarge,
               ),
               child: Text(time.formatted),
             ),
