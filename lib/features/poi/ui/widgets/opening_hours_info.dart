@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poi/model/opening_hours.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/extensions/time_of_day_formatting.dart';
 
 class OpeningHoursInfo extends StatelessWidget {
@@ -10,6 +11,8 @@ class OpeningHoursInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       children: [
         for (
@@ -18,28 +21,28 @@ class OpeningHoursInfo extends StatelessWidget {
           weekday++
         )
           _DayRow(
-            label: _dayName(context, weekday),
-            hours: _formatRanges(openingHours.rangesFor(weekday)),
+            label: _dayName(l10n, weekday),
+            hours: _formatRanges(l10n, openingHours.rangesFor(weekday)),
           ),
       ],
     );
   }
 
-  static String _dayName(BuildContext context, int weekday) {
+  static String _dayName(AppLocalizations l10n, int weekday) {
     return switch (weekday) {
-      DateTime.monday => 'Monday',
-      DateTime.tuesday => 'Tuesday',
-      DateTime.wednesday => 'Wednesday',
-      DateTime.thursday => 'Thursday',
-      DateTime.friday => 'Friday',
-      DateTime.saturday => 'Saturday',
-      DateTime.sunday => 'Sunday',
+      DateTime.monday => l10n.weekdayMonday,
+      DateTime.tuesday => l10n.weekdayTuesday,
+      DateTime.wednesday => l10n.weekdayWednesday,
+      DateTime.thursday => l10n.weekdayThursday,
+      DateTime.friday => l10n.weekdayFriday,
+      DateTime.saturday => l10n.weekdaySaturday,
+      DateTime.sunday => l10n.weekdaySunday,
       _ => throw ArgumentError.value(weekday, 'weekday'),
     };
   }
 
-  static String _formatRanges(List<TimeRange> ranges) {
-    if (ranges.isEmpty) return 'Closed';
+  static String _formatRanges(AppLocalizations l10n, List<TimeRange> ranges) {
+    if (ranges.isEmpty) return l10n.openingHoursClosed;
     return ranges
         .map(
           (r) =>

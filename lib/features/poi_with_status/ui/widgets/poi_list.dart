@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../poi/ui/extensions/poi_type_ui.dart';
 import '../../../poi/ui/extensions/poi_ui.dart';
 import '../../model/poi_with_status.dart';
@@ -32,6 +33,8 @@ class PoiList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return ListView.builder(
       shrinkWrap: true,
       padding: EdgeInsets.zero,
@@ -44,7 +47,7 @@ class PoiList extends StatelessWidget {
             width: 20,
             height: 20,
           ),
-          title: Text(item.poi.displayName),
+          title: Text(item.poi.displayName(l10n)),
           trailing: _SunShadeIcon(isInShade: item.isInShade),
           onTap: () => onPoiTap(item),
         );

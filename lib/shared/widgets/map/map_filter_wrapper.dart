@@ -14,7 +14,7 @@ class MapFilterWrapper extends StatelessWidget {
   final VoidCallback onFilterClose;
   final double maxHeightFraction;
 
-  static const double _closeButtonOverhang = 14;
+  static const double _closeButtonOverhang = 12;
 
   @override
   Widget build(BuildContext context) {

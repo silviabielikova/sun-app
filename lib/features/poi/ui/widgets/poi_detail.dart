@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/favourite_button.dart';
 import '../extensions/poi_type_ui.dart';
 
@@ -25,13 +26,14 @@ class PoiDetail extends StatelessWidget {
   final VoidCallback onFavouritePressed;
   final String? website;
 
-  String get _title {
-    return name == null ? type.displayName : name!;
+  String _title(AppLocalizations l10n) {
+    return name ?? type.displayName(l10n);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -41,7 +43,7 @@ class PoiDetail extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: _titleHorizontalPadding,
           ),
-          child: _buildTitleWithFavourite(theme),
+          child: _buildTitleWithFavourite(theme, l10n),
         ),
         const SizedBox(height: 12),
         Padding(
@@ -89,7 +91,7 @@ class PoiDetail extends StatelessWidget {
     );
   }
 
-  Row _buildTitleWithFavourite(ThemeData theme) {
+  Row _buildTitleWithFavourite(ThemeData theme, AppLocalizations l10n) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -97,7 +99,7 @@ class PoiDetail extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            _title,
+            _title(l10n),
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),

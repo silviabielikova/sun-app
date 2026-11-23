@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test_project/shared/widgets/favourite_button.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_search_bar.dart';
 import '../../../../shared/widgets/filter_chip_bar.dart';
 import '../../../../shared/widgets/loading_future_builder.dart';
@@ -11,6 +12,7 @@ import '../../../geo_search/data/geocoding_service.dart';
 import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_result_item.dart';
 import '../../../poi/model/poi_category.dart';
+import '../../../poi/ui/extensions/poi_category_ui.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/ui/widgets/poi_list.dart';
 
@@ -113,16 +115,22 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomSearchBar(controller: _controller, onChanged: _onChanged),
+        CustomSearchBar(
+          controller: _controller,
+          onChanged: _onChanged,
+          autofocus: true,
+        ),
         Flexible(
           child: ListenableBuilder(
             listenable: _controller,
             builder: (context, _) => _controller.text.trim().isEmpty
-                ? _buildFavouritesList()
+                ? _buildFavouritesList(l10n)
                 : _buildGeoResultsList(),
           ),
         ),
@@ -149,38 +157,46 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     ),
   );
 
-  Widget _buildFavouritesList() => LoadingFutureBuilder<List<PoiWithStatus>>(
-    future: _favourites,
-    builder: (context, favourites) {
-      return (favourites.isEmpty)
-          ? Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Center(
-                child: Text(
-                  "Search for your favourite places and save them. They will appear here.",
-                ),
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FilterChipBar<POICategory>(
+  Widget _buildFavouritesList(AppLocalizations l10n) =>
+      LoadingFutureBuilder<List<PoiWithStatus>>(
+        future: _favourites,
+        builder: (context, favourites) {
+          if (favourites.isEmpty) {
+            return _buildMessage(l10n.favouritesEmpty);
+          }
+
+          final filtered = _applyFilter(favourites);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+                child: FilterChipBar<POICategory>(
                   options: [
                     for (final c in POICategory.values)
-                      FilterChipOption(value: c, label: c.displayName),
+                      FilterChipOption(value: c, label: c.displayName(l10n)),
                   ],
                   selected: _selectedCategories,
                   onToggled: _toggleCategory,
+                  center: true,
                 ),
-                //TODO: message if _applyFilter(favourites).isEmpty
-                Flexible(
-                  child: PoiList(
-                    pois: _applyFilter(favourites),
-                    onPoiTap: widget.onFavouriteSelected,
-                  ),
-                ),
-              ],
-            );
-    },
+              ),
+              Flexible(
+                child: filtered.isEmpty
+                    ? _buildMessage(l10n.favouritesEmptyCategory)
+                    : PoiList(
+                        pois: filtered,
+                        onPoiTap: widget.onFavouriteSelected,
+                      ),
+              ),
+            ],
+          );
+        },
+      );
+
+  Widget _buildMessage(String text) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Center(child: Text(text, textAlign: TextAlign.center)),
   );
 }

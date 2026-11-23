@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/weather/model/weather_snapshot.dart';
+import 'package:flutter_test_project/features/weather/ui/extensions/weather_conditon_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
 
 class WeatherInfo extends StatelessWidget {
   const WeatherInfo({super.key, this.weather});
 
   final WeatherSnapshot? weather;
 
-  static const double _width = 100;
+  static const double _width = 150;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
 
-    final condition = weather?.condition.name ?? 'No info';
+    final l10n = AppLocalizations.of(context)!;
+
+    final condition =
+        weather?.condition.displayName(l10n) ?? l10n.noWeatherAvailable;
     final temperature = weather != null
         ? '${weather!.temperatureC.round()} °C'
         : '-- °C';
@@ -29,7 +35,7 @@ class WeatherInfo extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              //TODO: print condition icon/localized name
+              //TODO: print condition icon
               Text(
                 condition,
                 style: textTheme.labelMedium,

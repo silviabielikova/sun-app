@@ -41,6 +41,9 @@ dependencies:
   http_parser: ^4.0.0
   supabase_flutter: ^2.18.3
   geolocator: ^14.1.2
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +61,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

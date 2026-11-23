@@ -1,3 +1,4 @@
+import '../../../../l10n/app_localizations.dart';
 import '../../model/poi_type.dart';
 
 class PoiTypeVisual {
@@ -8,22 +9,22 @@ class PoiTypeVisual {
 }
 
 extension POITypeUI on POIType {
-  String get displayName {
+  String displayName(AppLocalizations l10n) {
     switch (this) {
-      case POIType.cafe: return 'Café';
-      case POIType.restaurant: return 'Restaurant';
-      case POIType.bar: return 'Bar';
-      case POIType.pub: return 'Pub';
-      case POIType.fastFood: return 'Fast Food';
-      case POIType.outdoorSeating: return 'Outdoor Seating';
-      case POIType.bench: return 'Bench';
-      case POIType.picnicTable: return 'Picnic Table';
-      case POIType.park: return 'Park';
-      case POIType.garden: return 'Garden';
-      case POIType.pitch: return 'Sports Pitch';
-      case POIType.playground: return 'Playground';
-      case POIType.fitnessStation: return 'Fitness Station';
-      case POIType.unknown: return 'Unknown Area';
+      case POIType.cafe: return l10n.poiTypeCafe;
+      case POIType.restaurant: return l10n.poiTypeRestaurant;
+      case POIType.bar: return l10n.poiTypeBar;
+      case POIType.pub: return l10n.poiTypePub;
+      case POIType.fastFood: return l10n.poiTypeFastFood;
+      case POIType.outdoorSeating: return l10n.poiTypeOutdoorSeating;
+      case POIType.bench: return l10n.poiTypeBench;
+      case POIType.picnicTable: return l10n.poiTypePicnicTable;
+      case POIType.park: return l10n.poiTypePark;
+      case POIType.garden: return l10n.poiTypeGarden;
+      case POIType.pitch: return l10n.poiTypeSportsPitch;
+      case POIType.playground: return l10n.poiTypePlayground;
+      case POIType.fitnessStation: return l10n.poiTypeFitnessStation;
+      case POIType.unknown: return l10n.poiTypeUnknown;
     }
   }
 
