@@ -93,9 +93,14 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     }
   }
 
-  bool _isFavourite(SearchResult result) => _favouriteList.any(
-    (f) => result.isSamePlaceAs(position: f.poi.position, name: f.poi.name),
-  );
+  PoiWithStatus? _findFavourite(SearchResult result) {
+    for (final f in _favouriteList) {
+      if (result.isSamePlaceAs(position: f.poi.position, name: f.poi.name)) {
+        return f;
+      }
+    }
+    return null;
+  }
 
   void _toggleCategory(POICategory category) {
     setState(() {
@@ -146,10 +151,14 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
       itemCount: results.length,
       itemBuilder: (_, i) {
         final result = results[i];
+        final favourite = _findFavourite(result);
+
         return GeoResultItem(
           result: result,
-          onTap: widget.onResultSelected,
-          trailing: _isFavourite(result)
+          onTap: favourite != null
+              ? (_) => widget.onFavouriteSelected(favourite)
+              : widget.onResultSelected,
+          trailing: favourite != null
               ? const FavoriteIcon(isFavourite: true)
               : null,
         );

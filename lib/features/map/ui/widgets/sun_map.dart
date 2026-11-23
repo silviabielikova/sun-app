@@ -84,7 +84,7 @@ class _SunMapState extends State<SunMap> {
         target: LatLng(center.latitude, center.longitude),
         zoom: widget.initialZoom,
       ),
-      minMaxZoomPreference: const MinMaxZoomPreference(12, 19),
+      minMaxZoomPreference: const MinMaxZoomPreference(13.5, 19),
       styleString: AppConstants.basemapTilesUrl,
       onMapCreated: _onMapCreated,
       onStyleLoadedCallback: _onStyleLoaded,

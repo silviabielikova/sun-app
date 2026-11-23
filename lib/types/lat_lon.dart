@@ -36,6 +36,19 @@ class LatLon {
     return 2 * earthRadius * math.asin(math.sqrt(h));
   }
 
+  LatLon offset({required double meters, required double bearingDegrees}) {
+    const metersPerDegreeLat = 111320.0;
+    final bearingRad = bearingDegrees * math.pi / 180.0;
+    final latRad = latitude * math.pi / 180.0;
+
+    final dLat = (meters * math.cos(bearingRad)) / metersPerDegreeLat;
+    final dLon =
+        (meters * math.sin(bearingRad)) /
+        (metersPerDegreeLat * math.cos(latRad));
+
+    return LatLon(latitude + dLat, longitude + dLon);
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

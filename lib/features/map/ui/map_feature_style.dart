@@ -8,6 +8,7 @@ abstract final class MapFeatureStyle {
   static const markerCircleMinZoom = 17.2;
   static const markerSymbolMinZoom = 17.2;
   static const markerLabelMinZoom = 17.2;
+  static const favouriteMinZoom = 13.0;
 
   // labels
   static const labelFont = ['Noto Sans Regular'];
@@ -22,10 +23,15 @@ abstract final class MapFeatureStyle {
   static const markerOutlineWidth = 2.5;
   static const markerIconSize = 2.3;
   static const markerIconAllowOverlap = true;
-  static const markerIconIgnorePlacement = true;
+  static const markerIconIgnorePlacement = false;
+
+  static const favouriteIconSize = 0.15;
+  static const favouriteIconOffset = [85.0, -85.0];
+  static const favouriteIconAllowOverlap = true;
+  static const favouriteIconIgnorePlacement = true;
 
   // polygons
-  static const polygonOpacity = 0.2;
+  static const polygonOpacity = 0.0;
   static const areaOutlineWidth = 2;
 
   // trees
@@ -39,4 +45,5 @@ abstract final class MapFeatureStyle {
   //TODO: move
   // data
   static const treesAsset = 'assets/trees.geojson';
+  static const favouriteHeartAsset = 'assets/icons/heart.png';
 }

@@ -62,10 +62,7 @@ class _MapScreenState extends State<MapScreen> {
                 pois: data.$1,
                 shadeTileUrl: data.$2,
                 myLocationEnabled: _locationGranted,
-                onPoiTapped: (poiId) {
-                  _vm.selectPoi(poiId);
-                  _mapController.animateTo(_vm.selectedPoiWithStatus!.poi.position);
-                },
+                onPoiTapped: _onPoiTapped,
                 onViewportChanged: _onViewportChanged,
               );
             },
@@ -105,8 +102,7 @@ class _MapScreenState extends State<MapScreen> {
       getSearchBias: () => _mapController.cameraCenter,
       onSearchResultSelected: (r) =>
           _mapController.animateTo(r.position, zoom: _focusZoom),
-      onFavouriteSelected: (poi) =>
-          _mapController.animateTo(poi.poi.position, zoom: _focusZoom),
+      onPoiSelected: (poi) => _onPoiTapped(poi.poi.id),
       loadFavourites: _vm.getFavouritePois,
     );
   }
@@ -123,9 +119,18 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _onViewportChanged(GeoBounds viewport, double zoom) {
-    if (zoom < 17) return;
-    _vm.fetchAndUpdatePOIs(viewport);
+  void _onViewportChanged(GeoBounds viewport, double zoom) =>
+      _vm.onViewportChanged(viewport, zoom);
+
+  Future<void> _onPoiTapped(String poiId) async {
+    final selected = await _vm.selectPoi(poiId);
+    if (!mounted || selected == null) return;
+
+    await _mapController.animateTo(
+      selected.poi.position,
+      zoom: _focusZoom,
+      offsetMeters: 10
+    );
   }
 
   void _onFavouritePressed() {

@@ -25,7 +25,7 @@ class SunMapOverlay extends StatelessWidget {
     required this.onFilterChanged,
     required this.getSearchBias,
     required this.onSearchResultSelected,
-    required this.onFavouriteSelected,
+    required this.onPoiSelected,
     required this.loadFavourites,
   });
 
@@ -45,7 +45,7 @@ class SunMapOverlay extends StatelessWidget {
 
   final LatLon? Function() getSearchBias;
   final ValueChanged<SearchResult> onSearchResultSelected;
-  final ValueChanged<PoiWithStatus> onFavouriteSelected;
+  final ValueChanged<PoiWithStatus> onPoiSelected;
   final Future<List<PoiWithStatus>> Function() loadFavourites;
 
   @override
@@ -79,7 +79,7 @@ class SunMapOverlay extends StatelessWidget {
               onFilterChanged: onFilterChanged,
               getSearchBias: getSearchBias,
               onSearchResultSelected: onSearchResultSelected,
-              onFavouriteSelected: onFavouriteSelected,
+              onPoiSelected: onPoiSelected,
               loadFavourites: loadFavourites,
             ),
           ),

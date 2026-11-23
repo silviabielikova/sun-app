@@ -21,10 +21,10 @@ class FoodVenueDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return PoiDetail(
       name: poi.name,
-      website: poi.website,
       attributes: [
         if (poi.hasOutdoorSeating != null)
           AttributeRow(
@@ -33,12 +33,39 @@ class FoodVenueDetail extends StatelessWidget {
             //TODO: enum + displayName
             value: poi.hasOutdoorSeating! ? l10n.valueYes : l10n.valueNo,
           ),
+        if (poi.website != null) ...[
+          _buildWebsite(theme, poi.website!),
+        ],
         if (poi.openingHours != null)
           OpeningHoursInfo(openingHours: poi.openingHours!),
       ],
       isFavourite: isFavourite,
       onFavouritePressed: onFavouritePressed,
       type: poi.type,
+    );
+  }
+
+  InkWell _buildWebsite(ThemeData theme, String website) {
+    return InkWell(
+      onTap: () {
+        debugPrint("website clicked");
+      },
+      child: Row(
+        children: [
+          Icon(Icons.language, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              website,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                decoration: TextDecoration.underline,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

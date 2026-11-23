@@ -20,6 +20,12 @@ const _poiCircleLayerId = 'poi-circle-layer';
 const _poiIconLayerId = 'poi-icon-layer';
 const _poiLabelLayerId = 'poi-label-layer';
 
+const _favIconLayerId = 'fav-poi-icon-layer';
+const _favCircleLayerId = 'fav-poi-circle-layer';
+const _favHeartLayerId = 'fav-poi-heart-layer';
+const _favLabelLayerId = 'fav-poi-label-layer';
+const _favouriteIconName = 'poi-favourite-heart';
+
 const _shadowSourceId = 'shadow-source';
 const _shadowLayerId = 'shadow-layer';
 
@@ -99,6 +105,14 @@ class SunMapLayers {
       final bytes = await rootBundle.load(icon.iconAssetPath);
       await _controller.addImage(icon.iconName, bytes.buffer.asUint8List());
     }
+
+    final heartBytes = await rootBundle.load(
+      MapFeatureStyle.favouriteHeartAsset,
+    );
+    await _controller.addImage(
+      _favouriteIconName,
+      heartBytes.buffer.asUint8List(),
+    );
   }
 
   Future<void> _addLayers() async {
@@ -113,7 +127,7 @@ class SunMapLayers {
       _areaPOISourceId,
       _polygonLayerId,
       FillLayerProperties(
-        fillOpacity: 0,
+        fillOpacity: MapFeatureStyle.polygonOpacity,
         fillOutlineColor: _colors.areaOutline.toMapHex(),
       ),
       minzoom: MapFeatureStyle.polygonMinZoom,
@@ -162,10 +176,53 @@ class SunMapLayers {
   }
 
   Future<void> _addMarkerLayers() async {
+    // 1. regular POIs
+    await _addPoiMarkerGroup(
+      circleLayerId: _poiCircleLayerId,
+      iconLayerId: _poiIconLayerId,
+      labelLayerId: _poiLabelLayerId,
+      filter: const [
+        '!=',
+        ['get', 'favourite'],
+        true,
+      ],
+      circleMinZoom: MapFeatureStyle.markerCircleMinZoom,
+      symbolMinZoom: MapFeatureStyle.markerSymbolMinZoom,
+      labelMinZoom: MapFeatureStyle.markerLabelMinZoom,
+      includeHeartBadge: false,
+    );
+
+    // 2. favourite POIs
+    await _addPoiMarkerGroup(
+      circleLayerId: _favCircleLayerId,
+      iconLayerId: _favIconLayerId,
+      labelLayerId: _favLabelLayerId,
+      filter: const [
+        '==',
+        ['get', 'favourite'],
+        true,
+      ],
+      circleMinZoom: MapFeatureStyle.favouriteMinZoom,
+      symbolMinZoom: MapFeatureStyle.favouriteMinZoom,
+      labelMinZoom: MapFeatureStyle.favouriteMinZoom,
+      includeHeartBadge: true,
+    );
+  }
+
+  Future<void> _addPoiMarkerGroup({
+    required String circleLayerId,
+    required String iconLayerId,
+    required String labelLayerId,
+    required List<Object> filter,
+    required double circleMinZoom,
+    required double symbolMinZoom,
+    required double labelMinZoom,
+    required bool includeHeartBadge,
+  }) async {
     // background circle
     await _controller.addLayer(
       _pointPOISourceId,
-      _poiCircleLayerId,
+      circleLayerId,
       CircleLayerProperties(
         circleRadius: MapFeatureStyle.markerRadius,
         circleColor: [
@@ -184,25 +241,17 @@ class SunMapLayers {
           _colors.sun.toMapHex(),
           _colors.unknown.toMapHex(),
         ],
-        circleStrokeColor: [
-          'case',
-          [
-            '==',
-            ['get', 'favourite'],
-            true,
-          ],
-          _colors.favourite.toMapHex(),
-          _colors.markerOutline.toMapHex(),
-        ],
+        circleStrokeColor: _colors.markerOutline.toMapHex(),
         circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
-      minzoom: MapFeatureStyle.markerCircleMinZoom,
+      filter: filter,
+      minzoom: circleMinZoom,
     );
 
-    // category icon on top of the circle
+    // category icon
     await _controller.addLayer(
       _pointPOISourceId,
-      _poiIconLayerId,
+      iconLayerId,
       SymbolLayerProperties(
         iconImage: [
           'match',
@@ -214,13 +263,31 @@ class SunMapLayers {
         iconAllowOverlap: MapFeatureStyle.markerIconAllowOverlap,
         iconIgnorePlacement: MapFeatureStyle.markerIconIgnorePlacement,
       ),
-      minzoom: MapFeatureStyle.markerSymbolMinZoom,
+      filter: filter,
+      minzoom: symbolMinZoom,
     );
+
+    // heart badge (favourites only)
+    if (includeHeartBadge) {
+      await _controller.addLayer(
+        _pointPOISourceId,
+        _favHeartLayerId,
+        SymbolLayerProperties(
+          iconImage: _favouriteIconName,
+          iconSize: MapFeatureStyle.favouriteIconSize,
+          iconOffset: MapFeatureStyle.favouriteIconOffset,
+          iconAllowOverlap: MapFeatureStyle.favouriteIconAllowOverlap,
+          iconIgnorePlacement: MapFeatureStyle.favouriteIconIgnorePlacement,
+        ),
+        filter: filter,
+        minzoom: symbolMinZoom,
+      );
+    }
 
     // label below marker
     await _controller.addLayer(
       _pointPOISourceId,
-      _poiLabelLayerId,
+      labelLayerId,
       SymbolLayerProperties(
         textField: [Expressions.get, 'name'],
         textSize: MapFeatureStyle.labelSize,
@@ -232,7 +299,8 @@ class SunMapLayers {
         textHaloColor: _colors.labelHalo.toMapHex(),
         textHaloWidth: MapFeatureStyle.labelHaloWidth,
       ),
-      minzoom: MapFeatureStyle.markerLabelMinZoom,
+      filter: filter,
+      minzoom: labelMinZoom,
     );
   }
 }

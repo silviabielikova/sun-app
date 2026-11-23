@@ -10,10 +10,9 @@ import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
 import '../../../../types/result.dart';
-import '../../../poi/data/poi_repository.dart';
-import '../../../poi/model/poi.dart';
 import '../../../poi_with_status/domain/filter_pois_use_case.dart';
 import '../../../poi_with_status/domain/get_pois_with_status_use_case.dart';
+import '../../../poi_with_status/model/poi_scope.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/model/sun_exposure_filter.dart';
@@ -21,15 +20,13 @@ import '../../../shadow/data/shade_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({
-    required PoiRepository poiRepository,
     required ShadeService shadeService,
     required WeatherRepository weatherRepository,
     required AuthRepository authRepository,
     required FavouritesRepository favouritesRepository,
     required FilterPoisUseCase filterPois,
     required GetPoisWithStatusUseCase getPoisWithStatus,
-  }) : _poiRepository = poiRepository,
-       _shadeService = shadeService,
+  }) : _shadeService = shadeService,
        _weatherRepository = weatherRepository,
        _authRepository = authRepository,
        _favouritesRepository = favouritesRepository,
@@ -40,13 +37,16 @@ class HomeViewModel extends ChangeNotifier {
     );
   }
 
-  final PoiRepository _poiRepository;
   final ShadeService _shadeService;
   final WeatherRepository _weatherRepository;
   final AuthRepository _authRepository;
   final FavouritesRepository _favouritesRepository;
   final FilterPoisUseCase _filterPois;
   final GetPoisWithStatusUseCase _getPoisWithStatus;
+
+  static const _minAllPoisFetchZoom = 17.2;
+  static const _minFavouritePoisFetchZoom = 13.0;
+  static const _viewportPadding = 0.5;
 
   static const _timeCommitDelay = Duration(milliseconds: 400);
   static const _poiFetchDelay = Duration(milliseconds: 300);
@@ -57,7 +57,7 @@ class HomeViewModel extends ChangeNotifier {
   TimeOfDay _selectedTime = const TimeOfDay(hour: 11, minute: 0);
   TimeOfDay _committedTime = const TimeOfDay(hour: 11, minute: 0);
 
-  List<POI> _pois = const [];
+  PoiScope _scope = const NoPois();
   List<PoiWithStatus> _allPoisWithStatus = const [];
   List<PoiWithStatus> _filteredPoisWithStatus = const [];
   PoiWithStatusFilter _filter = const PoiWithStatusFilter(
@@ -68,7 +68,7 @@ class HomeViewModel extends ChangeNotifier {
   );
   int _fetchId = 0;
 
-  String? _selectedPoiId;
+  PoiWithStatus? _selectedPoi;
 
   WeatherForecast? _weather;
 
@@ -84,8 +84,7 @@ class HomeViewModel extends ChangeNotifier {
 
   PoiWithStatusFilter get filter => _filter;
 
-  PoiWithStatus? get selectedPoiWithStatus =>
-      _allPoisWithStatus.where((p) => p.poi.id == _selectedPoiId).firstOrNull;
+  PoiWithStatus? get selectedPoiWithStatus => _selectedPoi;
 
   WeatherForecast? get weather => _weather;
 
@@ -119,13 +118,22 @@ class HomeViewModel extends ChangeNotifier {
     );
   }
 
-  void selectPoi(String id) {
-    _selectedPoiId = id;
-    notifyListeners();
+  Future<PoiWithStatus?> selectPoi(String id) async {
+    final result = await _getPoisWithStatus.forId(id, _committedDateTime);
+
+    switch (result) {
+      case Ok<PoiWithStatus>(:final value):
+        _selectedPoi = value;
+        notifyListeners();
+        return value;
+      case Error<PoiWithStatus>(:final error):
+        debugPrint('POI selection failed for $id: $error');
+        return null;
+    }
   }
 
   void clearSelection() {
-    _selectedPoiId = null;
+    _selectedPoi = null;
     notifyListeners();
   }
 
@@ -138,6 +146,11 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   void _onFavouritesChanged(Set<String> _) {
+    if (_scope is FavouritePois) {
+      _reload();
+      return;
+    }
+
     _allPoisWithStatus = List.unmodifiable(
       _allPoisWithStatus.map(
         (p) => PoiWithStatus(
@@ -152,15 +165,15 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<List<PoiWithStatus>> getFavouritePois() async {
-    final ids = _favouritesRepository.ids;
-    if (ids.isEmpty) return const [];
-
-    final result = await _poiRepository.getPoisByIds(ids);
+    final result = await _getPoisWithStatus(
+      const FavouritePois(),
+      _committedDateTime,
+    );
 
     switch (result) {
-      case Ok<List<POI>>():
-        return _getPoisWithStatus(result.value, _committedDateTime);
-      case Error<List<POI>>():
+      case Ok<List<PoiWithStatus>>():
+        return result.value;
+      case Error<List<PoiWithStatus>>():
         debugPrint('Favourite POIs fetch failed: ${result.error}');
         return const [];
     }
@@ -180,57 +193,68 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
-  void fetchAndUpdatePOIs(GeoBounds bounds) {
-    final paddedBounds = bounds.inflate(0.3);
-
-    _poiFetchTimer?.cancel();
-    _poiFetchTimer = Timer(_poiFetchDelay, () {
-      _fetchPois(paddedBounds);
-    });
+  void onViewportChanged(GeoBounds viewport, double zoom) {
+    final newScope = _scopeFor(viewport, zoom);
+    if (newScope == _scope) return;
+    _scope = newScope;
+    _reload();
   }
 
-  Future<void> _fetchPois(GeoBounds bounds) async {
+  PoiScope _scopeFor(GeoBounds viewport, double zoom) => switch (zoom) {
+    < _minFavouritePoisFetchZoom => const NoPois(),
+    < _minAllPoisFetchZoom => const FavouritePois(),
+    _ => PoisInBounds(viewport.inflate(_viewportPadding)),
+  };
+
+  void _reload() {
+    _poiFetchTimer?.cancel();
+
+    if (_scope is NoPois) {
+      _fetchId++;
+      _publish(const []);
+      return;
+    }
+
+    _poiFetchTimer = Timer(_poiFetchDelay, _fetchPois);
+  }
+
+  Future<void> _fetchPois() async {
     final id = ++_fetchId;
+    final dateTime = _committedDateTime;
 
-    final result = await _poiRepository.getPoisInBounds(bounds: bounds);
-
+    final result = await _getPoisWithStatus(_scope, dateTime);
     if (id != _fetchId) return;
 
-    final List<POI> fetched;
+    final List<PoiWithStatus> withStatus;
     switch (result) {
-      case Ok<List<POI>>():
-        fetched = result.value;
-      case Error<List<POI>>():
+      case Ok<List<PoiWithStatus>>():
+        withStatus = result.value;
+      case Error<List<PoiWithStatus>>():
         debugPrint('POI fetch failed: ${result.error}');
         return;
     }
-    final pois = List<POI>.unmodifiable(fetched);
-
-    final dateTime = _committedDateTime;
-    final withStatus = await _getPoisWithStatus(pois, dateTime);
-    if (id != _fetchId) return;
 
     if (dateTime != _committedDateTime) {
-      _pois = pois;
+      _allPoisWithStatus = List.unmodifiable(withStatus);
       await _refreshShades();
       return;
     }
 
-    _publish(pois, withStatus);
+    _publish(withStatus);
   }
 
   Future<void> _refreshShades() async {
-    final pois = _pois;
+    final id = _fetchId;
     final dateTime = _committedDateTime;
+    final pois = _allPoisWithStatus.map((p) => p.poi).toList();
 
-    final withStatus = await _getPoisWithStatus(pois, dateTime);
-    if (!identical(pois, _pois) || dateTime != _committedDateTime) return;
+    final refreshed = await _getPoisWithStatus.forPois(pois, dateTime);
+    if (id != _fetchId || dateTime != _committedDateTime) return;
 
-    _publish(pois, withStatus);
+    _publish(refreshed);
   }
 
-  void _publish(List<POI> pois, List<PoiWithStatus> withStatus) {
-    _pois = pois;
+  void _publish(List<PoiWithStatus> withStatus) {
     _allPoisWithStatus = List.unmodifiable(withStatus);
     _applyFilter();
     notifyListeners();

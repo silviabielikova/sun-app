@@ -63,6 +63,7 @@ List<SingleChildWidget> get providers => [
   Provider<FilterPoisUseCase>(create: (_) => FilterPoisUseCase()),
   Provider<GetPoisWithStatusUseCase>(
     create: (context) => GetPoisWithStatusUseCase(
+      poiRepository: context.read<PoiRepository>(),
       shadeService: context.read<ShadeService>(),
       favouritesRepository: context.read<FavouritesRepository>(),
     ),

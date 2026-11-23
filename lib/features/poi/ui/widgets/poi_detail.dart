@@ -13,7 +13,6 @@ class PoiDetail extends StatelessWidget {
     required this.attributes,
     required this.isFavourite,
     required this.onFavouritePressed,
-    this.website,
   });
 
   static const double _bodyHorizontalPadding = 20;
@@ -24,7 +23,6 @@ class PoiDetail extends StatelessWidget {
   final List<Widget> attributes;
   final bool isFavourite;
   final VoidCallback onFavouritePressed;
-  final String? website;
 
   String _title(AppLocalizations l10n) {
     return name ?? type.displayName(l10n);
@@ -45,7 +43,7 @@ class PoiDetail extends StatelessWidget {
           ),
           child: _buildTitleWithFavourite(theme, l10n),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: _bodyHorizontalPadding,
@@ -56,38 +54,10 @@ class PoiDetail extends StatelessWidget {
             spacing: 10,
             children: [
               ...attributes,
-              if (website != null) ...[
-                const SizedBox(height: 16),
-                _buildWebsite(theme),
-              ],
             ],
           ),
         ),
       ],
-    );
-  }
-
-  InkWell _buildWebsite(ThemeData theme) {
-    return InkWell(
-      onTap: () {
-        debugPrint("website clicked");
-      },
-      child: Row(
-        children: [
-          Icon(Icons.language, size: 18, color: theme.colorScheme.primary),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              website!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                decoration: TextDecoration.underline,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
     );
   }
 

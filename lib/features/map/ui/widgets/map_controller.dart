@@ -49,8 +49,19 @@ class MapController {
     }
   }
 
-  Future<void> animateTo(LatLon target, {double? zoom}) async {
-    final latLng = LatLng(target.latitude, target.longitude);
+  Future<void> animateTo(
+    LatLon target, {
+    double? zoom,
+    double offsetMeters = 0,
+  }) async {
+    final adjustedTarget = offsetMeters == 0
+        ? target
+        : target.offset(
+            meters: offsetMeters,
+            bearingDegrees: bearing.value + 180,
+          );
+
+    final latLng = LatLng(adjustedTarget.latitude, adjustedTarget.longitude);
     await _map?.animateCamera(
       zoom == null
           ? CameraUpdate.newLatLng(latLng)

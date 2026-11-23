@@ -22,7 +22,7 @@ class SunMapFilterControls extends StatefulWidget {
     required this.onFilterChanged,
     required this.onSearchResultSelected,
     required this.getSearchBias,
-    required this.onFavouriteSelected,
+    required this.onPoiSelected,
     required this.loadFavourites,
   });
 
@@ -32,7 +32,7 @@ class SunMapFilterControls extends StatefulWidget {
   final ValueChanged<PoiWithStatusFilter> onFilterChanged;
   final ValueChanged<SearchResult> onSearchResultSelected;
   final LatLon? Function() getSearchBias;
-  final ValueChanged<PoiWithStatus> onFavouriteSelected;
+  final ValueChanged<PoiWithStatus> onPoiSelected;
   final Future<List<PoiWithStatus>> Function() loadFavourites;
 
   @override
@@ -60,7 +60,7 @@ class _SunMapFilterControlsState extends State<SunMapFilterControls> {
           _onFilterControlChanged(null);
         },
         onFavouriteSelected: (item) {
-          widget.onFavouriteSelected(item);
+          widget.onPoiSelected(item);
           _onFilterControlChanged(null);
         },
       ),

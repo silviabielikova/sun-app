@@ -20,7 +20,6 @@ GoRouter router() => GoRouter(
       path: Routes.home,
       builder: (context, state) => ChangeNotifierProvider(
         create: (context) => HomeViewModel(
-          poiRepository: context.read<PoiRepository>(),
           shadeService: context.read<ShadeService>(),
           weatherRepository: context.read<WeatherRepository>(),
           authRepository: context.read<AuthRepository>(),
