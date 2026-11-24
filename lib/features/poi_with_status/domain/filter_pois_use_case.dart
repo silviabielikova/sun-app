@@ -10,13 +10,20 @@ class FilterPoisUseCase {
   ) {
     return pois
         .where((p) {
+          final poi = p.poi;
+
           if (filter.poiTypes.isNotEmpty &&
-              !filter.poiTypes.contains(p.poi.type)) {
+              !filter.poiTypes.contains(poi.type)) {
             return false;
           }
           if (filter.favouritesOnly && !p.isFavourite) return false;
-          // TODO
-          if (filter.outdoorSeatingOnly && (p.poi is! FoodVenuePOI)) return false;
+
+          if (filter.outdoorSeatingOnly &&
+              poi is FoodVenuePOI &&
+              poi.hasOutdoorSeating != true) {
+            return false;
+          }
+
           return switch (filter.sunExposureFilter) {
             SunExposureFilter.wherever => true,
             SunExposureFilter.inTheSun => p.isInShade == false,
