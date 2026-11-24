@@ -40,7 +40,7 @@ class PoiFilterPanel extends StatelessWidget {
                 onFilterChanged(filter.copyWith(favouritesOnly: value)),
           ),
           for (final category in POICategory.values) ...[
-            SectionHeader(title: category.displayName(l10n)),
+            _buildCategoryHeader(context, l10n, category),
             _buildTypeChips(l10n, category.types),
             if (category == POICategory.foodVenues)
               _buildSwitch(
@@ -50,6 +50,35 @@ class PoiFilterPanel extends StatelessWidget {
                     onFilterChanged(filter.copyWith(outdoorSeatingOnly: value)),
               ),
           ],
+        ],
+      ),
+    );
+  }
+
+  void _toggleCategory(POICategory category) {
+    final selected = filter.poiTypes.toSet();
+    final allSelected = category.types.every(selected.contains);
+
+    if (allSelected) {
+      selected.removeAll(category.types);
+    } else {
+      selected.addAll(category.types);
+    }
+
+    onFilterChanged(filter.copyWith(poiTypes: selected.toList()));
+  }
+
+  Widget _buildCategoryHeader(
+    BuildContext context,
+    AppLocalizations l10n,
+    POICategory category,
+  ) {
+    return InkWell(
+      onTap: () => _toggleCategory(category),
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        children: [
+          Expanded(child: SectionHeader(title: category.displayName(l10n))),
         ],
       ),
     );
