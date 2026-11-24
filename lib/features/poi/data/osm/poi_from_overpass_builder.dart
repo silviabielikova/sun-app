@@ -175,7 +175,9 @@ class PoiFromOverpassBuilder {
   }
 
   bool _hasOutdoorSeating(Map<String, dynamic> tags) {
-    return tags[OsmKey.outdoorSeating] == OsmValue.outdoorSeatingYes;
+    final value = tags[OsmKey.outdoorSeating];
+    return value is String &&
+        OsmValue.outdoorSeatingValues.contains(value.trim().toLowerCase());
   }
 
   String? _website(Map<String, dynamic> tags) {

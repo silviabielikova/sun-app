@@ -42,4 +42,24 @@ abstract final class OsmValue {
   static const outdoorSeating = 'outdoor_seating';
 
   static const outdoorSeatingYes = 'yes';
+  static const outdoorSeatingPedestrianZone = 'pedestrian_zone';
+  static const outdoorSeatingSidewalk = 'sidewalk';
+  static const outdoorSeatingTerrace = 'terrace';
+  static const outdoorSeatingPatio = 'patio';
+  static const outdoorSeatingStreet = 'street';
+  static const outdoorSeatingVeranda = 'veranda';
+  static const outdoorSeatingGarden = 'garden';
+  static const outdoorSeatingParklet = 'parklet';
+
+  static const outdoorSeatingValues = {
+    outdoorSeatingYes,
+    outdoorSeatingPedestrianZone,
+    outdoorSeatingSidewalk,
+    outdoorSeatingTerrace,
+    outdoorSeatingPatio,
+    outdoorSeatingStreet,
+    outdoorSeatingVeranda,
+    outdoorSeatingGarden,
+    outdoorSeatingParklet,
+  };
 }
