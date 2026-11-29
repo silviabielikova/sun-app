@@ -21,11 +21,11 @@ class MyShadeService implements ShadeService {
     required DateTime dateTime,
   }) async {
     try {
-      final uri = Uri.parse('${baseUrl}isInShade').replace(
+      final uri = Uri.parse('${baseUrl}shade').replace(
         queryParameters: {
           'lat': position.latitude.toString(),
           'lon': position.longitude.toString(),
-          'datetime_str': dateTime.toIso8601String(),
+          'datetime': dateTime.toIso8601String(),
         },
       );
       final response = await client.get(uri).timeout(const Duration(seconds: 30));
@@ -70,10 +70,10 @@ class MyShadeService implements ShadeService {
   Future<List<bool?>> _postChunk(List<LatLon> chunk, DateTime dateTime) async {
     final response = await client
         .post(
-          Uri.parse('${baseUrl}isInShade/batch'),
+          Uri.parse('${baseUrl}shade/batch'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({
-            'datetime_str': dateTime.toIso8601String(),
+            'datetime': dateTime.toIso8601String(),
             'points': [
               for (final p in chunk) [p.latitude, p.longitude],
             ],
@@ -97,6 +97,6 @@ class MyShadeService implements ShadeService {
 
   @override
   String tileUrlTemplate(DateTime dateTime) {
-    return '${baseUrl}shadows/{z}/{x}/{y}.png?datetime_str=${dateTime.toIso8601String()}';
+    return '${baseUrl}tiles/{z}/{x}/{y}.png?datetime=${dateTime.toIso8601String()}';
   }
 }
