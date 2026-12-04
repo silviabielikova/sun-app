@@ -12,17 +12,17 @@ class GetPoisWithStatusUseCase {
     required ShadeService shadeService,
     required FavouritesRepository favouritesRepository,
   }) : _poiRepository = poiRepository,
-        _shadeService = shadeService,
-        _favouritesRepository = favouritesRepository;
+       _shadeService = shadeService,
+       _favouritesRepository = favouritesRepository;
 
   final PoiRepository _poiRepository;
   final ShadeService _shadeService;
   final FavouritesRepository _favouritesRepository;
 
   Future<Result<List<PoiWithStatus>>> call(
-      PoiScope scope,
-      DateTime dateTime,
-      ) async {
+    PoiScope scope,
+    DateTime dateTime,
+  ) async {
     final result = await _loadPois(scope);
 
     switch (result) {
@@ -77,14 +77,12 @@ class GetPoisWithStatusUseCase {
   Future<List<bool?>> _fetchShades(List<POI> pois, DateTime dt) async {
     if (pois.isEmpty) return const [];
 
-    final r = await _shadeService.isInShadeBatch(
+    final result = await _shadeService.isInShadeBatch(
       positions: pois.map((p) => p.position).toList(),
       dateTime: dt,
     );
 
-    return switch (r) {
-      Ok<List<bool?>>() => r.value,
-      Error<List<bool?>>() => List<bool?>.filled(pois.length, null),
-    };
+    return result.logAndGetOrNull('Shade check failed') ??
+        List<bool?>.filled(pois.length, null);
   }
 }

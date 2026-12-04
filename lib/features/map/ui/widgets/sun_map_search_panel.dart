@@ -3,11 +3,11 @@ import 'package:flutter_test_project/shared/widgets/favourite_button.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/debouncer.dart';
 import '../../../../shared/widgets/custom_search_bar.dart';
 import '../../../../shared/widgets/loading_future_builder.dart';
 import '../../../../types/geo_bounds.dart';
 import '../../../../types/lat_lon.dart';
-import '../../../../types/result.dart';
 import '../../../geo_search/data/geocoding_service.dart';
 import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_result_item.dart';
@@ -37,6 +37,7 @@ class SunMapSearchPanel extends StatefulWidget {
 
 class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
   final _controller = TextEditingController();
+  final _searchDebouncer = Debouncer(const Duration(milliseconds: 400));
   late final Future<List<PoiWithStatus>> _favourites;
 
   List<PoiWithStatus> _favouriteList = const [];
@@ -63,35 +64,38 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
 
   @override
   void dispose() {
+    _searchDebouncer.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   void _onChanged(String text) {
     final id = ++_requestId;
+    final query = text.trim();
 
-    setState(() {
-      _searchFuture = text.trim().isEmpty ? null : _search(text, id);
+    if (query.isEmpty) {
+      _searchDebouncer.cancel();
+      setState(() => _searchFuture = null);
+      return;
+    }
+
+    _searchDebouncer.debounce(() {
+      if (!mounted) return;
+      setState(() {
+        _searchFuture = _search(query, id);
+      });
     });
   }
 
-  Future<List<SearchResult>> _search(String text, int id) async {
-    await Future.delayed(const Duration(milliseconds: 400));
-
-    if (!mounted || id != _requestId) return const [];
-
+  Future<List<SearchResult>> _search(String query, int id) async {
     final result = await context.read<GeocodingService>().search(
-      text,
+      query,
       bias: widget.getBias(),
     );
 
-    switch (result) {
-      case Ok(:final value):
-        return value;
-      case Error(:final error):
-        debugPrint(error.toString());
-        return const [];
-    }
+    if (!mounted || id != _requestId) return const [];
+
+    return result.logAndGetOrNull('Geocoding search failed') ?? const [];
   }
 
   POI? _findFavourite(SearchResult result) {
@@ -112,17 +116,17 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     }
 
     final bounds = GeoBounds.around(searchResult.position, radiusMeters: 10);
-    final result = await context.read<PoiRepository>().getPoisInBounds(
+    final candidates = (await context.read<PoiRepository>().getPoisInBounds(
       bounds: bounds,
-    );
+    )).logAndGetOrNull('POI bounds lookup failed');
 
     if (!mounted) return;
 
-    if (result case Ok(:final value)) {
+    if (candidates != null) {
       POI? bestMatch;
       var bestDistance = double.infinity;
 
-      for (final candidate in value) {
+      for (final candidate in candidates) {
         if (!searchResult.isSamePlaceAs(
           position: candidate.position,
           name: candidate.name,

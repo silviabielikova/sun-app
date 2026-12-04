@@ -9,7 +9,7 @@ import 'package:flutter_test_project/features/weather/model/weather_forecast.dar
 import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
-import '../../../../types/result.dart';
+import '../../../../shared/utils/debouncer.dart';
 import '../../../poi_with_status/domain/filter_pois_use_case.dart';
 import '../../../poi_with_status/domain/get_pois_with_status_use_case.dart';
 import '../../../poi_with_status/model/poi_scope.dart';
@@ -50,10 +50,8 @@ class HomeViewModel extends ChangeNotifier {
   static const _minFavouritePoisFetchZoom = 13.0;
   static const _viewportPadding = 0.5;
 
-  static const _timeCommitDelay = Duration(milliseconds: 400);
-  static const _poiFetchDelay = Duration(milliseconds: 300);
-  Timer? _timeCommitTimer;
-  Timer? _poiFetchTimer;
+  final _timeCommitDebouncer = Debouncer(const Duration(milliseconds: 400));
+  final _poiFetchDebouncer = Debouncer(const Duration(milliseconds: 300));
   StreamSubscription<Set<String>>? _favouritesSubscription;
 
   late TimeOfDay _selectedTime;
@@ -75,6 +73,7 @@ class HomeViewModel extends ChangeNotifier {
   WeatherForecast? _weather;
 
   TimeOfDay get now => const TimeOfDay(hour: 11, minute: 0);
+
   TimeOfDay get selectedTime => _selectedTime;
 
   // TODO: hardcoded date
@@ -100,8 +99,7 @@ class HomeViewModel extends ChangeNotifier {
     _selectedTime = time;
     notifyListeners();
 
-    _timeCommitTimer?.cancel();
-    _timeCommitTimer = Timer(_timeCommitDelay, () {
+    _timeCommitDebouncer.debounce(() {
       if (time == _committedTime) return;
       _committedTime = time;
       notifyListeners();
@@ -122,17 +120,15 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<PoiWithStatus?> selectPoi(String id) async {
-    final result = await _getPoisWithStatus.forId(id, _committedDateTime);
+    final value = (await _getPoisWithStatus.forId(
+      id,
+      _committedDateTime,
+    )).logAndGetOrNull('POI selection failed for $id');
+    if (value == null) return null;
 
-    switch (result) {
-      case Ok<PoiWithStatus>(:final value):
-        _selectedPoi = value;
-        notifyListeners();
-        return value;
-      case Error<PoiWithStatus>(:final error):
-        debugPrint('POI selection failed for $id: $error');
-        return null;
-    }
+    _selectedPoi = value;
+    notifyListeners();
+    return value;
   }
 
   void clearSelection() {
@@ -141,19 +137,15 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> toggleFavourite(String poiId) async {
-    final result = await _favouritesRepository.toggle(poiId);
-
-    if (result is Error<void>) {
-      debugPrint('Toggling favourite failed: ${result.error}');
-    }
+    (await _favouritesRepository.toggle(
+      poiId,
+    )).logAndGetOrNull('Toggling favourite failed');
   }
 
-  void _onFavouritesChanged(Set<String> _) {
+  void _onFavouritesChanged(Set<String> favouriteIds) {
     if (_selectedPoi != null) {
-      _selectedPoi = PoiWithStatus(
-        poi: _selectedPoi!.poi,
-        isFavourite: _favouritesRepository.isFavourite(_selectedPoi!.poi.id),
-        isInShade: _selectedPoi!.isInShade,
+      _selectedPoi = _selectedPoi!.copyWith(
+        isFavourite: favouriteIds.contains(_selectedPoi!.poi.id),
       );
     }
 
@@ -163,17 +155,11 @@ class HomeViewModel extends ChangeNotifier {
       return;
     }
 
-    _allPoisWithStatus = List.unmodifiable(
-      _allPoisWithStatus.map(
-            (p) => PoiWithStatus(
-          poi: p.poi,
-          isFavourite: _favouritesRepository.isFavourite(p.poi.id),
-          isInShade: p.isInShade,
-        ),
-      ),
+    _publish(
+      _allPoisWithStatus
+          .map((p) => p.copyWith(isFavourite: favouriteIds.contains(p.poi.id)))
+          .toList(),
     );
-    _applyFilter();
-    notifyListeners();
   }
 
   Future<List<PoiWithStatus>> getFavouritePois() async {
@@ -181,28 +167,17 @@ class HomeViewModel extends ChangeNotifier {
       const FavouritePois(),
       _committedDateTime,
     );
-
-    switch (result) {
-      case Ok<List<PoiWithStatus>>():
-        return result.value;
-      case Error<List<PoiWithStatus>>():
-        debugPrint('Favourite POIs fetch failed: ${result.error}');
-        return const [];
-    }
+    return result.logAndGetOrNull('Favourite POIs fetch failed') ?? const [];
   }
 
   Future<void> getTodayForecast() async {
-    final result = await _weatherRepository.getTodayForecast(
+    final forecast = (await _weatherRepository.getTodayForecast(
       location: LatLon(AppConstants.targetLat, AppConstants.targetLon),
-    );
+    )).logAndGetOrNull('Weather forecast fetch failed');
+    if (forecast == null) return;
 
-    switch (result) {
-      case Ok<WeatherForecast>():
-        _weather = result.value;
-        notifyListeners();
-      case Error<WeatherForecast>():
-        debugPrint('Weather forecast fetch failed: ${result.error}');
-    }
+    _weather = forecast;
+    notifyListeners();
   }
 
   void onViewportChanged(GeoBounds viewport, double zoom) {
@@ -219,7 +194,7 @@ class HomeViewModel extends ChangeNotifier {
   };
 
   void _reload() {
-    _poiFetchTimer?.cancel();
+    _poiFetchDebouncer.cancel();
 
     if (_scope is NoPois) {
       _fetchId++;
@@ -227,24 +202,18 @@ class HomeViewModel extends ChangeNotifier {
       return;
     }
 
-    _poiFetchTimer = Timer(_poiFetchDelay, _fetchPois);
+    _poiFetchDebouncer.debounce(_fetchPois);
   }
 
   Future<void> _fetchPois() async {
     final id = ++_fetchId;
     final dateTime = _committedDateTime;
 
-    final result = await _getPoisWithStatus(_scope, dateTime);
-    if (id != _fetchId) return;
-
-    final List<PoiWithStatus> withStatus;
-    switch (result) {
-      case Ok<List<PoiWithStatus>>():
-        withStatus = result.value;
-      case Error<List<PoiWithStatus>>():
-        debugPrint('POI fetch failed: ${result.error}');
-        return;
-    }
+    final withStatus = (await _getPoisWithStatus(
+      _scope,
+      dateTime,
+    )).logAndGetOrNull('POI fetch failed');
+    if (id != _fetchId || withStatus == null) return;
 
     if (dateTime != _committedDateTime) {
       _allPoisWithStatus = List.unmodifiable(withStatus);
@@ -274,8 +243,8 @@ class HomeViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timeCommitTimer?.cancel();
-    _poiFetchTimer?.cancel();
+    _timeCommitDebouncer.cancel();
+    _poiFetchDebouncer.cancel();
     _favouritesSubscription?.cancel();
     super.dispose();
   }

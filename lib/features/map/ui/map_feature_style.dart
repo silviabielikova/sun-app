@@ -1,6 +1,10 @@
-/// non-color styling of the layers drawn on top of the map style
-/// colors live in MapFeatureColors as a theme extension
-abstract final class MapFeatureStyle {
+import '../../../core/theme/feature_colors.dart';
+
+class MapFeatureStyle {
+  const MapFeatureStyle({this.colors = FeatureColors.standard});
+
+  final FeatureColors colors;
+
   // zoom levels at which layers appear
   static const polygonMinZoom = 16.0;
   static const treeMinZoom = 15.0;
@@ -38,6 +42,7 @@ abstract final class MapFeatureStyle {
   static const treeOutlineWidth = 0.0;
   static const treeRadiusZoomStart = 15.0;
   static const treeRadiusZoomEnd = 20.0;
+
   // tree radius in pixels at the two end zooms (interpolated in between)
   static const treeRadiusAtZoomStart = 1.9;
   static const treeRadiusAtZoomEnd = 61.5;

@@ -19,12 +19,18 @@ class PoiWithStatus {
   @override
   bool operator ==(Object other) =>
       other is PoiWithStatus &&
-          other.poi == poi &&
-          other.isFavourite == isFavourite &&
-          other.isInShade == isInShade;
+      other.poi == poi &&
+      other.isFavourite == isFavourite &&
+      other.isInShade == isInShade;
 
   @override
   int get hashCode => Object.hash(poi, isFavourite, isInShade);
+
+  PoiWithStatus copyWith({bool? isFavourite, bool? isInShade}) => PoiWithStatus(
+    poi: poi,
+    isFavourite: isFavourite ?? this.isFavourite,
+    isInShade: isInShade ?? this.isInShade,
+  );
 
   @override
   String toString() {

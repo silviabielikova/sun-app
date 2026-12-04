@@ -32,12 +32,14 @@ const _shadowLayerId = 'shadow-layer';
 const _treesSourceId = 'trees-source';
 const _treesLayerId = 'trees-layer';
 
-const _colors = FeatureColors.standard;
-
 class SunMapLayers {
-  SunMapLayers(this._controller);
+  SunMapLayers(
+      this._controller, {
+        this.style = const MapFeatureStyle(),
+      });
 
   final MapLibreMapController _controller;
+  final MapFeatureStyle style;
 
   Future<void> addAll(String shadeTileUrl) async {
     await _addSources(shadeTileUrl);
@@ -128,7 +130,7 @@ class SunMapLayers {
       _polygonLayerId,
       FillLayerProperties(
         fillOpacity: MapFeatureStyle.polygonOpacity,
-        fillOutlineColor: _colors.areaOutline.toMapHex(),
+        fillOutlineColor: style.colors.areaOutline.toMapHex(),
       ),
       minzoom: MapFeatureStyle.polygonMinZoom,
     );
@@ -137,7 +139,7 @@ class SunMapLayers {
       _areaPOISourceId,
       _polygonLineLayerId,
       LineLayerProperties(
-        lineColor: _colors.areaOutline.toMapHex(),
+        lineColor: style.colors.areaOutline.toMapHex(),
         lineWidth: MapFeatureStyle.areaOutlineWidth,
         lineJoin: 'round',
       ),
@@ -168,7 +170,7 @@ class SunMapLayers {
           MapFeatureStyle.treeRadiusZoomEnd,
           MapFeatureStyle.treeRadiusAtZoomEnd,
         ],
-        circleColor: _colors.tree.toMapHex(),
+        circleColor: style.colors.tree.toMapHex(),
         circleStrokeWidth: MapFeatureStyle.treeOutlineWidth,
       ),
       minzoom: MapFeatureStyle.treeMinZoom,
@@ -232,16 +234,16 @@ class SunMapLayers {
             ['get', 'inShade'],
             true,
           ],
-          _colors.shade.toMapHex(),
+          style.colors.shade.toMapHex(),
           [
             '==',
             ['get', 'inShade'],
             false,
           ],
-          _colors.sun.toMapHex(),
-          _colors.unknown.toMapHex(),
+          style.colors.sun.toMapHex(),
+          style.colors.unknown.toMapHex(),
         ],
-        circleStrokeColor: _colors.markerOutline.toMapHex(),
+        circleStrokeColor: style.colors.markerOutline.toMapHex(),
         circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
       filter: filter,
@@ -295,8 +297,8 @@ class SunMapLayers {
         textAnchor: MapFeatureStyle.labelAnchor,
         textOptional: MapFeatureStyle.labelOptional,
         textFont: MapFeatureStyle.labelFont,
-        textColor: _colors.labelText.toMapHex(),
-        textHaloColor: _colors.labelHalo.toMapHex(),
+        textColor: style.colors.labelText.toMapHex(),
+        textHaloColor: style.colors.labelHalo.toMapHex(),
         textHaloWidth: MapFeatureStyle.labelHaloWidth,
       ),
       filter: filter,

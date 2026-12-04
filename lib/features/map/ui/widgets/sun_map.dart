@@ -5,8 +5,10 @@ import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/theme/feature_colors.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
+import '../map_feature_style.dart';
 import '../sun_map_layers.dart';
 import 'map_controller.dart';
 
@@ -79,7 +81,7 @@ class _SunMapState extends State<SunMap> {
   Widget build(BuildContext context) {
     final center =
         widget.initialCenter ??
-            LatLon(AppConstants.targetLat, AppConstants.targetLon);
+        LatLon(AppConstants.targetLat, AppConstants.targetLon);
 
     return MapLibreMap(
       initialCameraPosition: CameraPosition(
@@ -105,7 +107,11 @@ class _SunMapState extends State<SunMap> {
   void _onMapCreated(MapLibreMapController controller) {
     _controller = controller;
     widget.controller?.attach(controller);
-    _layers = SunMapLayers(controller);
+
+    final colors =
+        Theme.of(context).extension<FeatureColors>() ?? FeatureColors.standard;
+    _layers = SunMapLayers(controller, style: MapFeatureStyle(colors: colors));
+
     controller.onFeatureTapped.add(_onFeatureTapped);
   }
 
@@ -129,12 +135,12 @@ class _SunMapState extends State<SunMap> {
   }
 
   void _onFeatureTapped(
-      Point<double> point,
-      LatLng coordinates,
-      String id,
-      String layerId,
-      Annotation? annotation,
-      ) {
+    Point<double> point,
+    LatLng coordinates,
+    String id,
+    String layerId,
+    Annotation? annotation,
+  ) {
     widget.onPoiTapped?.call(id);
   }
 
