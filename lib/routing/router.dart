@@ -1,7 +1,6 @@
 import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
 import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
 import 'package:flutter_test_project/features/map/ui/view_models/home_view_model.dart';
-import 'package:flutter_test_project/features/poi/data/poi_repository.dart';
 import 'package:flutter_test_project/features/poi_with_status/domain/filter_pois_use_case.dart';
 import 'package:flutter_test_project/features/poi_with_status/domain/get_pois_with_status_use_case.dart';
 import 'package:flutter_test_project/features/shadow/data/shade_service.dart';

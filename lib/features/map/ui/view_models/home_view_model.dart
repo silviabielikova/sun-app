@@ -32,6 +32,8 @@ class HomeViewModel extends ChangeNotifier {
        _favouritesRepository = favouritesRepository,
        _filterPois = filterPois,
        _getPoisWithStatus = getPoisWithStatus {
+    _selectedTime = now;
+    _committedTime = now;
     _favouritesSubscription = _favouritesRepository.changes.listen(
       _onFavouritesChanged,
     );
@@ -54,8 +56,8 @@ class HomeViewModel extends ChangeNotifier {
   Timer? _poiFetchTimer;
   StreamSubscription<Set<String>>? _favouritesSubscription;
 
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 11, minute: 0);
-  TimeOfDay _committedTime = const TimeOfDay(hour: 11, minute: 0);
+  late TimeOfDay _selectedTime;
+  late TimeOfDay _committedTime;
 
   PoiScope _scope = const NoPois();
   List<PoiWithStatus> _allPoisWithStatus = const [];
@@ -72,11 +74,12 @@ class HomeViewModel extends ChangeNotifier {
 
   WeatherForecast? _weather;
 
+  TimeOfDay get now => const TimeOfDay(hour: 11, minute: 0);
   TimeOfDay get selectedTime => _selectedTime;
 
   // TODO: hardcoded date
   DateTime get _committedDateTime =>
-      DateTime(2026, 11, 15, _committedTime.hour, _committedTime.minute);
+      DateTime(2026, 9, 20, _committedTime.hour, _committedTime.minute);
 
   String get shadeTileUrl => _shadeService.tileUrlTemplate(_committedDateTime);
 
@@ -146,14 +149,23 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   void _onFavouritesChanged(Set<String> _) {
+    if (_selectedPoi != null) {
+      _selectedPoi = PoiWithStatus(
+        poi: _selectedPoi!.poi,
+        isFavourite: _favouritesRepository.isFavourite(_selectedPoi!.poi.id),
+        isInShade: _selectedPoi!.isInShade,
+      );
+    }
+
     if (_scope is FavouritePois) {
       _reload();
+      notifyListeners();
       return;
     }
 
     _allPoisWithStatus = List.unmodifiable(
       _allPoisWithStatus.map(
-        (p) => PoiWithStatus(
+            (p) => PoiWithStatus(
           poi: p.poi,
           isFavourite: _favouritesRepository.isFavourite(p.poi.id),
           isInShade: p.isInShade,

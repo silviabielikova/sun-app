@@ -21,12 +21,14 @@ class SunMap extends StatefulWidget {
     this.myLocationEnabled = false,
     this.initialCenter,
     this.initialZoom = 15,
+    this.onMapTap,
   });
 
   final List<PoiWithStatus> pois;
   final String shadeTileUrl;
 
   final ValueChanged<String>? onPoiTapped;
+  final VoidCallback? onMapTap;
 
   final Function(GeoBounds bounds, double zoom)? onViewportChanged;
 
@@ -96,6 +98,7 @@ class _SunMapState extends State<SunMap> {
       panInertia: PanInertia.short,
       myLocationEnabled: widget.myLocationEnabled,
       myLocationTrackingMode: MyLocationTrackingMode.tracking,
+      onMapClick: (point, latLng) => widget.onMapTap?.call(),
     );
   }
 

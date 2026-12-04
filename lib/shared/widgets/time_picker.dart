@@ -6,12 +6,14 @@ class TimePicker extends StatelessWidget {
   const TimePicker({
     super.key,
     required this.time,
+    required this.now,
     required this.onChanged,
     this.step = 30,
   }) : assert(step > 0 && step <= 24 * 60, 'step must be between 1 and 1440');
 
   final ValueChanged<TimeOfDay> onChanged;
   final TimeOfDay time;
+  final TimeOfDay now;
   final int step;
 
   int get _maxMinutes => ((24 * 60 - 1) ~/ step) * step;
@@ -28,7 +30,7 @@ class TimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final snappedNow = _snap(_toMinutes(TimeOfDay.now()));
+    final snappedNow = _snap(_toMinutes(now));
     final snappedSelected = _snap(_toMinutes(time));
     final isNow = snappedSelected == snappedNow;
 

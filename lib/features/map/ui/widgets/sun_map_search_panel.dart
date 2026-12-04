@@ -4,17 +4,18 @@ import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_search_bar.dart';
-import '../../../../shared/widgets/filter_chip_bar.dart';
 import '../../../../shared/widgets/loading_future_builder.dart';
+import '../../../../types/geo_bounds.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../../types/result.dart';
 import '../../../geo_search/data/geocoding_service.dart';
 import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_result_item.dart';
+import '../../../poi/data/poi_repository.dart';
+import '../../../poi/model/poi.dart';
 import '../../../poi/model/poi_category.dart';
-import '../../../poi/ui/extensions/poi_category_ui.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
-import '../../../poi_with_status/ui/widgets/poi_list.dart';
+import '../../../poi_with_status/ui/widgets/category_filtered_poi_list.dart';
 
 class SunMapSearchPanel extends StatefulWidget {
   const SunMapSearchPanel({
@@ -22,13 +23,13 @@ class SunMapSearchPanel extends StatefulWidget {
     required this.loadFavourites,
     required this.getBias,
     required this.onResultSelected,
-    required this.onFavouriteSelected,
+    required this.onPoiSelected,
   });
 
   final Future<List<PoiWithStatus>> Function() loadFavourites;
   final LatLon? Function() getBias;
   final ValueChanged<SearchResult> onResultSelected;
-  final ValueChanged<PoiWithStatus> onFavouriteSelected;
+  final ValueChanged<POI> onPoiSelected;
 
   @override
   State<SunMapSearchPanel> createState() => _SunMapSearchPanelState();
@@ -93,13 +94,56 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     }
   }
 
-  PoiWithStatus? _findFavourite(SearchResult result) {
+  POI? _findFavourite(SearchResult result) {
     for (final f in _favouriteList) {
       if (result.isSamePlaceAs(position: f.poi.position, name: f.poi.name)) {
-        return f;
+        return f.poi;
       }
     }
     return null;
+  }
+
+  //TODO: move to VM
+  Future<void> _onSearchResultTap(SearchResult searchResult) async {
+    final favourite = _findFavourite(searchResult);
+    if (favourite != null) {
+      widget.onPoiSelected(favourite);
+      return;
+    }
+
+    final bounds = GeoBounds.around(searchResult.position, radiusMeters: 10);
+    final result = await context.read<PoiRepository>().getPoisInBounds(
+      bounds: bounds,
+    );
+
+    if (!mounted) return;
+
+    if (result case Ok(:final value)) {
+      POI? bestMatch;
+      var bestDistance = double.infinity;
+
+      for (final candidate in value) {
+        if (!searchResult.isSamePlaceAs(
+          position: candidate.position,
+          name: candidate.name,
+        )) {
+          continue;
+        }
+
+        final distance = candidate.position.distanceTo(searchResult.position);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestMatch = candidate;
+        }
+      }
+
+      if (bestMatch != null) {
+        widget.onPoiSelected(bestMatch);
+        return;
+      }
+    }
+
+    widget.onResultSelected(searchResult);
   }
 
   void _toggleCategory(POICategory category) {
@@ -110,14 +154,6 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     });
   }
 
-  //TODO: move to VM
-  List<PoiWithStatus> _applyFilter(List<PoiWithStatus> favourites) =>
-      _selectedCategories.isEmpty
-      ? favourites
-      : favourites
-            .where((f) => _selectedCategories.contains(f.poi.type.category))
-            .toList();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -126,16 +162,19 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomSearchBar(
-          controller: _controller,
-          onChanged: _onChanged,
-          autofocus: true,
-        ),
+        CustomSearchBar(controller: _controller, onChanged: _onChanged),
         Flexible(
           child: ListenableBuilder(
             listenable: _controller,
             builder: (context, _) => _controller.text.trim().isEmpty
-                ? _buildFavouritesList(l10n)
+                ? CategoryFilteredPoiList(
+                    poisFuture: _favourites,
+                    selectedCategories: _selectedCategories,
+                    onCategoryToggled: _toggleCategory,
+                    onPoiSelected: (p) => widget.onPoiSelected(p.poi),
+                    emptyMessage: l10n.favouritesEmpty,
+                    emptyFilteredMessage: l10n.favouritesEmptyCategory,
+                  )
                 : _buildGeoResultsList(),
           ),
         ),
@@ -155,57 +194,12 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
 
         return GeoResultItem(
           result: result,
-          onTap: favourite != null
-              ? (_) => widget.onFavouriteSelected(favourite)
-              : widget.onResultSelected,
+          onTap: _onSearchResultTap,
           trailing: favourite != null
               ? const FavoriteIcon(isFavourite: true)
               : null,
         );
       },
     ),
-  );
-
-  Widget _buildFavouritesList(AppLocalizations l10n) =>
-      LoadingFutureBuilder<List<PoiWithStatus>>(
-        future: _favourites,
-        builder: (context, favourites) {
-          if (favourites.isEmpty) {
-            return _buildMessage(l10n.favouritesEmpty);
-          }
-
-          final filtered = _applyFilter(favourites);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
-                child: FilterChipBar<POICategory>(
-                  options: [
-                    for (final c in POICategory.values)
-                      FilterChipOption(value: c, label: c.displayName(l10n)),
-                  ],
-                  selected: _selectedCategories,
-                  onToggled: _toggleCategory,
-                  center: true,
-                ),
-              ),
-              Flexible(
-                child: filtered.isEmpty
-                    ? _buildMessage(l10n.favouritesEmptyCategory)
-                    : PoiList(
-                        pois: filtered,
-                        onPoiTap: widget.onFavouriteSelected,
-                      ),
-              ),
-            ],
-          );
-        },
-      );
-
-  Widget _buildMessage(String text) => Padding(
-    padding: const EdgeInsets.all(16),
-    child: Center(child: Text(text, textAlign: TextAlign.center)),
   );
 }
