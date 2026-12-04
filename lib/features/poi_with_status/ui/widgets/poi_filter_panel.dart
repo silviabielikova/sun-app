@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poi/model/poi_category.dart';
 import 'package:flutter_test_project/features/poi/model/poi_type.dart';
+import 'package:flutter_test_project/shared/widgets/content_padding.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/filter_chip_bar.dart';
@@ -24,8 +25,7 @@ class PoiFilterPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+    return ContentPadding(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

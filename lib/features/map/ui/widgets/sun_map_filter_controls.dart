@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test_project/features/poi/model/poi.dart';
+import 'package:flutter_test_project/features/poi_with_status/ui/widgets/category_filtered_poi_list.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/content_padding.dart';
 import '../../../../shared/widgets/custom_icon_button.dart';
+import '../../../../shared/widgets/pinned_header_panel.dart';
 import '../../../../shared/widgets/time_picker.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
@@ -11,7 +15,7 @@ import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
 import '../../../../shared/widgets/map/map_filter_wrapper.dart';
 import 'sun_map_search_panel.dart';
 
-enum FilterControlType { search, filter, timePicker }
+enum FilterControlType { search, filter, timePicker, favourites }
 
 class SunMapFilterControls extends StatelessWidget {
   const SunMapFilterControls({
@@ -45,7 +49,9 @@ class SunMapFilterControls extends StatelessWidget {
     onControlChanged(activeControl == control ? null : control);
   }
 
-  Widget? _buildPanel() {
+  Widget? _buildPanel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return switch (activeControl) {
       FilterControlType.search => SunMapSearchPanel(
         loadFavourites: loadFavourites,
@@ -68,6 +74,19 @@ class SunMapFilterControls extends StatelessWidget {
         onChanged: onTimeChanged,
         now: currentTime,
       ),
+      FilterControlType.favourites => PinnedHeaderPanel.scrollable(
+        header: Text(
+          l10n.favouritePlacesTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        child: CategoryFilteredPoiList(
+          poisFuture: loadFavourites(),
+          onPoiSelected: (item) {
+            onPoiSelected(item.poi);
+            onControlChanged(null);
+          },
+        ),
+      ),
       null => null,
     };
   }
@@ -76,6 +95,7 @@ class SunMapFilterControls extends StatelessWidget {
     FilterControlType.search => 0.4,
     FilterControlType.filter => 1.0,
     FilterControlType.timePicker => 0.4,
+    FilterControlType.favourites => 0.4,
   };
 
   Widget _buildButtons() {
@@ -91,6 +111,11 @@ class SunMapFilterControls extends StatelessWidget {
             icon: Icons.filter_list,
             onPressed: () => _onFilterControlPressed(FilterControlType.filter),
           ),
+        ),
+        CustomIconButton(
+          icon: Icons.favorite_border,
+          onPressed: () =>
+              _onFilterControlPressed(FilterControlType.favourites),
         ),
         CustomIconButton(
           icon: Icons.search,
@@ -110,7 +135,7 @@ class SunMapFilterControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final control = activeControl;
-    final panel = _buildPanel();
+    final panel = _buildPanel(context);
 
     if (control == null || panel == null) return _buildButtons();
 

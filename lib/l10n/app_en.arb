@@ -50,5 +50,7 @@
   "weekdayThursday": "Thursday",
   "weekdayFriday": "Friday",
   "weekdaySaturday": "Saturday",
-  "weekdaySunday": "Sunday"
+  "weekdaySunday": "Sunday",
+  "searchResultsEmpty": "No results found",
+  "favouritePlacesTitle": "Favourite places"
 }

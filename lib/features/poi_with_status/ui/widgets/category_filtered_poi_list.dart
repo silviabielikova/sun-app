@@ -8,29 +8,37 @@ import '../../../poi/model/poi_category.dart';
 import '../../../poi/ui/extensions/poi_category_ui.dart';
 import '../../model/poi_with_status.dart';
 
-class CategoryFilteredPoiList extends StatelessWidget {
+class CategoryFilteredPoiList extends StatefulWidget {
   const CategoryFilteredPoiList({
     super.key,
     required this.poisFuture,
-    required this.selectedCategories,
-    required this.onCategoryToggled,
     required this.onPoiSelected,
-    required this.emptyMessage,
-    required this.emptyFilteredMessage,
   });
 
   final Future<List<PoiWithStatus>> poisFuture;
-  final Set<POICategory> selectedCategories;
-  final ValueChanged<POICategory> onCategoryToggled;
   final ValueChanged<PoiWithStatus> onPoiSelected;
-  final String emptyMessage;
-  final String emptyFilteredMessage;
+
+  @override
+  State<CategoryFilteredPoiList> createState() =>
+      _CategoryFilteredPoiListState();
+}
+
+class _CategoryFilteredPoiListState extends State<CategoryFilteredPoiList> {
+  final Set<POICategory> _selectedCategories = {};
+
+  void _toggleCategory(POICategory category) {
+    setState(() {
+      if (!_selectedCategories.remove(category)) {
+        _selectedCategories.add(category);
+      }
+    });
+  }
 
   List<PoiWithStatus> _applyFilter(List<PoiWithStatus> pois) =>
-      selectedCategories.isEmpty
+      _selectedCategories.isEmpty
       ? pois
       : pois
-            .where((p) => selectedCategories.contains(p.poi.type.category))
+            .where((p) => _selectedCategories.contains(p.poi.type.category))
             .toList();
 
   @override
@@ -38,10 +46,10 @@ class CategoryFilteredPoiList extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return LoadingFutureBuilder<List<PoiWithStatus>>(
-      future: poisFuture,
+      future: widget.poisFuture,
       builder: (context, pois) {
         if (pois.isEmpty) {
-          return _buildMessage(emptyMessage);
+          return _buildMessage(l10n.favouritesEmpty);
         }
 
         final filtered = _applyFilter(pois);
@@ -56,15 +64,15 @@ class CategoryFilteredPoiList extends StatelessWidget {
                   for (final c in POICategory.values)
                     FilterChipOption(value: c, label: c.displayName(l10n)),
                 ],
-                selected: selectedCategories,
-                onToggled: onCategoryToggled,
+                selected: _selectedCategories,
+                onToggled: _toggleCategory,
                 center: true,
               ),
             ),
             Flexible(
               child: filtered.isEmpty
-                  ? _buildMessage(emptyFilteredMessage)
-                  : PoiList(pois: filtered, onPoiTap: onPoiSelected),
+                  ? _buildMessage(l10n.favouritesEmptyCategory)
+                  : PoiList(pois: filtered, onPoiTap: widget.onPoiSelected),
             ),
           ],
         );

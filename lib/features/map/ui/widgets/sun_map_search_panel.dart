@@ -13,9 +13,7 @@ import '../../../geo_search/model/search_result.dart';
 import '../../../geo_search/ui/geo_result_item.dart';
 import '../../../poi/data/poi_repository.dart';
 import '../../../poi/model/poi.dart';
-import '../../../poi/model/poi_category.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
-import '../../../poi_with_status/ui/widgets/category_filtered_poi_list.dart';
 
 class SunMapSearchPanel extends StatefulWidget {
   const SunMapSearchPanel({
@@ -36,12 +34,13 @@ class SunMapSearchPanel extends StatefulWidget {
 }
 
 class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
+  static const _resultsHeight = 240.0;
+
   final _controller = TextEditingController();
   final _searchDebouncer = Debouncer(const Duration(milliseconds: 400));
   late final Future<List<PoiWithStatus>> _favourites;
 
   List<PoiWithStatus> _favouriteList = const [];
-  final Set<POICategory> _selectedCategories = {};
   Future<List<SearchResult>>? _searchFuture;
   int _requestId = 0;
 
@@ -77,6 +76,10 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
       _searchDebouncer.cancel();
       setState(() => _searchFuture = null);
       return;
+    }
+
+    if (_searchFuture == null) {
+      setState(() {});
     }
 
     _searchDebouncer.debounce(() {
@@ -150,14 +153,6 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
     widget.onResultSelected(searchResult);
   }
 
-  void _toggleCategory(POICategory category) {
-    setState(() {
-      if (!_selectedCategories.remove(category)) {
-        _selectedCategories.add(category);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -166,44 +161,57 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomSearchBar(controller: _controller, onChanged: _onChanged),
-        Flexible(
-          child: ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) => _controller.text.trim().isEmpty
-                ? CategoryFilteredPoiList(
-                    poisFuture: _favourites,
-                    selectedCategories: _selectedCategories,
-                    onCategoryToggled: _toggleCategory,
-                    onPoiSelected: (p) => widget.onPoiSelected(p.poi),
-                    emptyMessage: l10n.favouritesEmpty,
-                    emptyFilteredMessage: l10n.favouritesEmptyCategory,
-                  )
-                : _buildGeoResultsList(),
-          ),
+        CustomSearchBar(
+          controller: _controller,
+          onChanged: _onChanged,
+          autofocus: true,
         ),
+        Flexible(child: _buildGeoResultsList(l10n)),
       ],
     );
   }
 
-  Widget _buildGeoResultsList() => LoadingFutureBuilder<List<SearchResult>>(
-    future: _searchFuture,
-    builder: (context, results) => ListView.builder(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      itemCount: results.length,
-      itemBuilder: (_, i) {
-        final result = results[i];
-        final favourite = _findFavourite(result);
+  Widget _buildGeoResultsList(AppLocalizations l10n) {
+    if (_controller.text.trim().isEmpty) {
+      return const SizedBox.shrink();
+    }
 
-        return GeoResultItem(
-          result: result,
-          onTap: _onSearchResultTap,
-          trailing: favourite != null
-              ? const FavoriteIcon(isFavourite: true)
-              : null,
-        );
-      },
-    ),
-  );
+    final future = _searchFuture;
+
+    return SizedBox(
+      height: _resultsHeight,
+      child: future == null
+          ? const Center(child: CircularProgressIndicator())
+          : LoadingFutureBuilder<List<SearchResult>>(
+              future: future,
+              builder: (context, results) {
+                if (results.isEmpty) {
+                  return Center(
+                    child: Text(
+                      l10n.searchResultsEmpty,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: EdgeInsets.zero,
+                  itemCount: results.length,
+                  itemBuilder: (_, i) {
+                    final result = results[i];
+                    final favourite = _findFavourite(result);
+
+                    return GeoResultItem(
+                      result: result,
+                      onTap: _onSearchResultTap,
+                      trailing: favourite != null
+                          ? const FavoriteIcon(isFavourite: true)
+                          : null,
+                    );
+                  },
+                );
+              },
+            ),
+    );
+  }
 }

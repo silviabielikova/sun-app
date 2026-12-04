@@ -4,27 +4,19 @@ import 'package:flutter_test_project/features/poi/ui/widgets/opening_hours_info.
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/attribute_row.dart';
 import '../../model/point/food_venue.dart';
-import 'poi_detail.dart';
+import 'poi_detail_body.dart';
 
-class FoodVenueDetail extends StatelessWidget {
-  const FoodVenueDetail({
-    super.key,
-    required this.poi,
-    required this.isFavourite,
-    required this.onFavouritePressed,
-  });
+class FoodVenueDetailBody extends StatelessWidget {
+  const FoodVenueDetailBody({super.key, required this.poi});
 
   final FoodVenuePOI poi;
-  final bool isFavourite;
-  final VoidCallback onFavouritePressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return PoiDetail(
-      name: poi.name,
+    return PoiDetailBody(
       attributes: [
         if (poi.hasOutdoorSeating != null)
           AttributeRow(
@@ -33,22 +25,17 @@ class FoodVenueDetail extends StatelessWidget {
             //TODO: enum + displayName
             value: poi.hasOutdoorSeating! ? l10n.valueYes : l10n.valueNo,
           ),
-        if (poi.website != null) ...[
-          _buildWebsite(theme, poi.website!),
-        ],
+        if (poi.website != null) _buildWebsite(theme, poi.website!),
         if (poi.openingHours != null)
           OpeningHoursInfo(openingHours: poi.openingHours!),
       ],
-      isFavourite: isFavourite,
-      onFavouritePressed: onFavouritePressed,
-      type: poi.type,
     );
   }
 
   InkWell _buildWebsite(ThemeData theme, String website) {
     return InkWell(
       onTap: () {
-        debugPrint("website clicked");
+        debugPrint('website clicked');
       },
       child: Row(
         children: [

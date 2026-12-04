@@ -47,5 +47,7 @@
   "weekdayThursday": "Čtvrtek",
   "weekdayFriday": "Pátek",
   "weekdaySaturday": "Sobota",
-  "weekdaySunday": "Neděle"
+  "weekdaySunday": "Neděle",
+  "searchResultsEmpty": "Nebyly nalezeny žádné výsledky",
+  "favouritePlacesTitle": "Oblíbená místa"
 }

@@ -153,4 +153,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekdaySunday => 'Sunday';
+
+  @override
+  String get searchResultsEmpty => 'No results found';
+
+  @override
+  String get favouritePlacesTitle => 'Favourite places';
 }

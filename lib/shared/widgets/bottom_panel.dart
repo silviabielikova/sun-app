@@ -8,8 +8,8 @@ class BottomPanel extends StatelessWidget {
     required this.child,
     this.contentKey,
     this.onClose,
-    this.maxHeightFactor = 0.45,
-    this.padding = const EdgeInsets.fromLTRB(10, 10, 10, 4),
+    this.maxHeightFactor = 0.5,
+    this.padding = const EdgeInsets.fromLTRB(0, 4, 0, 0),
   });
 
   final Widget? child;

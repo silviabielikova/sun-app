@@ -153,4 +153,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get weekdaySunday => 'Nedeľa';
+
+  @override
+  String get searchResultsEmpty => 'Neboli nájdené žiadne výsledky';
+
+  @override
+  String get favouritePlacesTitle => 'Obľúbené miesta';
 }

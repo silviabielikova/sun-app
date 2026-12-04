@@ -387,6 +387,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunday'**
   String get weekdaySunday;
+
+  /// No description provided for @searchResultsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get searchResultsEmpty;
+
+  /// No description provided for @favouritePlacesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite places'**
+  String get favouritePlacesTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,28 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/ui/widgets/poi_detail.dart';
+import 'package:flutter_test_project/features/poi/ui/widgets/poi_detail_body.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/attribute_row.dart';
 import '../../model/area/park_poi.dart';
 
-class ParkPoiDetail extends StatelessWidget {
-  const ParkPoiDetail({
-    super.key,
-    required this.park,
-    required this.isFavourite,
-    required this.onFavouritePressed,
-  });
+class ParkPoiDetailBody extends StatelessWidget {
+  const ParkPoiDetailBody({super.key, required this.park});
 
   final ParkPOI park;
-  final bool isFavourite;
-  final VoidCallback onFavouritePressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return PoiDetail(
-      name: park.name,
+    return PoiDetailBody(
       attributes: [
         if (park.access != null)
           AttributeRow(
@@ -39,9 +31,6 @@ class ParkPoiDetail extends StatelessWidget {
             value: park.surface!,
           ),
       ],
-      isFavourite: isFavourite,
-      onFavouritePressed: onFavouritePressed,
-      type: park.type,
     );
   }
 }

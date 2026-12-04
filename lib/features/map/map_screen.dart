@@ -9,7 +9,7 @@ import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../poi/ui/widgets/poi_detail_panel.dart';
+import '../poi_with_status/ui/widgets/poi_detail_panel.dart';
 import '../poi_with_status/model/poi_with_status.dart';
 import '../poi_with_status/model/poi_with_status_filter.dart';
 import 'ui/view_models/home_view_model.dart';

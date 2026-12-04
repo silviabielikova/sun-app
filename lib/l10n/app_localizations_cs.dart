@@ -153,4 +153,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get weekdaySunday => 'Neděle';
+
+  @override
+  String get searchResultsEmpty => 'Nebyly nalezeny žádné výsledky';
+
+  @override
+  String get favouritePlacesTitle => 'Oblíbená místa';
 }
