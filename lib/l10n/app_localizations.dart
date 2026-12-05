@@ -310,6 +310,12 @@ abstract class AppLocalizations {
   /// **'Weather unavailable'**
   String get noWeatherAvailable;
 
+  /// No description provided for @night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get night;
+
   /// No description provided for @attributeOutdoorSeating.
   ///
   /// In en, this message translates to:

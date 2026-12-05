@@ -16,95 +16,6 @@ class MockWeatherRepository implements WeatherRepository {
   }) async {
     final forecast = WeatherForecast([
       WeatherSnapshot(
-        at: DateTime(year, 9, 20, 0, 0),
-        temperatureC: 15.0,
-        cloudCoverPercent: 20.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.0,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 1, 0),
-        temperatureC: 14.5,
-        cloudCoverPercent: 20.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.0,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 2, 0),
-        temperatureC: 14.0,
-        cloudCoverPercent: 25.0,
-        condition: WeatherCondition.partlyCloudy,
-        precipitationMm: 0.0,
-        windSpeedMs: 1.8,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 3, 0),
-        temperatureC: 13.5,
-        cloudCoverPercent: 30.0,
-        condition: WeatherCondition.partlyCloudy,
-        precipitationMm: 0.0,
-        windSpeedMs: 1.5,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 4, 0),
-        temperatureC: 13.0,
-        cloudCoverPercent: 40.0,
-        condition: WeatherCondition.fog,
-        precipitationMm: 0.0,
-        windSpeedMs: 1.2,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 5, 0),
-        temperatureC: 13.5,
-        cloudCoverPercent: 45.0,
-        condition: WeatherCondition.fog,
-        precipitationMm: 0.0,
-        windSpeedMs: 1.5,
-      ),
-
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 6, 0),
-        temperatureC: 14.5,
-        cloudCoverPercent: 30.0,
-        condition: WeatherCondition.partlyCloudy,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.0,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 7, 0),
-        temperatureC: 16.0,
-        cloudCoverPercent: 15.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.2,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 8, 0),
-        temperatureC: 18.0,
-        cloudCoverPercent: 10.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.5,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 9, 0),
-        temperatureC: 20.0,
-        cloudCoverPercent: 10.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 2.8,
-      ),
-      WeatherSnapshot(
-        at: DateTime(year, 9, 20, 10, 0),
-        temperatureC: 22.0,
-        cloudCoverPercent: 15.0,
-        condition: WeatherCondition.clear,
-        precipitationMm: 0.0,
-        windSpeedMs: 3.0,
-      ),
-      WeatherSnapshot(
         at: DateTime(year, 9, 20, 11, 0),
         temperatureC: 23.5,
         cloudCoverPercent: 20.0,
@@ -112,7 +23,6 @@ class MockWeatherRepository implements WeatherRepository {
         precipitationMm: 0.0,
         windSpeedMs: 3.2,
       ),
-
       WeatherSnapshot(
         at: DateTime(year, 9, 20, 12, 0),
         temperatureC: 25.0,
@@ -169,7 +79,6 @@ class MockWeatherRepository implements WeatherRepository {
         precipitationMm: 0.0,
         windSpeedMs: 2.5,
       ),
-
       WeatherSnapshot(
         at: DateTime(year, 9, 20, 19, 0),
         temperatureC: 19.5,

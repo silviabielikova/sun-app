@@ -3,12 +3,13 @@ import 'package:flutter_test_project/features/map/ui/widgets/map_controller.dart
 import 'package:flutter_test_project/features/map/ui/widgets/sun_map.dart';
 import 'package:flutter_test_project/features/map/ui/widgets/sun_map_filter_controls.dart';
 import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
-import 'package:flutter_test_project/features/weather/ui/weather_info.dart';
+import 'package:flutter_test_project/features/weather/ui/conditions_card.dart';
 import 'package:flutter_test_project/shared/widgets/map/map_navigation_controls.dart';
 import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../../shared/utils/sun_times.dart';
 import '../poi_with_status/ui/widgets/poi_detail_panel.dart';
 import '../poi_with_status/model/poi_with_status.dart';
 import '../poi_with_status/model/poi_with_status_filter.dart';
@@ -96,14 +97,23 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildWeatherInfo() {
-    return Selector<HomeViewModel, (TimeOfDay, WeatherForecast?)>(
-      selector: (_, vm) => (vm.selectedTime, vm.weather),
+    return Selector<HomeViewModel, (TimeOfDay, WeatherForecast?, SunTimes, bool)>(
+      selector: (_, vm) => (
+      vm.committedTime,
+      vm.weather,
+      vm.sunTimes,
+      vm.isNight,
+      ),
       builder: (_, data, _) {
-        final forecast = data.$2;
-        if (forecast == null) return const SizedBox.shrink();
+        final (time, forecast, sunTimes, isNight) = data;
+
         return Align(
           alignment: Alignment.topLeft,
-          child: WeatherInfo(weather: forecast.at(data.$1)),
+          child: ConditionsCard(
+            sunTimes: sunTimes,
+            weather: forecast?.at(time),
+            isNight: isNight,
+          ),
         );
       },
     );

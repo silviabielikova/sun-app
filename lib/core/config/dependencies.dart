@@ -4,6 +4,7 @@ import 'package:flutter_test_project/features/geo_search/data/geocoding_service.
 import 'package:flutter_test_project/features/geo_search/data/photon_geocoding_service.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_poi_repository.dart';
 import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
+import 'package:flutter_test_project/features/weather/data/mock_weather_repository.dart';
 import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
 import 'package:flutter_test_project/features/weather/data/yr_service.dart';
 import 'package:flutter_test_project/features/weather/data/yr_weather_repository.dart';
@@ -42,9 +43,7 @@ List<SingleChildWidget> get providers => [
     ),
   ),
   Provider<WeatherRepository>(
-    create: (_) => YrWeatherRepository(
-      service: YrService(userAgent: AppConstants.userAgent),
-    ),
+    create: (_) => MockWeatherRepository(),
   ),
   Provider<AuthRepository>(
     create: (_) => SupabaseAuthRepository(Supabase.instance.client.auth),

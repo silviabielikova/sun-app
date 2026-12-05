@@ -121,6 +121,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.4.1"
+  daylight:
+    dependency: "direct main"
+    description:
+      name: daylight
+      sha256: "5397bb889063eabcbca6a3b26258c950e62b7b6412be2ad75178e1fc6d8d9b0e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.0"
   dbus:
     dependency: transitive
     description:
@@ -129,6 +137,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.15"
+  equatable:
+    dependency: transitive
+    description:
+      name: equatable
+      sha256: "3bce007a596ff8b3119c45d68aaef631272537c03d30e5d4534dd24bf4c5eaa2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
   fake_async:
     dependency: transitive
     description:

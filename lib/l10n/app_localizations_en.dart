@@ -116,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWeatherAvailable => 'Weather unavailable';
 
   @override
+  String get night => 'Night';
+
+  @override
   String get attributeOutdoorSeating => 'Outdoor seating';
 
   @override

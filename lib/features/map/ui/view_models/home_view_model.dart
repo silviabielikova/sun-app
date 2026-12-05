@@ -10,6 +10,7 @@ import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
 import '../../../../shared/utils/debouncer.dart';
+import '../../../../shared/utils/sun_times.dart';
 import '../../../poi_with_status/domain/filter_pois_use_case.dart';
 import '../../../poi_with_status/domain/get_pois_with_status_use_case.dart';
 import '../../../poi_with_status/model/poi_scope.dart';
@@ -80,6 +81,8 @@ class HomeViewModel extends ChangeNotifier {
   DateTime get _committedDateTime =>
       DateTime(2026, 9, 20, _committedTime.hour, _committedTime.minute);
 
+  TimeOfDay get committedTime => _committedTime;
+
   String get shadeTileUrl => _shadeService.tileUrlTemplate(_committedDateTime);
 
   List<PoiWithStatus> get filteredPoisWithStatus => _filteredPoisWithStatus;
@@ -89,6 +92,13 @@ class HomeViewModel extends ChangeNotifier {
   PoiWithStatus? get selectedPoiWithStatus => _selectedPoi;
 
   WeatherForecast? get weather => _weather;
+
+  SunTimes get sunTimes => SunTimes.calculate(
+    location: const LatLon(AppConstants.targetLat, AppConstants.targetLon),
+    date: _committedDateTime,
+  );
+
+  bool get isNight => sunTimes.isNight(_committedDateTime);
 
   bool get isLoggedIn => _authRepository.currentUser != null;
 

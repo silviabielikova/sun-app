@@ -38,6 +38,7 @@
   "weatherSnow": "Snow",
   "weatherThunder": "Thunderstorm",
   "noWeatherAvailable": "Weather unavailable",
+  "night": "Night",
   "attributeOutdoorSeating": "Outdoor seating",
   "attributeAccess": "Access",
   "attributeSurface": "Surface",

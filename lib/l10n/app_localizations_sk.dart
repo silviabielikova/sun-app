@@ -116,6 +116,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noWeatherAvailable => 'Počasie nedostupné';
 
   @override
+  String get night => 'Noc';
+
+  @override
   String get attributeOutdoorSeating => 'Sedenie vonku';
 
   @override
