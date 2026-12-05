@@ -15,7 +15,7 @@ extension POIUI on POI {
     return (n == null || n.isEmpty) ? type.displayName(l10n) : n;
   }
 
-  Widget buildDetailWidget() => switch (this) {
+  Widget detailBodyWidget() => switch (this) {
     FoodVenuePOI foodVenue => FoodVenueDetailBody(poi: foodVenue),
     ParkPOI park => ParkPoiDetailBody(park: park),
     POI() => const PoiDetailBody(attributes: []),

@@ -51,7 +51,7 @@ class CustomIconButton extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     label,
-                    style: theme.textTheme.labelLarge?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       color: foreground,
                     ),
                   ),

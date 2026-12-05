@@ -11,20 +11,28 @@ class OpeningHoursInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    return Column(
-      children: [
-        for (
-          var weekday = DateTime.monday;
-          weekday <= DateTime.sunday;
-          weekday++
-        )
-          _DayRow(
-            label: _dayName(l10n, weekday),
-            hours: _formatRanges(l10n, openingHours.rangesFor(weekday)),
-          ),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          for (
+            var weekday = DateTime.monday;
+            weekday <= DateTime.sunday;
+            weekday++
+          )
+            _DayRow(
+              label: _dayName(l10n, weekday),
+              hours: _formatRanges(l10n, openingHours.rangesFor(weekday)),
+            ),
+        ],
+      ),
     );
   }
 

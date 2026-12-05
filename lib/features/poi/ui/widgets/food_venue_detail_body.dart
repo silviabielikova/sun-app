@@ -27,7 +27,10 @@ class FoodVenueDetailBody extends StatelessWidget {
           ),
         if (poi.website != null) _buildWebsite(theme, poi.website!),
         if (poi.openingHours != null)
-          OpeningHoursInfo(openingHours: poi.openingHours!),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+            child: OpeningHoursInfo(openingHours: poi.openingHours!),
+          ),
       ],
     );
   }

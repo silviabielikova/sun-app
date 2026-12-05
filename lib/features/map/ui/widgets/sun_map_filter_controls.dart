@@ -4,7 +4,6 @@ import 'package:flutter_test_project/features/poi_with_status/ui/widgets/categor
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/content_padding.dart';
 import '../../../../shared/widgets/custom_icon_button.dart';
 import '../../../../shared/widgets/pinned_header_panel.dart';
 import '../../../../shared/widgets/time_picker.dart';
@@ -12,7 +11,7 @@ import '../../../../types/lat_lon.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
 import '../../../poi_with_status/ui/widgets/poi_filter_panel.dart';
-import '../../../../shared/widgets/map/map_filter_wrapper.dart';
+import '../../../../shared/widgets/map/closable_panel.dart';
 import 'sun_map_search_panel.dart';
 
 enum FilterControlType { search, filter, timePicker, favourites }
@@ -69,10 +68,13 @@ class SunMapFilterControls extends StatelessWidget {
         filter: filter,
         onFilterChanged: onFilterChanged,
       ),
-      FilterControlType.timePicker => TimePicker(
-        time: selectedTime,
-        onChanged: onTimeChanged,
-        now: currentTime,
+      FilterControlType.timePicker => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+        child: TimePicker(
+          time: selectedTime,
+          onChanged: onTimeChanged,
+          now: currentTime,
+        ),
       ),
       FilterControlType.favourites => PinnedHeaderPanel.scrollable(
         header: Text(
@@ -141,9 +143,9 @@ class SunMapFilterControls extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      child: MapFilterWrapper(
+      child: ClosablePanel(
         maxHeightFraction: _maxHeightFractionFor(control),
-        onFilterClose: () => onControlChanged(null),
+        onClose: () => onControlChanged(null),
         child: panel,
       ),
     );

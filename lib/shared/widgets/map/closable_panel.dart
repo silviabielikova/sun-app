@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../custom_close_button.dart';
 
-class MapFilterWrapper extends StatelessWidget {
-  const MapFilterWrapper({
+class ClosablePanel extends StatelessWidget {
+  const ClosablePanel({
     super.key,
     required this.child,
-    required this.onFilterClose,
+    required this.onClose,
     this.maxHeightFraction = 1.0,
   });
 
   final Widget child;
-  final VoidCallback onFilterClose;
+  final VoidCallback onClose;
   final double maxHeightFraction;
 
   static const double _closeButtonOverhang = 12;
@@ -51,7 +51,7 @@ class MapFilterWrapper extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: CustomCloseButton(
                     compact: true,
-                    onPressed: onFilterClose,
+                    onPressed: onClose,
                   ),
                 ),
               ),

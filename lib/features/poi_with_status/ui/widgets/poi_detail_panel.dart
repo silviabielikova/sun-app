@@ -35,7 +35,15 @@ class PoiDetailPanel extends StatelessWidget {
                 isFavourite: item.isFavourite,
                 onFavouritePressed: onFavouritePressed,
               ),
-              children: [item.poi.buildDetailWidget()],
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 0,
+                    horizontal: 14,
+                  ),
+                  child: item.poi.detailBodyWidget(),
+                ),
+              ],
             ),
     );
   }
