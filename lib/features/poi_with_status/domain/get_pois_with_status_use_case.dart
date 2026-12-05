@@ -1,8 +1,11 @@
+import '../../../types/lat_lon.dart';
 import '../../../types/result.dart';
 import '../../favourite/data/favourites_repository.dart';
 import '../../poi/data/poi_repository.dart';
+import '../../poi/model/area/area_poi.dart';
 import '../../poi/model/poi.dart';
 import '../../shadow/data/shade_service.dart';
+import '../../shadow/model/sun_exposure.dart';
 import '../model/poi_scope.dart';
 import '../model/poi_with_status.dart';
 
@@ -12,17 +15,17 @@ class GetPoisWithStatusUseCase {
     required ShadeService shadeService,
     required FavouritesRepository favouritesRepository,
   }) : _poiRepository = poiRepository,
-       _shadeService = shadeService,
-       _favouritesRepository = favouritesRepository;
+        _shadeService = shadeService,
+        _favouritesRepository = favouritesRepository;
 
   final PoiRepository _poiRepository;
   final ShadeService _shadeService;
   final FavouritesRepository _favouritesRepository;
 
   Future<Result<List<PoiWithStatus>>> call(
-    PoiScope scope,
-    DateTime dateTime,
-  ) async {
+      PoiScope scope,
+      DateTime dateTime,
+      ) async {
     final result = await _loadPois(scope);
 
     switch (result) {
@@ -34,14 +37,14 @@ class GetPoisWithStatusUseCase {
   }
 
   Future<List<PoiWithStatus>> forPois(List<POI> pois, DateTime dateTime) async {
-    final shades = await _fetchShades(pois, dateTime);
+    final exposures = await _fetchExposures(pois, dateTime);
 
     return [
       for (var i = 0; i < pois.length; i++)
         PoiWithStatus(
           poi: pois[i],
           isFavourite: _favouritesRepository.isFavourite(pois[i].id),
-          isInShade: shades[i],
+          sunExposure: exposures[i],
         ),
     ];
   }
@@ -74,15 +77,66 @@ class GetPoisWithStatusUseCase {
     }
   }
 
-  Future<List<bool?>> _fetchShades(List<POI> pois, DateTime dt) async {
+  List<LatLon>? _validPolygonOf(POI poi) {
+    if (poi is AreaPOI) {
+      final poly = poi.polygon;
+      if (poly != null && poly.length >= 3) return poly;
+    }
+    return null;
+  }
+
+  Future<List<SunExposure>> _fetchExposures(
+      List<POI> pois,
+      DateTime dt,
+      ) async {
     if (pois.isEmpty) return const [];
 
-    final result = await _shadeService.isInShadeBatch(
-      positions: pois.map((p) => p.position).toList(),
-      dateTime: dt,
-    );
+    final pointIndices = <int>[];
+    final pointPositions = <LatLon>[];
+    final polygonIndices = <int>[];
+    final polygonFutures = <Future<Result<double>>>[];
 
-    return result.logAndGetOrNull('Shade check failed') ??
-        List<bool?>.filled(pois.length, null);
+    for (var i = 0; i < pois.length; i++) {
+      final poly = _validPolygonOf(pois[i]);
+      if (poly != null) {
+        polygonIndices.add(i);
+        polygonFutures.add(
+          _shadeService.getPolygonShade(polygon: poly, dateTime: dt),
+        );
+      } else {
+        pointIndices.add(i);
+        pointPositions.add(pois[i].position);
+      }
+    }
+
+    final (pointResult, polygonResults) = await (
+    pointPositions.isEmpty
+        ? Future.value(const Result.ok(<bool?>[]))
+        : _shadeService.isInShadeBatch(
+      positions: pointPositions,
+      dateTime: dt,
+    ),
+    Future.wait(polygonFutures),
+    ).wait;
+
+    final pointShades =
+        pointResult.logAndGetOrNull('Shade check failed') ??
+            List<bool?>.filled(pointPositions.length, null);
+
+    final merged = List<SunExposure>.filled(
+      pois.length,
+      SunExposure.unknown,
+    );
+    for (var i = 0; i < pointIndices.length; i++) {
+      merged[pointIndices[i]] = SunExposure.fromShade(pointShades[i]);
+    }
+    for (var i = 0; i < polygonIndices.length; i++) {
+      final fraction = polygonResults[i].logAndGetOrNull(
+        'Polygon shade check failed',
+      );
+      merged[polygonIndices[i]] = SunExposure.fromShadeFraction(fraction);
+    }
+
+    return merged;
   }
 }

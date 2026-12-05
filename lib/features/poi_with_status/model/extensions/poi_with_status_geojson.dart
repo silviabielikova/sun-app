@@ -26,6 +26,6 @@ extension PoiWithStatusGeoJson on PoiWithStatus {
 
   Map<String, dynamic> get _statusProperties => {
     'favourite': isFavourite,
-    if (isInShade != null) 'inShade': isInShade,
+    'sunExposure': sunExposure.name,
   };
 }

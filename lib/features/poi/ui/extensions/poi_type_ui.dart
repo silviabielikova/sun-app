@@ -1,89 +1,43 @@
+import 'package:flutter/widgets.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
 import '../../../../l10n/app_localizations.dart';
 import '../../model/poi_type.dart';
 
-class PoiTypeVisual {
-  const PoiTypeVisual({required this.iconAssetPath, required this.iconName});
-
-  final String iconAssetPath;
-  final String iconName;
-}
-
 extension POITypeUI on POIType {
-  String displayName(AppLocalizations l10n) {
-    switch (this) {
-      case POIType.cafe: return l10n.poiTypeCafe;
-      case POIType.restaurant: return l10n.poiTypeRestaurant;
-      case POIType.bar: return l10n.poiTypeBar;
-      case POIType.pub: return l10n.poiTypePub;
-      case POIType.fastFood: return l10n.poiTypeFastFood;
-      case POIType.outdoorSeating: return l10n.poiTypeOutdoorSeating;
-      case POIType.bench: return l10n.poiTypeBench;
-      case POIType.picnicTable: return l10n.poiTypePicnicTable;
-      case POIType.park: return l10n.poiTypePark;
-      case POIType.garden: return l10n.poiTypeGarden;
-      case POIType.pitch: return l10n.poiTypeSportsPitch;
-      case POIType.playground: return l10n.poiTypePlayground;
-      case POIType.fitnessStation: return l10n.poiTypeFitnessStation;
-      case POIType.unknown: return l10n.poiTypeUnknown;
-    }
-  }
+  String get spriteName => 'poi-$name';
 
-  PoiTypeVisual get icon => switch (this) {
-    POIType.cafe => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/cafe.png',
-      iconName: 'poi-cafe',
-    ),
-    POIType.restaurant => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/restaurant.png',
-      iconName: 'poi-restaurant',
-    ),
-    POIType.bar => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/bar.png',
-      iconName: 'poi-bar',
-    ),
-    POIType.pub => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/pub.png',
-      iconName: 'poi-pub',
-    ),
-    POIType.fastFood => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/fast_food.png',
-      iconName: 'poi-fast_food',
-    ),
-    POIType.outdoorSeating => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/outdoor_seating.png',
-      iconName: 'poi-outdoor_seating',
-    ),
-    POIType.bench => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/bench.png',
-      iconName: 'poi-bench',
-    ),
-    POIType.picnicTable => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/bench.png', //TODO
-      iconName: 'poi-picnic_table',
-    ),
-    POIType.park => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/park.png',
-      iconName: 'poi-park',
-    ),
-    POIType.garden => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/park.png', //TODO
-      iconName: 'poi-garden',
-    ),
-    POIType.pitch => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/pitch.png',
-      iconName: 'poi-pitch',
-    ),
-    POIType.playground => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/playground.png',
-      iconName: 'poi-playground',
-    ),
-    POIType.fitnessStation => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/fitness.png',
-      iconName: 'poi-fitness_station',
-    ),
-    POIType.unknown => const PoiTypeVisual(
-      iconAssetPath: 'assets/icons/unknown.png',
-      iconName: 'poi-default',
-    ),
+  String displayName(AppLocalizations l10n) => switch (this) {
+    POIType.cafe => l10n.poiTypeCafe,
+    POIType.restaurant => l10n.poiTypeRestaurant,
+    POIType.bar => l10n.poiTypeBar,
+    POIType.pub => l10n.poiTypePub,
+    POIType.fastFood => l10n.poiTypeFastFood,
+    POIType.outdoorSeating => l10n.poiTypeOutdoorSeating,
+    POIType.bench => l10n.poiTypeBench,
+    POIType.picnicTable => l10n.poiTypePicnicTable,
+    POIType.park => l10n.poiTypePark,
+    POIType.garden => l10n.poiTypeGarden,
+    POIType.pitch => l10n.poiTypeSportsPitch,
+    POIType.playground => l10n.poiTypePlayground,
+    POIType.fitnessStation => l10n.poiTypeFitnessStation,
+    POIType.unknown => l10n.poiTypeUnknown,
+  };
+
+  IconData get icon => switch (this) {
+    POIType.cafe => Symbols.local_cafe,
+    POIType.restaurant => Symbols.restaurant,
+    POIType.bar => Symbols.local_bar,
+    POIType.pub => Symbols.sports_bar,
+    POIType.fastFood => Symbols.lunch_dining,
+    POIType.outdoorSeating => Symbols.deck,
+    POIType.bench => Symbols.chair_alt,
+    POIType.picnicTable => Symbols.table_restaurant,
+    POIType.park => Symbols.nature,
+    POIType.garden => Symbols.local_florist,
+    POIType.pitch => Symbols.sports_baseball,
+    POIType.playground => Symbols.child_hat,
+    POIType.fitnessStation => Symbols.exercise,
+    POIType.unknown => Symbols.location_on,
   };
 }

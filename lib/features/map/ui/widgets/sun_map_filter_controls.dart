@@ -3,6 +3,7 @@ import 'package:flutter_test_project/features/poi/model/poi.dart';
 import 'package:flutter_test_project/features/poi_with_status/ui/widgets/category_filtered_poi_list.dart';
 import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
 
+import '../../../../core/theme/feature_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_icon_button.dart';
 import '../../../../shared/widgets/pinned_header_panel.dart';
@@ -108,6 +109,7 @@ class SunMapFilterControls extends StatelessWidget {
       children: [
         Badge(
           isLabelVisible: filter.hasActiveFilters,
+          backgroundColor: FeatureColors.standard.favourite,
           smallSize: 10,
           child: CustomIconButton(
             icon: Icons.filter_list,

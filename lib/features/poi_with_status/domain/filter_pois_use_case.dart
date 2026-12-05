@@ -1,7 +1,6 @@
 import '../../poi/model/point/food_venue.dart';
 import '../model/poi_with_status.dart';
 import '../model/poi_with_status_filter.dart';
-import '../model/sun_exposure_filter.dart';
 
 class FilterPoisUseCase {
   List<PoiWithStatus> call(
@@ -24,11 +23,12 @@ class FilterPoisUseCase {
             return false;
           }
 
-          return switch (filter.sunExposureFilter) {
-            SunExposureFilter.wherever => true,
-            SunExposureFilter.inTheSun => p.isInShade == false,
-            SunExposureFilter.inTheShade => p.isInShade == true,
-          };
+          final targetExposure = filter.sunExposure;
+          if (targetExposure != null && p.sunExposure != targetExposure) {
+            return false;
+          }
+
+          return true;
         })
         .toList(growable: false);
   }

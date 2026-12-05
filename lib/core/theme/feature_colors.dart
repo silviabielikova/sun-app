@@ -39,7 +39,7 @@ class FeatureColors extends ThemeExtension<FeatureColors> {
     onSunShade: Color(0xFF262B20),
     unknown: Color(0xFF888888),
     tree: Color(0xFF99C17A),
-    favourite: Color(0xFFDD2D2D),
+    favourite: Color(0xFFFE4901),
     areaOutline: Color(0xFF476730),
     markerOutline: Color(0xFFFFFFFF),
     labelText: Color(0xFF333333),

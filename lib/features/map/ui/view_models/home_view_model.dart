@@ -16,7 +16,6 @@ import '../../../poi_with_status/domain/get_pois_with_status_use_case.dart';
 import '../../../poi_with_status/model/poi_scope.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
 import '../../../poi_with_status/model/poi_with_status_filter.dart';
-import '../../../poi_with_status/model/sun_exposure_filter.dart';
 import '../../../shadow/data/shade_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
@@ -65,7 +64,7 @@ class HomeViewModel extends ChangeNotifier {
     poiTypes: [],
     favouritesOnly: false,
     outdoorSeatingOnly: false,
-    sunExposureFilter: SunExposureFilter.wherever,
+    sunExposure: null,
   );
   int _fetchId = 0;
 

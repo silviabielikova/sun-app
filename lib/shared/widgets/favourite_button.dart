@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test_project/core/theme/feature_colors.dart';
 
 class FavoriteIcon extends StatelessWidget {
-  const FavoriteIcon({
-    super.key,
-    required this.isFavourite,
-    this.onPressed,
-  });
+  const FavoriteIcon({super.key, required this.isFavourite, this.onPressed});
 
   final bool isFavourite;
   final VoidCallback? onPressed;
@@ -17,7 +14,9 @@ class FavoriteIcon extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(
         isFavourite ? Icons.favorite : Icons.favorite_border,
-        color: isFavourite ? Colors.red : theme.iconTheme.color,
+        color: isFavourite
+            ? FeatureColors.standard.favourite
+            : theme.iconTheme.color,
       ),
     );
   }

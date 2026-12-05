@@ -28,7 +28,9 @@ class MyShadeService implements ShadeService {
           'datetime': dateTime.toIso8601String(),
         },
       );
-      final response = await client.get(uri).timeout(const Duration(seconds: 30));
+      final response = await client
+          .get(uri)
+          .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
         return Result.error(
           Exception('Shade server returned ${response.statusCode}'),
@@ -93,6 +95,45 @@ class MyShadeService implements ShadeService {
       );
     }
     return results;
+  }
+
+  @override
+  Future<Result<double>> getPolygonShade({
+    required List<LatLon> polygon,
+    required DateTime dateTime,
+  }) async {
+    try {
+      final response = await client
+          .post(
+            Uri.parse('${baseUrl}shade/polygon'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'datetime': dateTime.toIso8601String(),
+              'polygon': [
+                for (final p in polygon) [p.latitude, p.longitude],
+              ],
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode != 200) {
+        return Result.error(
+          Exception('Shade server returned ${response.statusCode}'),
+        );
+      }
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final shadeFraction = (data['shade_fraction'] as num?)?.toDouble();
+      if (shadeFraction == null) {
+        return Result.error(
+          Exception('Shade server returned no shade_fraction value'),
+        );
+      }
+      return Result.ok(shadeFraction);
+    } catch (e) {
+      debugPrint('polygon shade failed: $e');
+      return Result.error(e is Exception ? e : Exception('$e'));
+    }
   }
 
   @override

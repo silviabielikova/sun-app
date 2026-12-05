@@ -2,13 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../core/config/constants.dart';
 import '../../../core/theme/feature_colors.dart';
+import '../../../shared/widgets/map/map_sprite_renderer.dart';
 import '../../poi/model/poi_type.dart';
 import '../../poi/ui/extensions/poi_type_ui.dart';
 import '../../poi_with_status/model/extensions/poi_with_status_geojson.dart';
 import '../../poi_with_status/model/poi_with_status.dart';
+import '../../shadow/model/sun_exposure.dart';
+import '../../shadow/ui/extensions/sun_exposure_ui.dart';
 import 'map_feature_style.dart';
 
 const _pointPOISourceId = 'poi-source';
@@ -17,14 +21,17 @@ const _areaPOISourceId = 'poi-polygon-source';
 const _polygonLayerId = 'poi-polygon-layer';
 const _polygonLineLayerId = 'poi-polygon-line-layer';
 const _poiCircleLayerId = 'poi-circle-layer';
+const _poiPartlyBgLayerId = 'poi-partly-bg-layer';
 const _poiIconLayerId = 'poi-icon-layer';
 const _poiLabelLayerId = 'poi-label-layer';
 
 const _favIconLayerId = 'fav-poi-icon-layer';
 const _favCircleLayerId = 'fav-poi-circle-layer';
+const _favPartlyBgLayerId = 'fav-poi-partly-bg-layer';
 const _favHeartLayerId = 'fav-poi-heart-layer';
 const _favLabelLayerId = 'fav-poi-label-layer';
 const _favouriteIconName = 'poi-favourite-heart';
+const _partlyShadedBgName = 'poi-bg-partly-shaded';
 
 const _shadowSourceId = 'shadow-source';
 const _shadowLayerId = 'shadow-layer';
@@ -33,10 +40,7 @@ const _treesSourceId = 'trees-source';
 const _treesLayerId = 'trees-layer';
 
 class SunMapLayers {
-  SunMapLayers(
-      this._controller, {
-        this.style = const MapFeatureStyle(),
-      });
+  SunMapLayers(this._controller, {this.style = const MapFeatureStyle()});
 
   final MapLibreMapController _controller;
   final MapFeatureStyle style;
@@ -57,7 +61,7 @@ class SunMapLayers {
       _shadowLayerId,
       const RasterLayerProperties(),
       minzoom: MapFeatureStyle.shadowMinZoom,
-      belowLayerId: _poiCircleLayerId,
+      belowLayerId: _treesLayerId,
     );
   }
 
@@ -102,19 +106,33 @@ class SunMapLayers {
   }
 
   Future<void> _registerIcons() async {
+    // type icons
     for (final type in POIType.values) {
-      final icon = type.icon;
-      final bytes = await rootBundle.load(icon.iconAssetPath);
-      await _controller.addImage(icon.iconName, bytes.buffer.asUint8List());
+      final bytes = await MapSpriteRenderer.iconToPng(
+        type.icon,
+        size: MapFeatureStyle.markerIconSize,
+        color: style.colors.onSunShade,
+      );
+      await _controller.addImage(type.spriteName, bytes);
     }
 
-    final heartBytes = await rootBundle.load(
-      MapFeatureStyle.favouriteHeartAsset,
+    // half and half circle
+    final partlyBytes = await MapSpriteRenderer.gradientCircleToPng(
+      radius: MapFeatureStyle.markerRadius,
+      strokeWidth: MapFeatureStyle.markerOutlineWidth,
+      gradient: style.colors.partlyShadedGradient,
+      outlineColor: style.colors.markerOutline,
     );
-    await _controller.addImage(
-      _favouriteIconName,
-      heartBytes.buffer.asUint8List(),
+    await _controller.addImage(_partlyShadedBgName, partlyBytes);
+
+    // favourite icon
+    final bytes = await MapSpriteRenderer.iconToPng(
+      Symbols.favorite,
+      size: MapFeatureStyle.favouriteIconSize,
+      color: style.colors.favourite,
+      fill: true
     );
+    await _controller.addImage(_favouriteIconName, bytes);
   }
 
   Future<void> _addLayers() async {
@@ -129,6 +147,7 @@ class SunMapLayers {
       _areaPOISourceId,
       _polygonLayerId,
       FillLayerProperties(
+        fillColor: _sunExposureColorExpression,
         fillOpacity: MapFeatureStyle.polygonOpacity,
         fillOutlineColor: style.colors.areaOutline.toMapHex(),
       ),
@@ -147,6 +166,16 @@ class SunMapLayers {
     );
   }
 
+  List<Object> get _sunExposureColorExpression => [
+    Expressions.match,
+    [Expressions.get, 'sunExposure'],
+    for (final exposure in SunExposure.values) ...[
+      exposure.name,
+      exposure.color(style.colors).toMapHex(),
+    ],
+    style.colors.unknown.toMapHex(),
+  ];
+
   Future<void> _addShadowLayer() async {
     await _controller.addRasterLayer(
       _shadowSourceId,
@@ -162,9 +191,9 @@ class SunMapLayers {
       _treesLayerId,
       CircleLayerProperties(
         circleRadius: [
-          'interpolate',
+          Expressions.interpolate,
           ['exponential', 2],
-          ['zoom'],
+          [Expressions.zoom],
           MapFeatureStyle.treeRadiusZoomStart,
           MapFeatureStyle.treeRadiusAtZoomStart,
           MapFeatureStyle.treeRadiusZoomEnd,
@@ -181,11 +210,12 @@ class SunMapLayers {
     // 1. regular POIs
     await _addPoiMarkerGroup(
       circleLayerId: _poiCircleLayerId,
+      partlyBgLayerId: _poiPartlyBgLayerId,
       iconLayerId: _poiIconLayerId,
       labelLayerId: _poiLabelLayerId,
       filter: const [
-        '!=',
-        ['get', 'favourite'],
+        Expressions.notEqual,
+        [Expressions.get, 'favourite'],
         true,
       ],
       circleMinZoom: MapFeatureStyle.markerCircleMinZoom,
@@ -197,11 +227,12 @@ class SunMapLayers {
     // 2. favourite POIs
     await _addPoiMarkerGroup(
       circleLayerId: _favCircleLayerId,
+      partlyBgLayerId: _favPartlyBgLayerId,
       iconLayerId: _favIconLayerId,
       labelLayerId: _favLabelLayerId,
       filter: const [
-        '==',
-        ['get', 'favourite'],
+        Expressions.equal,
+        [Expressions.get, 'favourite'],
         true,
       ],
       circleMinZoom: MapFeatureStyle.favouriteMinZoom,
@@ -213,6 +244,7 @@ class SunMapLayers {
 
   Future<void> _addPoiMarkerGroup({
     required String circleLayerId,
+    required String partlyBgLayerId,
     required String iconLayerId,
     required String labelLayerId,
     required List<Object> filter,
@@ -227,26 +259,41 @@ class SunMapLayers {
       circleLayerId,
       CircleLayerProperties(
         circleRadius: MapFeatureStyle.markerRadius,
-        circleColor: [
-          'case',
-          [
-            '==',
-            ['get', 'inShade'],
-            true,
-          ],
-          style.colors.shade.toMapHex(),
-          [
-            '==',
-            ['get', 'inShade'],
-            false,
-          ],
-          style.colors.sun.toMapHex(),
-          style.colors.unknown.toMapHex(),
-        ],
+        circleColor: _sunExposureColorExpression,
         circleStrokeColor: style.colors.markerOutline.toMapHex(),
         circleStrokeWidth: MapFeatureStyle.markerOutlineWidth,
       ),
-      filter: filter,
+      filter: [
+        Expressions.all,
+        filter,
+        [
+          Expressions.notEqual,
+          [Expressions.get, 'sunExposure'],
+          SunExposure.partlyShaded.name,
+        ],
+      ],
+      minzoom: circleMinZoom,
+    );
+
+    // diagonal split circle sprite (partlyShaded only)
+    await _controller.addLayer(
+      _pointPOISourceId,
+      partlyBgLayerId,
+      const SymbolLayerProperties(
+        iconImage: _partlyShadedBgName,
+        iconSize: 1.0,
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+      ),
+      filter: [
+        Expressions.all,
+        filter,
+        [
+          Expressions.equal,
+          [Expressions.get, 'sunExposure'],
+          SunExposure.partlyShaded.name,
+        ],
+      ],
       minzoom: circleMinZoom,
     );
 
@@ -256,12 +303,11 @@ class SunMapLayers {
       iconLayerId,
       SymbolLayerProperties(
         iconImage: [
-          'match',
-          ['get', 'type'],
-          for (final type in POIType.values) ...[type.name, type.icon.iconName],
+          Expressions.match,
+          [Expressions.get, 'type'],
+          for (final type in POIType.values) ...[type.name, type.spriteName],
           '',
         ],
-        iconSize: MapFeatureStyle.markerIconSize,
         iconAllowOverlap: MapFeatureStyle.markerIconAllowOverlap,
         iconIgnorePlacement: MapFeatureStyle.markerIconIgnorePlacement,
       ),
@@ -276,7 +322,6 @@ class SunMapLayers {
         _favHeartLayerId,
         SymbolLayerProperties(
           iconImage: _favouriteIconName,
-          iconSize: MapFeatureStyle.favouriteIconSize,
           iconOffset: MapFeatureStyle.favouriteIconOffset,
           iconAllowOverlap: MapFeatureStyle.favouriteIconAllowOverlap,
           iconIgnorePlacement: MapFeatureStyle.favouriteIconIgnorePlacement,

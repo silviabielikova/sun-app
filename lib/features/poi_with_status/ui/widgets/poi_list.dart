@@ -1,26 +1,51 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/feature_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../poi/ui/extensions/poi_type_ui.dart';
 import '../../../poi/ui/extensions/poi_ui.dart';
+import '../../../shadow/model/sun_exposure.dart';
+import '../../../shadow/ui/extensions/sun_exposure_ui.dart';
 import '../../model/poi_with_status.dart';
 
-class _SunShadeIcon extends StatelessWidget {
-  const _SunShadeIcon({required this.isInShade});
+class _PoiExposureBadge extends StatelessWidget {
+  const _PoiExposureBadge({
+    required this.icon,
+    required this.exposure,
+  });
 
-  final bool? isInShade;
+  static const double _size = 36;
+  static const double _iconSize = 20;
+
+  final IconData icon;
+  final SunExposure exposure;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, label) = switch (isInShade) {
-      true => (Icons.cloud_outlined, Colors.blueGrey, 'In the shade'),
-      false => (Icons.wb_sunny, Colors.orange, 'In the sun'),
-      null => (Icons.help_outline, Colors.grey, 'Sun status unknown'),
-    };
+    final colors = context.featureColors;
+    final l10n = AppLocalizations.of(context)!;
+    final isPartly = exposure == SunExposure.partlyShaded;
 
     return Tooltip(
-      message: label,
-      child: Icon(icon, color: color, size: 20),
+      message: exposure.displayName(l10n),
+      child: Container(
+        width: _size,
+        height: _size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isPartly ? null : exposure.color(colors),
+          gradient: isPartly ? colors.partlyShadedGradient : null,
+          border: Border.all(
+            color: colors.markerOutline,
+            width: 1.5,
+          ),
+        ),
+        child: Icon(
+          icon,
+          size: _iconSize,
+          color: colors.onSunShade,
+        ),
+      ),
     );
   }
 }
@@ -42,13 +67,11 @@ class PoiList extends StatelessWidget {
       itemBuilder: (_, i) {
         final item = pois[i];
         return ListTile(
-          leading: Image.asset(
-            item.poi.type.icon.iconAssetPath,
-            width: 20,
-            height: 20,
+          leading: _PoiExposureBadge(
+            icon: item.poi.type.icon,
+            exposure: item.sunExposure,
           ),
           title: Text(item.poi.displayName(l10n)),
-          trailing: _SunShadeIcon(isInShade: item.isInShade),
           onTap: () => onPoiTap(item),
         );
       },

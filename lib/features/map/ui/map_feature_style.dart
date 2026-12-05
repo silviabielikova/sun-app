@@ -25,12 +25,12 @@ class MapFeatureStyle {
   // markers
   static const markerRadius = 15.0;
   static const markerOutlineWidth = 2.5;
-  static const markerIconSize = 2.3;
+  static const markerIconSize = 20.0;
   static const markerIconAllowOverlap = true;
   static const markerIconIgnorePlacement = false;
 
-  static const favouriteIconSize = 0.15;
-  static const favouriteIconOffset = [85.0, -85.0];
+  static const favouriteIconSize = 14.0;
+  static const favouriteIconOffset = [12.0, -12.0];
   static const favouriteIconAllowOverlap = true;
   static const favouriteIconIgnorePlacement = true;
 
@@ -50,5 +50,4 @@ class MapFeatureStyle {
   //TODO: move
   // data
   static const treesAsset = 'assets/trees.geojson';
-  static const favouriteHeartAsset = 'assets/icons/heart.png';
 }

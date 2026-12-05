@@ -72,13 +72,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get filterOutdoorSeating => 'So sedením vonku';
 
   @override
-  String get filterSun => 'Slnko';
+  String get sunExposureSunny => 'Slnko';
 
   @override
-  String get filterBoth => 'Oboje';
+  String get sunExposurePartlyShaded => 'Polotieň';
 
   @override
-  String get filterShade => 'Tieň';
+  String get sunExposureShaded => 'Tieň';
+
+  @override
+  String get sunExposureUnknown => 'Neznáme';
 
   @override
   String get favouritesEmpty =>

@@ -72,13 +72,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOutdoorSeating => 'With outdoor seating';
 
   @override
-  String get filterSun => 'Sun';
+  String get sunExposureSunny => 'Sun';
 
   @override
-  String get filterBoth => 'Both';
+  String get sunExposurePartlyShaded => 'PartlyShaded';
 
   @override
-  String get filterShade => 'Shade';
+  String get sunExposureShaded => 'Shade';
+
+  @override
+  String get sunExposureUnknown => 'Unknown';
 
   @override
   String get favouritesEmpty =>

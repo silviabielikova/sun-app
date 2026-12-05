@@ -226,23 +226,29 @@ abstract class AppLocalizations {
   /// **'With outdoor seating'**
   String get filterOutdoorSeating;
 
-  /// No description provided for @filterSun.
+  /// No description provided for @sunExposureSunny.
   ///
   /// In en, this message translates to:
   /// **'Sun'**
-  String get filterSun;
+  String get sunExposureSunny;
 
-  /// No description provided for @filterBoth.
+  /// No description provided for @sunExposurePartlyShaded.
   ///
   /// In en, this message translates to:
-  /// **'Both'**
-  String get filterBoth;
+  /// **'PartlyShaded'**
+  String get sunExposurePartlyShaded;
 
-  /// No description provided for @filterShade.
+  /// No description provided for @sunExposureShaded.
   ///
   /// In en, this message translates to:
   /// **'Shade'**
-  String get filterShade;
+  String get sunExposureShaded;
+
+  /// No description provided for @sunExposureUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get sunExposureUnknown;
 
   /// No description provided for @favouritesEmpty.
   ///
