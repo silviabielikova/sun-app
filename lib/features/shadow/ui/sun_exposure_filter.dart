@@ -28,12 +28,26 @@ class SunExposureFilter extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: SegmentedButton<SunExposure>(
+        showSelectedIcon: false,
         segments: [
           for (final exposure in _options)
             ButtonSegment(
               value: exposure,
-              label: Text(exposure.displayName(l10n)),
-              icon: Icon(exposure.icon, size: _iconSize),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(exposure.icon, size: _iconSize),
+                    const SizedBox(width: 4),
+                    Text(
+                      exposure.displayName(l10n),
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ],
+                ),
+              ),
             ),
         ],
         selected: {?selected},

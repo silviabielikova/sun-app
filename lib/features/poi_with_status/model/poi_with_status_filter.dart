@@ -17,11 +17,14 @@ class PoiWithStatusFilter {
   final bool outdoorSeatingOnly;
   final SunExposure? sunExposure;
 
-  bool get hasActiveFilters =>
-      poiTypes.isNotEmpty ||
-      favouritesOnly ||
-      outdoorSeatingOnly ||
-      sunExposure != null;
+  static const PoiWithStatusFilter defaultFilter = PoiWithStatusFilter(
+    poiTypes: [],
+    favouritesOnly: false,
+    outdoorSeatingOnly: false,
+    sunExposure: null,
+  );
+
+  bool get hasActiveFilters => this != defaultFilter;
 
   PoiWithStatusFilter copyWith({
     List<POIType>? poiTypes,
@@ -37,6 +40,24 @@ class PoiWithStatusFilter {
       sunExposure: clearSunExposure ? null : (sunExposure ?? this.sunExposure),
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PoiWithStatusFilter &&
+          runtimeType == other.runtimeType &&
+          setEquals(other.poiTypes.toSet(), poiTypes.toSet()) &&
+          favouritesOnly == other.favouritesOnly &&
+          outdoorSeatingOnly == other.outdoorSeatingOnly &&
+          sunExposure == other.sunExposure;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(poiTypes),
+    favouritesOnly,
+    outdoorSeatingOnly,
+    sunExposure,
+  );
 
   @override
   String toString() {

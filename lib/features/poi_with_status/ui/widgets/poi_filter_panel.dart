@@ -69,14 +69,7 @@ class PoiFilterPanel extends StatelessWidget {
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        onPressed: () => onFilterChanged(
-          const PoiWithStatusFilter(
-            poiTypes: [],
-            favouritesOnly: false,
-            outdoorSeatingOnly: false,
-            sunExposure: null,
-          ),
-        ),
+        onPressed: () => onFilterChanged(PoiWithStatusFilter.defaultFilter),
       ),
     );
   }

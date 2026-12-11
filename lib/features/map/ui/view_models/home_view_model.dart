@@ -61,12 +61,7 @@ class HomeViewModel extends ChangeNotifier {
   PoiScope _scope = const NoPois();
   List<PoiWithStatus> _allPoisWithStatus = const [];
   List<PoiWithStatus> _filteredPoisWithStatus = const [];
-  PoiWithStatusFilter _filter = const PoiWithStatusFilter(
-    poiTypes: [],
-    favouritesOnly: false,
-    outdoorSeatingOnly: false,
-    sunExposure: null,
-  );
+  PoiWithStatusFilter _filter = PoiWithStatusFilter.defaultFilter;
   int _fetchId = 0;
 
   PoiWithStatus? _selectedPoi;
