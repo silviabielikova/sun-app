@@ -6,7 +6,7 @@ class MapFeatureStyle {
   final FeatureColors colors;
 
   // zoom levels at which layers appear
-  static const polygonMinZoom = 16.0;
+  static const polygonMinZoom = 17.2;
   static const treeMinZoom = 15.0;
   static const shadowMinZoom = 16.5;
   static const markerCircleMinZoom = 17.2;
@@ -21,6 +21,7 @@ class MapFeatureStyle {
   static const labelHaloWidth = 1.5;
   static const labelAnchor = 'top';
   static const labelOptional = true;
+  static const labelIgnorePlacement = true;
 
   // markers
   static const markerRadius = 15.0;

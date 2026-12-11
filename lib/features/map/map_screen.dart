@@ -192,9 +192,9 @@ class _MapScreenState extends State<MapScreen> {
     if (!mounted || selected == null) return;
 
     await _mapController.animateTo(
-      selected.poi.position,
+      selected.poi.anchorPosition,
       zoom: _focusZoom,
-      offsetMeters: 10,
+      offsetMeters: 16,
     );
   }
 

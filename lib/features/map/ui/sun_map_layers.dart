@@ -345,6 +345,7 @@ class SunMapLayers {
         textColor: style.colors.labelText.toMapHex(),
         textHaloColor: style.colors.labelHalo.toMapHex(),
         textHaloWidth: MapFeatureStyle.labelHaloWidth,
+        textIgnorePlacement: MapFeatureStyle.labelIgnorePlacement
       ),
       filter: filter,
       minzoom: labelMinZoom,
