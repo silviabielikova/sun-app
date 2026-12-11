@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/core/theme/feature_colors.dart';
 import 'package:flutter_test_project/features/weather/model/weather_snapshot.dart';
 import 'package:flutter_test_project/features/weather/ui/extensions/weather_comfort_ui.dart';
 import 'package:flutter_test_project/features/weather/ui/extensions/weather_conditon_ui.dart';
@@ -20,8 +19,7 @@ class ConditionsCard extends StatelessWidget {
   static const double _cardWidth = 180;
   static const double _elevation = 6;
   static const double _iconBoxPadding = 6;
-  static const double _iconBoxRadius = 8;
-  static const double _weatherIconSize = 20;
+  static const double _weatherIconSize = 28;
   static const double _sunIconSize = 14;
   static const double _rowSpacing = 8;
   static const double _sunItemSpacing = 3;
@@ -101,7 +99,6 @@ class ConditionsCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return _buildIconBadge(
-      backgroundColor: colorScheme.secondaryContainer,
       iconColor: colorScheme.onSecondaryContainer,
       icon: Icons.bedtime_outlined,
     );
@@ -109,13 +106,10 @@ class ConditionsCard extends StatelessWidget {
 
   Widget _buildWeatherIcon(BuildContext context, WeatherSnapshot current) {
     final colorScheme = Theme.of(context).colorScheme;
-    final featureColors = context.featureColors;
     final comfort = current.condition.comfort;
 
     return _buildIconBadge(
-      backgroundColor: comfort.containerColor(featureColors, colorScheme),
-      gradient: comfort.containerGradient(featureColors),
-      iconColor: comfort.onContainerColor(featureColors, colorScheme),
+      iconColor: comfort.iconColor(colorScheme),
       icon: current.condition.icon,
     );
   }
@@ -124,25 +118,17 @@ class ConditionsCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return _buildIconBadge(
-      backgroundColor: colorScheme.surfaceContainerHighest,
       iconColor: colorScheme.onSurfaceVariant,
       icon: Symbols.cloud_off,
     );
   }
 
   Widget _buildIconBadge({
-    Color? backgroundColor,
-    Gradient? gradient,
     required Color iconColor,
     required IconData icon,
   }) {
     return Container(
       padding: const EdgeInsets.all(_iconBoxPadding),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(_iconBoxRadius),
-      ),
       child: Icon(icon, size: _weatherIconSize, color: iconColor),
     );
   }
