@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
+import 'package:sun_app/features/weather/data/weather_repository.dart';
 import 'package:http_parser/http_parser.dart';
 
 import '../../../../types/lat_lon.dart';

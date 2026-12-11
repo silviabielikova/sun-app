@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test_project/features/poi/data/osm/osm_constants.dart';
-import 'package:flutter_test_project/features/poi/model/area/sport_poi.dart';
+import 'package:sun_app/features/poi/data/osm/osm_constants.dart';
+import 'package:sun_app/features/poi/model/area/sport_poi.dart';
 
 import '../../../../types/lat_lon.dart';
 import '../../model/area/outdoor_seating_poi.dart';

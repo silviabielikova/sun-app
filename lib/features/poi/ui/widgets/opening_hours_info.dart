@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/model/opening_hours.dart';
+import 'package:sun_app/features/poi/model/opening_hours.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/extensions/time_of_day_formatting.dart';

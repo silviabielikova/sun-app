@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test_project/types/geo_bounds.dart';
+import 'package:sun_app/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../types/lat_lon.dart';

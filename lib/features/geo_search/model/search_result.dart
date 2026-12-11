@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/types/lat_lon.dart';
+import 'package:sun_app/types/lat_lon.dart';
 
 class SearchResult {
   final String title;

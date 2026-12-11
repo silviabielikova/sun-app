@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/map/ui/widgets/map_controller.dart';
-import 'package:flutter_test_project/features/map/ui/widgets/sun_map.dart';
-import 'package:flutter_test_project/features/map/ui/widgets/sun_map_filter_controls.dart';
-import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
-import 'package:flutter_test_project/features/weather/ui/conditions_card.dart';
-import 'package:flutter_test_project/shared/widgets/map/map_navigation_controls.dart';
-import 'package:flutter_test_project/types/geo_bounds.dart';
+import 'package:sun_app/features/map/ui/widgets/map_controller.dart';
+import 'package:sun_app/features/map/ui/widgets/sun_map.dart';
+import 'package:sun_app/features/map/ui/widgets/sun_map_filter_controls.dart';
+import 'package:sun_app/features/weather/model/weather_forecast.dart';
+import 'package:sun_app/features/weather/ui/conditions_card.dart';
+import 'package:sun_app/shared/widgets/map/map_navigation_controls.dart';
+import 'package:sun_app/types/geo_bounds.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/poi/model/point/food_venue.dart';
+import 'package:sun_app/features/poi/model/point/food_venue.dart';
 
 import '../poi.dart';
 

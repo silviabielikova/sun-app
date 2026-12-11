@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi_with_status/ui/widgets/poi_list.dart';
+import 'package:sun_app/features/poi_with_status/ui/widgets/poi_list.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/filter_chip_bar.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/shared/widgets/favourite_button.dart';
+import 'package:sun_app/shared/widgets/favourite_button.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';

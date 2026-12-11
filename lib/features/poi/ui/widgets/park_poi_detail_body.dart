@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/ui/widgets/poi_detail_body.dart';
+import 'package:sun_app/features/poi/ui/widgets/poi_detail_body.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/attribute_row.dart';

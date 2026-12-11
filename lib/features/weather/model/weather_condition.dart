@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/weather/model/weather_comfort.dart';
+import 'package:sun_app/features/weather/model/weather_comfort.dart';
 
 enum WeatherCondition {
   clear,

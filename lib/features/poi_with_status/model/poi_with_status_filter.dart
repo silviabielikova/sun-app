@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test_project/features/poi/model/poi_type.dart';
+import 'package:sun_app/features/poi/model/poi_type.dart';
 
 import '../../shadow/model/sun_exposure.dart';
 

@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/core/config/constants.dart';
-import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
-import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
-import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
-import 'package:flutter_test_project/features/weather/model/weather_forecast.dart';
-import 'package:flutter_test_project/types/geo_bounds.dart';
-import 'package:flutter_test_project/types/lat_lon.dart';
+import 'package:sun_app/core/config/constants.dart';
+import 'package:sun_app/features/auth/data/auth_repository.dart';
+import 'package:sun_app/features/favourite/data/favourites_repository.dart';
+import 'package:sun_app/features/weather/data/weather_repository.dart';
+import 'package:sun_app/features/weather/model/weather_forecast.dart';
+import 'package:sun_app/types/geo_bounds.dart';
+import 'package:sun_app/types/lat_lon.dart';
 
 import '../../../../shared/extensions/time_of_day_snapping.dart';
 import '../../../../shared/utils/debouncer.dart';

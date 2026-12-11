@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/core/theme/feature_colors.dart';
+import 'package:sun_app/core/theme/feature_colors.dart';
 
 class FavoriteIcon extends StatelessWidget {
   const FavoriteIcon({super.key, required this.isFavourite, this.onPressed});

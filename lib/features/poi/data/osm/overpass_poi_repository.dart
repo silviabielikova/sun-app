@@ -1,7 +1,7 @@
-import 'package:flutter_test_project/features/poi/data/osm/outdoor_seating_estimator.dart';
-import 'package:flutter_test_project/features/poi/data/osm/overpass_service.dart';
-import 'package:flutter_test_project/features/poi/data/osm/poi_from_overpass_builder.dart';
-import 'package:flutter_test_project/types/geo_bounds.dart';
+import 'package:sun_app/features/poi/data/osm/outdoor_seating_estimator.dart';
+import 'package:sun_app/features/poi/data/osm/overpass_service.dart';
+import 'package:sun_app/features/poi/data/osm/poi_from_overpass_builder.dart';
+import 'package:sun_app/types/geo_bounds.dart';
 
 import '../../../../types/result.dart';
 import '../../model/area/outdoor_seating_poi.dart';

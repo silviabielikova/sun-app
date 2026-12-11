@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/ui/widgets/opening_hours_info.dart';
+import 'package:sun_app/features/poi/ui/widgets/opening_hours_info.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/attribute_row.dart';

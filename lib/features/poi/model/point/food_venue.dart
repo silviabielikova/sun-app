@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/poi/model/opening_hours.dart';
+import 'package:sun_app/features/poi/model/opening_hours.dart';
 
 import '../../../../types/lat_lon.dart';
 import '../area/outdoor_seating_poi.dart';

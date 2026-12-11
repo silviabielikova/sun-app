@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/geo_search/model/search_result.dart';
+import 'package:sun_app/features/geo_search/model/search_result.dart';
 
 class GeoResultItem extends StatelessWidget {
   const GeoResultItem({

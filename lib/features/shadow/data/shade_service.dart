@@ -1,5 +1,5 @@
-import 'package:flutter_test_project/types/lat_lon.dart';
-import 'package:flutter_test_project/types/result.dart';
+import 'package:sun_app/types/lat_lon.dart';
+import 'package:sun_app/types/result.dart';
 
 abstract class ShadeService {
   /// Ok(true) if in shade, Ok(false) if in sun

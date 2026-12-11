@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/ui/extensions/poi_type_ui.dart';
+import 'package:sun_app/features/poi/ui/extensions/poi_type_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../model/area/park_poi.dart';

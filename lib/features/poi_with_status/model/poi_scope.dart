@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/types/geo_bounds.dart';
+import 'package:sun_app/types/geo_bounds.dart';
 
 sealed class PoiScope {
   const PoiScope();

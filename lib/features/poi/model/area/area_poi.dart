@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/poi/model/poi.dart';
+import 'package:sun_app/features/poi/model/poi.dart';
 
 import '../../../../types/lat_lon.dart';
 

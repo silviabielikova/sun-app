@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/weather/model/weather_snapshot.dart';
-import 'package:flutter_test_project/features/weather/ui/extensions/weather_comfort_ui.dart';
-import 'package:flutter_test_project/features/weather/ui/extensions/weather_conditon_ui.dart';
+import 'package:sun_app/features/weather/model/weather_snapshot.dart';
+import 'package:sun_app/features/weather/ui/extensions/weather_comfort_ui.dart';
+import 'package:sun_app/features/weather/ui/extensions/weather_conditon_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../l10n/app_localizations.dart';

@@ -1,11 +1,11 @@
-import 'package:flutter_test_project/features/auth/data/auth_repository.dart';
-import 'package:flutter_test_project/features/favourite/data/favourites_repository.dart';
-import 'package:flutter_test_project/features/map/ui/view_models/home_view_model.dart';
-import 'package:flutter_test_project/features/poi_with_status/domain/filter_pois_use_case.dart';
-import 'package:flutter_test_project/features/poi_with_status/domain/get_pois_with_status_use_case.dart';
-import 'package:flutter_test_project/features/shadow/data/shade_service.dart';
-import 'package:flutter_test_project/features/weather/data/weather_repository.dart';
-import 'package:flutter_test_project/routing/routes.dart';
+import 'package:sun_app/features/auth/data/auth_repository.dart';
+import 'package:sun_app/features/favourite/data/favourites_repository.dart';
+import 'package:sun_app/features/map/ui/view_models/home_view_model.dart';
+import 'package:sun_app/features/poi_with_status/domain/filter_pois_use_case.dart';
+import 'package:sun_app/features/poi_with_status/domain/get_pois_with_status_use_case.dart';
+import 'package:sun_app/features/shadow/data/shade_service.dart';
+import 'package:sun_app/features/weather/data/weather_repository.dart';
+import 'package:sun_app/routing/routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 

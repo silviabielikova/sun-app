@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/poi/model/poi.dart';
-import 'package:flutter_test_project/features/poi_with_status/ui/widgets/category_filtered_poi_list.dart';
-import 'package:flutter_test_project/shared/extensions/time_of_day_formatting.dart';
+import 'package:sun_app/features/poi/model/poi.dart';
+import 'package:sun_app/features/poi_with_status/ui/widgets/category_filtered_poi_list.dart';
+import 'package:sun_app/shared/extensions/time_of_day_formatting.dart';
 
 import '../../../../core/theme/feature_colors.dart';
 import '../../../../l10n/app_localizations.dart';

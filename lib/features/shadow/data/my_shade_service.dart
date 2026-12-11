@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test_project/types/lat_lon.dart';
-import 'package:flutter_test_project/types/result.dart';
+import 'package:sun_app/types/lat_lon.dart';
+import 'package:sun_app/types/result.dart';
 import 'package:http/http.dart' as http;
 
 import 'shade_service.dart';

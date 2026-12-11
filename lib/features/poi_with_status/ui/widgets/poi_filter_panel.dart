@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test_project/features/shadow/ui/sun_exposure_filter.dart';
-import 'package:flutter_test_project/shared/widgets/content_padding.dart';
+import 'package:sun_app/features/shadow/ui/sun_exposure_filter.dart';
+import 'package:sun_app/shared/widgets/content_padding.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../poi/ui/widgets/poi_type_filter.dart';

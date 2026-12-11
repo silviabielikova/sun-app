@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/types/geo_bounds.dart';
+import 'package:sun_app/types/geo_bounds.dart';
 
 import '../../../types/result.dart';
 import '../model/poi.dart';

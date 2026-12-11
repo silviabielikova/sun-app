@@ -1,4 +1,4 @@
-import 'package:flutter_test_project/features/poi/model/poi_category.dart';
+import 'package:sun_app/features/poi/model/poi_category.dart';
 
 enum POIType {
   cafe,
