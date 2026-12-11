@@ -9,7 +9,7 @@ class BottomPanel extends StatelessWidget {
     this.contentKey,
     this.onClose,
     this.maxHeightFactor = 0.5,
-    this.padding = const EdgeInsets.fromLTRB(0, 4, 0, 0),
+    this.padding = const EdgeInsets.fromLTRB(0, 8, 0, 0),
   });
 
   final Widget? child;
@@ -41,41 +41,47 @@ class BottomPanel extends StatelessWidget {
         ),
         child: child == null
             ? const SizedBox.shrink(key: ValueKey('empty'))
-            : ConstrainedBox(
+            : Dismissible(
                 key: ValueKey(contentKey),
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: Material(
-                  elevation: 8,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Stack(
-                      children: [
-                        SafeArea(
-                          top: false,
-                          minimum: const EdgeInsets.only(bottom: 12),
-                          child: Padding(
-                            padding: padding,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const _Handle(),
-                                Flexible(child: child),
-                              ],
+                direction: onClose != null
+                    ? DismissDirection.down
+                    : DismissDirection.none,
+                onDismissed: (_) => onClose?.call(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight),
+                  child: Material(
+                    elevation: 8,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(16),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Stack(
+                        children: [
+                          SafeArea(
+                            top: false,
+                            minimum: const EdgeInsets.only(bottom: 12),
+                            child: Padding(
+                              padding: padding,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _Handle(),
+                                  Flexible(child: child),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        if (onClose != null)
-                          Positioned(
-                            top: 4,
-                            right: 4,
-                            child: CustomCloseButton(onPressed: onClose!),
-                          ),
-                      ],
+                          if (onClose != null)
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: CustomCloseButton(onPressed: onClose!),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -21,7 +21,7 @@ class CustomIconButton extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    final background = isPrimary ? scheme.primary : scheme.surface;
+    final background = isPrimary ? scheme.primary : scheme.surfaceContainerLowest;
     final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
 
     final ShapeBorder shape = label == null
