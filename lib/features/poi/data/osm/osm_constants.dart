@@ -1,3 +1,12 @@
+abstract final class OsmElement {
+  static const node = 'node';
+  static const way = 'way';
+  static const relation = 'relation';
+  static const nwr = 'nwr';
+
+  static const primitives = {node, way, relation};
+}
+
 abstract final class OsmKey {
   static const id = 'id';
   static const type = 'type';
@@ -14,6 +23,8 @@ abstract final class OsmKey {
 
   static const amenity = 'amenity';
   static const leisure = 'leisure';
+  static const highway = 'highway';
+  static const area = 'area';
 
   static const name = 'name';
   static const cuisine = 'cuisine';
@@ -41,6 +52,8 @@ abstract final class OsmValue {
   static const fitnessStation = 'fitness_station';
   static const outdoorSeating = 'outdoor_seating';
 
+  static const areaYes = 'yes';
+
   static const outdoorSeatingYes = 'yes';
   static const outdoorSeatingPedestrianZone = 'pedestrian_zone';
   static const outdoorSeatingSidewalk = 'sidewalk';
@@ -61,5 +74,25 @@ abstract final class OsmValue {
     outdoorSeatingVeranda,
     outdoorSeatingGarden,
     outdoorSeatingParklet,
+  };
+
+  static const footway = 'footway';
+  static const pedestrian = 'pedestrian';
+  static const livingStreet = 'living_street';
+  static const residential = 'residential';
+  static const tertiary = 'tertiary';
+  static const secondary = 'secondary';
+  static const primary = 'primary';
+  static const service = 'service';
+
+  static const searchableHighways = {
+    footway,
+    pedestrian,
+    livingStreet,
+    residential,
+    tertiary,
+    secondary,
+    primary,
+    service,
   };
 }

@@ -120,7 +120,7 @@ class _SunMapSearchPanelState extends State<SunMapSearchPanel> {
 
     final bounds = GeoBounds.around(searchResult.position, radiusMeters: 10);
     final candidates = (await context.read<PoiRepository>().getPoisInBounds(
-      bounds: bounds,
+      bounds,
     )).logAndGetOrNull('POI bounds lookup failed');
 
     if (!mounted) return;

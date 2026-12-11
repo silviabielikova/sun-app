@@ -16,6 +16,17 @@ import 'osm_opening_hours_parser.dart';
 class PoiFromOverpassBuilder {
   const PoiFromOverpassBuilder();
 
+  List<POI> buildAll(List<Map<String, dynamic>> elements) {
+    final pois = <POI>[];
+    for (final element in elements) {
+      final poi = buildPoi(element);
+      if (poi != null) {
+        pois.add(poi);
+      }
+    }
+    return pois;
+  }
+
   POI? buildPoi(Map<String, dynamic> element) {
     final id = _idOf(element);
     final position = _position(element);
