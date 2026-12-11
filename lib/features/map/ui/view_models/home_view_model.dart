@@ -9,6 +9,7 @@ import 'package:flutter_test_project/features/weather/model/weather_forecast.dar
 import 'package:flutter_test_project/types/geo_bounds.dart';
 import 'package:flutter_test_project/types/lat_lon.dart';
 
+import '../../../../shared/extensions/time_of_day_snapping.dart';
 import '../../../../shared/utils/debouncer.dart';
 import '../../../../shared/utils/sun_times.dart';
 import '../../../poi_with_status/domain/filter_pois_use_case.dart';
@@ -72,7 +73,7 @@ class HomeViewModel extends ChangeNotifier {
 
   WeatherForecast? _weather;
 
-  TimeOfDay get now => const TimeOfDay(hour: 11, minute: 0);
+  TimeOfDay get now => TimeOfDay.now().snapTo();
 
   TimeOfDay get selectedTime => _selectedTime;
 

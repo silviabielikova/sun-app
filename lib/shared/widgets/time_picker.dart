@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../extensions/time_of_day_formatting.dart';
+import '../extensions/time_of_day_snapping.dart';
 
 class TimePicker extends StatefulWidget {
   const TimePicker({
@@ -11,14 +12,11 @@ class TimePicker extends StatefulWidget {
     required this.onChanged,
     this.stepMinutes = _defaultStepMinutes,
   }) : assert(
-         stepMinutes > 0 && stepMinutes <= _minutesPerDay,
-         'step must be between 1 and $_minutesPerDay',
+         stepMinutes > 0 && stepMinutes <= TimeOfDaySnapping.minutesPerDay,
+         'step must be between 1 and ${TimeOfDaySnapping.minutesPerDay}',
        );
 
   static const int _defaultStepMinutes = 30;
-  static const int _minutesPerHour = 60;
-  static const int _hoursPerDay = 24;
-  static const int _minutesPerDay = _hoursPerDay * _minutesPerHour;
 
   final TimeOfDay time;
   final TimeOfDay now;
@@ -53,20 +51,12 @@ class _TimePickerState extends State<TimePicker> {
 
   late final FixedExtentScrollController _controller;
 
-  int get _slotCount => TimePicker._minutesPerDay ~/ widget.stepMinutes;
+  int get _slotCount => TimeOfDaySnapping.minutesPerDay ~/ widget.stepMinutes;
 
-  int _indexFor(TimeOfDay t) {
-    final totalMinutes = t.hour * TimePicker._minutesPerHour + t.minute;
-    return (totalMinutes / widget.stepMinutes).round().clamp(0, _slotCount - 1);
-  }
+  int _indexFor(TimeOfDay t) => t.toSlotIndex(stepMinutes: widget.stepMinutes);
 
-  TimeOfDay _timeFor(int index) {
-    final totalMinutes = index * widget.stepMinutes;
-    return TimeOfDay(
-      hour: totalMinutes ~/ TimePicker._minutesPerHour,
-      minute: totalMinutes % TimePicker._minutesPerHour,
-    );
-  }
+  TimeOfDay _timeFor(int index) =>
+      TimeOfDaySnapping.fromSlotIndex(index, stepMinutes: widget.stepMinutes);
 
   void _snapTo(int index) {
     _controller.animateToItem(
@@ -87,6 +77,15 @@ class _TimePickerState extends State<TimePicker> {
     _controller = FixedExtentScrollController(
       initialItem: _indexFor(widget.time),
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant TimePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newIndex = _indexFor(widget.time);
+    if (_controller.hasClients && _controller.selectedItem != newIndex) {
+      _snapTo(newIndex);
+    }
   }
 
   @override
