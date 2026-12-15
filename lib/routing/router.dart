@@ -26,8 +26,11 @@ GoRouter router() => GoRouter(
           filterPois: context.read<FilterPoisUseCase>(),
           getPoisWithStatus: context.read<GetPoisWithStatusUseCase>(),
         ),
-        child: const MapScreen(),
+        builder: (context, _) => MapScreen(
+          viewModel: context.read<HomeViewModel>(),
+        ),
       ),
+
     ),
   ],
 );

@@ -1,10 +1,8 @@
-import 'package:sun_app/core/config/constants.dart';
 import 'package:sun_app/core/config/env.dart';
 import 'package:sun_app/features/geo_search/data/geocoding_service.dart';
 import 'package:sun_app/features/geo_search/data/photon_geocoding_service.dart';
 import 'package:sun_app/features/poi/data/osm/overpass_poi_repository.dart';
 import 'package:sun_app/features/poi/data/osm/overpass_service.dart';
-import 'package:sun_app/features/weather/data/mock_weather_repository.dart';
 import 'package:sun_app/features/weather/data/weather_repository.dart';
 import 'package:sun_app/features/weather/data/yr_service.dart';
 import 'package:sun_app/features/weather/data/yr_weather_repository.dart';
@@ -25,8 +23,6 @@ import '../../features/shadow/data/shade_service.dart';
 
 List<SingleChildWidget> get providers => [
   // services, repositories
-
-  //TODO: use for more repositories/services
   Provider<http.Client>(
     create: (_) => http.Client(),
     dispose: (_, client) => client.close(),
@@ -43,7 +39,11 @@ List<SingleChildWidget> get providers => [
     ),
   ),
   Provider<WeatherRepository>(
-    create: (_) => MockWeatherRepository(),
+    create: (context) => YrWeatherRepository(
+      service: YrService(
+        client: context.read<http.Client>(),
+      ),
+    ),
   ),
   Provider<AuthRepository>(
     create: (_) => SupabaseAuthRepository(Supabase.instance.client.auth),
@@ -55,7 +55,8 @@ List<SingleChildWidget> get providers => [
     ),
   ),
   Provider<GeocodingService>(
-    create: (_) => PhotonGeocodingService(baseUrl: "https://photon.komoot.io/"),
+    create: (context) =>
+        PhotonGeocodingService(client: context.read<http.Client>()),
   ),
 
   // use cases

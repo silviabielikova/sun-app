@@ -1,3 +1,5 @@
+import 'env.dart';
+
 abstract final class AppConstants {
   static const int shadowTileSize = 256;
 
@@ -6,6 +8,6 @@ abstract final class AppConstants {
 
   static const String userAgent = 'MyTestSunApp/1.0 567795@mail.muni.cz';
 
-  static const double targetLat = 49.1951;
-  static const double targetLon = 16.606;
+  static final double targetLat = Env.targetLat;
+  static final double targetLon = Env.targetLon;
 }

@@ -12,26 +12,26 @@ class OutdoorSeatingEstimator {
   const OutdoorSeatingEstimator();
 
   static const _facadeOffsetMeters = 7.0;
-  static const _streetGapRatio = 0.9;
+  static const _streetGapRatio = 0.8;
   static const _maxStreetDistMeters = 25.0;
   static const _minStreetDistMeters = 1.5;
   static const _maxExplicitOutdoorSeatingMeters = 15.0;
 
   List<FoodVenuePOI> enrich({
-    required List<FoodVenuePOI> venues,
+    required List<FoodVenuePOI> foodVenues,
     required List<OutdoorSeatingPOI> outdoorSeatings,
     required List<Map<String, dynamic>> elements,
   }) {
-    if (venues.isEmpty) return venues;
+    if (foodVenues.isEmpty) return foodVenues;
 
     final streets = _extractStreets(elements);
 
     return [
-      for (final venue in venues)
-        if (venue.hasOutdoorSeating == true)
-          _enrichVenue(venue, outdoorSeatings, streets)
+      for (final foodVenue in foodVenues)
+        if (foodVenue.hasOutdoorSeating == true)
+          _enrichVenue(foodVenue, outdoorSeatings, streets)
         else
-          venue,
+          foodVenue,
     ];
   }
 

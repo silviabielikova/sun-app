@@ -89,7 +89,7 @@ class HomeViewModel extends ChangeNotifier {
   WeatherForecast? get weather => _weather;
 
   SunTimes get sunTimes => SunTimes.calculate(
-    location: const LatLon(AppConstants.targetLat, AppConstants.targetLon),
+    location: LatLon(AppConstants.targetLat, AppConstants.targetLon),
     date: _committedDateTime,
   );
 

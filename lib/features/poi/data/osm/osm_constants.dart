@@ -86,7 +86,6 @@ abstract final class OsmValue {
   static const service = 'service';
 
   static const searchableHighways = {
-    footway,
     pedestrian,
     livingStreet,
     residential,

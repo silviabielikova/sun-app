@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../../types/result.dart';
+import '../../../core/config/constants.dart';
 
 class YrResponse {
   const YrResponse({this.json, this.expires, this.lastModified});
@@ -13,7 +14,7 @@ class YrResponse {
 
 class YrService {
   YrService({
-    required this.userAgent,
+    this.userAgent = AppConstants.userAgent,
     http.Client? client,
     this.baseUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/compact',
   }) : _client = client ?? http.Client();

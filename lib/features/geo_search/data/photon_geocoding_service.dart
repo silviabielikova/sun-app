@@ -12,9 +12,15 @@ const int _resultLimit = 6;
 const int _requestTimeoutDuration = 10;
 
 class PhotonGeocodingService implements GeocodingService {
-  PhotonGeocodingService({required this.baseUrl});
+  PhotonGeocodingService({
+    this.baseUrl = 'https://photon.komoot.io/',
+    this.userAgent = AppConstants.userAgent,
+    http.Client? client,
+  }) : _client = client ?? http.Client();
 
   final String baseUrl;
+  final String userAgent;
+  final http.Client _client;
 
   @override
   Future<Result<List<SearchResult>>> search(
@@ -32,8 +38,8 @@ class PhotonGeocodingService implements GeocodingService {
           if (bias != null) 'lon': bias.longitude.toString(),
         },
       );
-      final response = await http
-          .get(uri, headers: {'User-Agent': AppConstants.userAgent})
+      final response = await _client
+          .get(uri, headers: {'User-Agent': userAgent})
           .timeout(const Duration(seconds: _requestTimeoutDuration));
       if (response.statusCode != 200) {
         return Result.error(

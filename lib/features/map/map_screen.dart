@@ -16,7 +16,9 @@ import '../poi_with_status/model/poi_with_status_filter.dart';
 import 'ui/view_models/home_view_model.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, required this.viewModel});
+
+  final HomeViewModel viewModel;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -25,7 +27,7 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   static const _focusZoom = 18.5;
 
-  late final HomeViewModel _vm;
+  HomeViewModel get _vm => widget.viewModel;
   final MapController _mapController = MapController();
   bool _locationGranted = false;
   FilterControlType? _activeFilterControl;
@@ -33,7 +35,6 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
-    _vm = context.read<HomeViewModel>();
     _vm.getTodayForecast();
     _resolveLocationPermission();
   }

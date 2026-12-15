@@ -116,7 +116,7 @@ class OverpassPoiRepository implements PoiRepository {
   }) {
     final pois = const PoiFromOverpassBuilder().buildAll(elements);
     final enrichedVenues = const OutdoorSeatingEstimator().enrich(
-      venues: pois.whereType<FoodVenuePOI>().toList(),
+      foodVenues: pois.whereType<FoodVenuePOI>().toList(),
       outdoorSeatings: pois.whereType<OutdoorSeatingPOI>().toList(),
       elements: elements,
     );
