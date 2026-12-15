@@ -5,6 +5,7 @@ import 'package:sun_app/types/geo_bounds.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/config/constants.dart';
+import '../../../../core/config/env.dart';
 import '../../../../core/theme/feature_colors.dart';
 import '../../../../types/lat_lon.dart';
 import '../../../poi_with_status/model/poi_with_status.dart';
@@ -81,7 +82,7 @@ class _SunMapState extends State<SunMap> {
   Widget build(BuildContext context) {
     final center =
         widget.initialCenter ??
-        LatLon(AppConstants.targetLat, AppConstants.targetLon);
+        LatLon(Env.targetLat, Env.targetLon);
 
     return MapLibreMap(
       initialCameraPosition: CameraPosition(
@@ -89,7 +90,7 @@ class _SunMapState extends State<SunMap> {
         zoom: widget.initialZoom,
       ),
       minMaxZoomPreference: const MinMaxZoomPreference(13.5, 19),
-      styleString: AppConstants.basemapTilesUrl,
+      styleString: Env.basemapStyleUrl,
       onMapCreated: _onMapCreated,
       onStyleLoadedCallback: _onStyleLoaded,
       trackCameraPosition: true,

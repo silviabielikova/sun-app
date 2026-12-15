@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sun_app/core/config/constants.dart';
 import 'package:sun_app/features/auth/data/auth_repository.dart';
 import 'package:sun_app/features/favourite/data/favourites_repository.dart';
 import 'package:sun_app/features/weather/data/weather_repository.dart';
@@ -9,6 +8,7 @@ import 'package:sun_app/features/weather/model/weather_forecast.dart';
 import 'package:sun_app/types/geo_bounds.dart';
 import 'package:sun_app/types/lat_lon.dart';
 
+import '../../../../core/config/env.dart';
 import '../../../../shared/extensions/time_of_day_snapping.dart';
 import '../../../../shared/utils/debouncer.dart';
 import '../../../../shared/utils/sun_times.dart';
@@ -74,7 +74,7 @@ class HomeViewModel extends ChangeNotifier {
 
   // TODO: hardcoded date
   DateTime get _committedDateTime =>
-      DateTime(2026, 9, 20, _committedTime.hour, _committedTime.minute);
+      DateTime(2026, 12, 15, _committedTime.hour, _committedTime.minute);
 
   TimeOfDay get committedTime => _committedTime;
 
@@ -89,7 +89,7 @@ class HomeViewModel extends ChangeNotifier {
   WeatherForecast? get weather => _weather;
 
   SunTimes get sunTimes => SunTimes.calculate(
-    location: LatLon(AppConstants.targetLat, AppConstants.targetLon),
+    location: LatLon(Env.targetLat, Env.targetLon),
     date: _committedDateTime,
   );
 
@@ -177,7 +177,7 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> getTodayForecast() async {
     final forecast = (await _weatherRepository.getTodayForecast(
-      location: LatLon(AppConstants.targetLat, AppConstants.targetLon),
+      location: LatLon(Env.targetLat, Env.targetLon),
     )).logAndGetOrNull('Weather forecast fetch failed');
     if (forecast == null) return;
 
