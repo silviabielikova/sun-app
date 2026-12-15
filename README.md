@@ -1,17 +1,37 @@
-# flutter_test_project
+# Sun App
 
-A new Flutter project.
+Flutter map application for exploring sunlit and shaded places in Brno.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Shadow Map Overlay:** Renders real-time or time-selected solar shadows on the map.
+- **Sun/Shade POIs:** Displays points of interest with category icons, color-coded by their current sun or shade status.
+- **Search, Filter & Favorites:** Search POIs, filter by category or sun/shade state, and save favorite locations.
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. **Start the backend services:**
+    - Start Overpass and Shadow Server — see [`../sun-app-backend/README.md`](../sun-app-backend/README.md).
+    - Start the local Supabase instance (used for authentication and user favorites):
+      ```bash
+      supabase start
+      ```
+      *(Note: The prototype automatically signs in as a preconfigured test user on startup.)*
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+2. **Install dependencies & run:**
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+   *(Update the backend API URLs in the app configuration if not running on `localhost`.)*
+
+3. **Stop local Supabase when finished:**
+   ```bash
+   supabase stop
+   ```
+
+## License & Data Attribution
+
+- Licensed under the [MIT License](LICENSE).
+- Green space and tree inventory data (*Pasport zeleně*) provided by the [City of Brno Open Data Portal](https://brno.cz) under [CC BY 4.0](https://creativecommons.org).
+- Map data © [OpenStreetMap](https://openstreetmap.org) contributors (ODbL).
